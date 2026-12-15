@@ -9,19 +9,25 @@ open Models.Gaudi Equivalence.Statements Models.Libcrux Aeneas Aeneas.Std WP
 
 private theorem eqBytes (a b : List UInt8) :
     Externals.equal core.cmp.PartialEqU8 (a.map byte) (b.map byte) = .ok (a == b) := by
-  induction a generalizing b with
-  | nil => cases b <;> rfl
-  | cons x xs ih =>
-    cases b with
-    | nil => rfl
-    | cons y ys =>
-      have inj : byte x = byte y ↔ x = y :=
-        ⟨fun h => congrArg (fun c : U8 => UInt8.ofBitVec c.bv) h, congrArg byte⟩
-      simp only [List.map_cons, Externals.equal, bind_tc_ok, List.cons_beq_cons]
-      by_cases h : x = y
-      · subst y
-        simpa using ih ys
-      · simp [inj, h]
+  by_cases len : a.length = b.length
+  · simp only [Externals.equal, List.length_map, len, if_true]
+    clear len
+    induction a generalizing b with
+    | nil => cases b <;> rfl
+    | cons x xs ih =>
+      cases b with
+      | nil => rfl
+      | cons y ys =>
+        have inj : byte x = byte y ↔ x = y :=
+          ⟨fun h => congrArg (fun c : U8 => UInt8.ofBitVec c.bv) h, congrArg byte⟩
+        simp only [List.map_cons, Externals.equal.go, bind_tc_ok, List.cons_beq_cons]
+        by_cases h : x = y
+        · subst y
+          simpa using ih ys
+        · simp [inj, h]
+  · have ne : a ≠ b := fun h => len (congrArg List.length h)
+    rw [Externals.equal_of_length_ne _ (by simpa only [List.length_map] using len)]
+    simp [ne]
 
 private theorem middle (before xs after : List UInt8) (i j : Nat)
     (hi : i = before.length) (hj : j = i + xs.length) :

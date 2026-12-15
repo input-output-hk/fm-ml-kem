@@ -1,0 +1,19 @@
+{
+  "BibtexQuery": "sha256-r7i4ycsZBMxuRu7T3VV8wAappHq2uR9eFIkLd4i3mrg=",
+  "Cli": "sha256-0yBEdleX+alK+V28gKahvejUYjWjUDRKLo5tAVjXRUg=",
+  "LeanSearchClient": "sha256-L2aAwn3OeRLVt/VccLdBS0ogqmIIKAwnz94PpAOhaRc=",
+  "MD4Lean": "sha256-sPSMZd9J8IN3OLj/E2sLxgqM1jMq7b3+5ReFkMBpQcw=",
+  "Metatheory-Unruh": "sha256-IK3QS+pvmTP1pL2A1mv6L+cxUcQG/p82fM0F2exglI0=",
+  "Qq": "sha256-WUxmVOyKclhASP+galjYy2y/lYJbTizTKuRhDV6oPFs=",
+  "UnicodeBasic": "sha256-G3VmYHCGFq/4fAjm20fMrxSvVuKofhfR8x1RBq7sQow=",
+  "aeneas": "sha256-i1UsjCdcibxb82kyIAVxmKN8W5MjzsyMy5Ffh//4/uE=",
+  "aesop": "sha256-g/dxj2uPYoZBxoR9fH0Hco8V0fF5gLJoxD9lt1YUE/Q=",
+  "batteries": "sha256-htlU9MGOgcT6vhBtH6HCuLBjf5LVAUQ3mBpUYujYKkc=",
+  "doc-gen4": "sha256-SBsADhlrl9+4xYuNr83jxG7CjLhimBHJO/DOeKho6bo=",
+  "gaudis-crypt": "sha256-s8N/q1e8ADq2POHmWt6jBCjUKjSrkPf9oB1M3kGaPvE=",
+  "importGraph": "sha256-waPk0erYC5b2JvS/Qy1NmI4iEa+LBzybW4VJYdDLGmU=",
+  "leansqlite": "sha256-bQJHHRZljYvJnF7cB4qCRb/A0rs1zqYKWdWObkZApxk=",
+  "mathlib": "sha256-0eBeRdZCK/mxbuzmZqb8+3ssCuykGbGrDWWwD3ItVto=",
+  "plausible": "sha256-jajg1nEPO0OaiTNYoR31302YKdD1E2Y+ZmyohmKaAHI=",
+  "proofwidgets": "sha256-2maEePJiEbN4S+IQb10ahm6E6mzYrUBzOe2KQHhSgFw="
+}

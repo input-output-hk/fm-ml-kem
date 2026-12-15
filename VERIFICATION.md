@@ -2,14 +2,42 @@
 
 ## Check the formalization
 
-Follow the [README instructions](README.md#reproduce-the-proofs) to clone and build
-the project. Elan selects the Lean version in [lean-toolchain](lean-toolchain).
-Lake fetches the dependencies pinned in [lake-manifest.json](lake-manifest.json).
-The cache command downloads precompiled Mathlib files.
+Follow the [README instructions](README.md#reproduce-the-proofs) for a complete
+check on x86-64 Linux. Use `nix flake check -L` to see the build logs. Nix can
+reuse successful checks when their inputs are unchanged.
 
-A successful build ends with `Build completed successfully`. It runs all three
-axiom audits imported by [MLKEM.lean](MLKEM.lean). To regenerate the included
-Lean translation of libcrux, follow the [Rust extraction instructions](#reproduce-the-rust-extraction).
+The flake runs two checks.
+
+- `extraction` compares the regenerated ML-KEM and SHA-3 models with the
+  checked-in Lean sources.
+- `formalization` builds the project with the regenerated models, including all
+  three [axiom audits](MLKEM.lean). It runs the nested-oracle and Keccak tests,
+  then replays the compiled project modules with Lean’s kernel.
+
+The first run downloads Lean, Rust, Aeneas and Charon. Nix uses
+[lake-manifest.json](lake-manifest.json) and [package hashes](nix/lake-hashes.json)
+to supply Lake’s dependencies. It also checks the hashes of the Mathlib cache
+and the Aeneas release containing the precompiled Lean library.
+The build compiles this project’s proofs from source in a separate directory
+and leaves the checkout’s `.lake` directory untouched.
+
+## Check the formalization with Lake
+
+To use the checked-in extraction without Nix, install Git and
+[Elan](https://github.com/leanprover/elan), then run
+
+```sh
+git clone https://github.com/input-output-hk/fm-ml-kem.git
+cd fm-ml-kem
+lake exe cache get
+lake build
+```
+
+Elan selects the Lean version in [lean-toolchain](lean-toolchain).
+The cache command downloads precompiled Mathlib files. A successful build
+ends with `Build completed successfully` and includes all three axiom audits.
+To regenerate the Lean models separately, see the
+[Rust extraction instructions](#reproduce-the-rust-extraction).
 
 ## Run the remaining CI checks
 
@@ -132,19 +160,19 @@ These functional statements do not address timing or side channels.
 
 ### With Nix on x86-64 Linux
 
-With `nix-command` and `flakes` enabled, run these commands from the project root.
+To regenerate and compare the models separately, run these commands from the project root.
 
 ```sh
 nix build .#extract
-nix flake check
+nix build --no-link .#checks.x86_64-linux.extraction
 ```
 
 The build produces `result/MLKEM/Models/Libcrux/{Portable,Sha3}.lean`.
 It uses a checksum-pinned Aeneas release containing Charon, a pinned Rust
 nightly and the crates in [Cargo.lock](extraction/Cargo.lock). Cargo runs
 offline. The check compares both outputs byte for byte with the tracked
-files. Neither command changes the Lean sources. Use [Lake](#check-the-formalization)
-to check the proofs.
+files. Neither command changes the Lean sources. For the full proof check,
+run `nix flake check`.
 
 ### With local Aeneas and Rustup
 

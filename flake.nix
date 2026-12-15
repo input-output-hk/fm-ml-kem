@@ -18,6 +18,10 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; overlays = [ rust-overlay.overlays.default ]; };
       rust = pkgs.rust-bin.nightly."2026-08-18".minimal;
+      lean = import ./nix/lean.nix {
+        inherit pkgs;
+        version = pkgs.lib.removePrefix "leanprover/lean4:v" (pkgs.lib.removeSuffix "\n" (builtins.readFile ./lean-toolchain));
+      };
 
       # The release bundles Aeneas 74a460a with Charon a1d98905 and its driver.
       tools = pkgs.stdenvNoCC.mkDerivation {
@@ -32,6 +36,10 @@
         installPhase = ''
           install -Dm755 -t "$out/bin" aeneas charon charon-driver
         '';
+      };
+      verification = import ./nix/verification.nix {
+        inherit pkgs lean extract;
+        aeneasRelease = tools.src;
       };
       cargoDeps = pkgs.rustPlatform.importCargoLock {
         lockFile = ./extraction/Cargo.lock;
@@ -59,11 +67,14 @@
         default = extract;
       };
 
-      checks.${system}.extraction = pkgs.runCommand "check-mlkem-extraction" { } ''
-        cd ${extract}/MLKEM/Models/Libcrux
-        cmp Portable.lean ${./MLKEM/Models/Libcrux/Portable.lean}
-        cmp Sha3.lean ${./MLKEM/Models/Libcrux/Sha3.lean}
-        touch "$out"
-      '';
+      checks.${system} = {
+        inherit (verification) formalization;
+        extraction = pkgs.runCommand "check-mlkem-extraction" { } ''
+          cd ${extract}/MLKEM/Models/Libcrux
+          cmp Portable.lean ${./MLKEM/Models/Libcrux/Portable.lean}
+          cmp Sha3.lean ${./MLKEM/Models/Libcrux/Sha3.lean}
+          touch "$out"
+        '';
+      };
     };
 }

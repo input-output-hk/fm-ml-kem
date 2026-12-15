@@ -15,17 +15,17 @@ The proof covers the portable Rust implementations of **ML-KEM-768** and
 
 ## Reproduce the proofs
 
-Install Git and [Elan](https://github.com/leanprover/elan), then run the following commands.
+On **x86-64 Linux**, install Git and Nix, enable `nix-command` and `flakes`, then run
 
 ```sh
 git clone https://github.com/input-output-hk/fm-ml-kem.git
 cd fm-ml-kem
-lake exe cache get
-lake build
+nix flake check
 ```
 
-The build checks the equivalence and security proofs and audits their axioms.
-The repository includes the extracted Lean code, so you can check the proofs
-without running Aeneas.
+Nix regenerates the Lean models from Rust and compares them byte for byte with
+the checked-in files. It builds the proofs against the regenerated models,
+audits their axioms, runs the regression tests and replays the project modules
+through Lean’s kernel.
 
-[Verification guide](VERIFICATION.md) · [Apache 2.0 license](LICENSE) · [Upstream licenses](VERIFICATION.md#license)
+[Build with Lake](VERIFICATION.md#check-the-formalization-with-lake) · [Verification guide](VERIFICATION.md) · [Apache 2.0 license](LICENSE) · [Upstream licenses](VERIFICATION.md#license)

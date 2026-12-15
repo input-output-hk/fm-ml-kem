@@ -1,0 +1,158 @@
+# ML-KEM verification guide
+
+## Check the formalization
+
+Follow the [README instructions](README.md#reproduce-the-proofs) to clone and build
+the project. Elan selects the Lean version in [lean-toolchain](lean-toolchain).
+Lake fetches the dependencies pinned in [lake-manifest.json](lake-manifest.json).
+The cache command downloads precompiled Mathlib files.
+
+A successful build ends with `Build completed successfully`. It runs all three
+axiom audits imported by [MLKEM.lean](MLKEM.lean). To regenerate the included
+Lean translation of libcrux, follow the [Rust extraction instructions](#reproduce-the-rust-extraction).
+
+## Run the remaining CI checks
+
+After `lake build`, run these commands from the repository root with Python 3 installed.
+
+```sh
+lake env lean tests/Lossless.lean
+python3 tests/keccak.py
+LEAN_NUM_THREADS=2 lake env leanchecker -v MLKEM
+```
+
+The first command checks nested oracle calls. The second runs 112 Keccak checks
+against Python’s `hashlib`. The last replays the compiled project modules with
+Lean’s kernel. All three commands should exit successfully, as in [CI](.github/workflows/lean.yml).
+
+## Results
+
+**Lean proves all 15 equivalences** in [Complete.lean](MLKEM/Equivalence/Complete.lean).
+The theorem `MLKEM.Equivalence.allVariants` covers key generation, encapsulation,
+decapsulation and both validators for ML-KEM-512, 768 and 1024. It connects
+the portable Rust extraction to the Gaudi port of Formosa through a shared
+pure specification. [`MLKEM.Equivalence.concreteAgreement`](MLKEM/Equivalence/Concrete.lean)
+supplies the [hash proof](MLKEM/Equivalence/Libcrux/Keccak/KeccakSponge.lean) for the executable
+FIPS 202 instance. The [equivalence guide](MLKEM/Equivalence/README.md)
+groups the supporting lemmas by topic.
+
+**Lean proves IND-CCA bounds for ML-KEM-768 and ML-KEM-1024 in the
+random oracle model.** For the portable Rust implementation, open the expanded
+[768 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L56-L116) or
+[1024 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L138-L198). The
+[implementation guide](MLKEM/Security/Libcrux/README.md#review-the-implementation-bound)
+links each game to its adversary, oracle and extracted functions.
+The default build audits the [source proofs](MLKEM/Security/Specification/MLKEMSecurity.lean)
+and the [portable libcrux corollaries](MLKEM/Security/Libcrux/Concrete.lean).
+The [bound](MLKEM/Security/Libcrux/README.md#source-contract) depends on hashed
+MLWE, primitive advantages, decryption failure and adversary conditions.
+The [specification bounds](MLKEM/Security/Specification/Concrete.lean) discharge matrix
+termination using the [Lean Keccak implementation](MLKEM/Models/Gaudi/Keccak.lean).
+The Rust corollaries also discharge hash agreement. The
+[correctness theorems](MLKEM/Security/Libcrux/Correctness.lean) bound failure by `f + hs + 2 * prf`
+under the base failure and generator assumptions. Both games use a shared
+random oracle for the message and public-key hash. Replacing it with deterministic
+SHA3-512 needs a separate argument. Formosa's noise hypothesis excludes
+ML-KEM-512. See the [security proof guide](MLKEM/Security/Specification/README.md#proof-directories)
+and the [Rust transfer guide](MLKEM/Security/Libcrux/README.md#proof-directories) to
+trace the reductions through the repository.
+
+## Repository map
+
+| Layer | Where to start |
+| --- | --- |
+| [Models](MLKEM/Models/) | Compare the [Gaudi procedures](MLKEM/Models/Gaudi/MLKEM.lean), [functional specification](MLKEM/Models/Functional/MLKEM.lean) and [portable libcrux extraction](MLKEM/Models/Libcrux/Portable.lean). |
+| [Equivalence](MLKEM/Equivalence/) | Read the [agreement statements](MLKEM/Equivalence/Statements.lean) and [proof for all three variants](MLKEM/Equivalence/Complete.lean). |
+| [Specification security](MLKEM/Security/Specification/) | Inspect the [ML-KEM-768](MLKEM/Security/Specification/Security768.lean) and [ML-KEM-1024](MLKEM/Security/Specification/Security1024.lean) bounds alongside Formosa. |
+| [Libcrux security](MLKEM/Security/Libcrux/) | Start with the [expanded IND-CCA bounds](MLKEM/Security/Libcrux/RustSecurity.lean) for the extracted implementation. |
+
+## Equivalence statements
+
+[MLKEM.Equivalence.Statements.AllVariants](MLKEM/Equivalence/Statements.lean) combines
+all five operations for each parameter set. To inspect the proof, run
+the following in Lean.
+
+```lean
+import MLKEM
+open MLKEM.Models.Gaudi MLKEM.Equivalence MLKEM.Equivalence.Statements
+open MLKEM.Equivalence.Libcrux
+
+example : AllVariants := allVariants
+#print axioms allVariants
+#print axioms SHA3.hashAgreement
+#check @concreteAgreement params512
+#check @concreteAgreement params768
+#check @concreteAgreement params1024
+#print Agrees
+#print Encapsulate
+#check @Product.keygen params768
+#check @encapsulate params768
+#check @decapsulate params768
+#check validatePublicKey
+#check validatePrivateKey
+#check gaudiToPure
+#check rustToPure
+#check checkedEncapsulate
+#check checkedDecapsulate
+#check noFailure
+```
+
+[Wire.lean](MLKEM/Equivalence/Statements/Wire.lean) binds the fifteen Rust functions and
+packs Gaudi inputs and outputs into their fixed-size Rust types. The targets
+cover every correctly sized byte string, including noncanonical keys. The raw
+KEM functions correspond to the internal procedures. The two validators have
+separate Boolean equality targets.
+
+[Coverage.lean](MLKEM/Equivalence/Coverage.lean) proves that packing is bijective
+for seeds, key-generation coins, both key types, ciphertexts and key pairs.
+Every fixed-size Rust input has a unique model representation. As a
+corollary, `noFailure` rules out an Aeneas `.fail` result for all five
+functions on arbitrary extracted inputs under the hash agreement hypotheses.
+
+On Rust success, Gaudi must return one matching result with probability one
+and preserve global state for every initial memory. Rust failure violates the
+target. Rust divergence requires zero Gaudi termination mass. For the executable Keccak instance,
+[`Specification.Concrete.matrixTotal`](MLKEM/Security/Specification/Concrete.lean) proves that the
+unbounded matrix sampler terminates for all three variants.
+
+[Hashes.lean](MLKEM/Equivalence/Statements/Hashes.lean) states the hash hypotheses.
+The public-key check is unconditional. The private-key check needs SHA3-256.
+The three KEM operations assume full hash agreement, including the first
+three SHAKE128 blocks and every subsequent block. [KeccakSponge.lean](MLKEM/Equivalence/Libcrux/Keccak/KeccakSponge.lean)
+proves these premises for the executable instance. The proof covers
+
+* [All 24 Keccak-f rounds](MLKEM/Equivalence/Libcrux/Keccak/Keccak.lean), including the in-place updates
+* [Little-endian word loads](MLKEM/Equivalence/Libcrux/Keccak/KeccakLoad.lean) and [padding](MLKEM/Equivalence/Libcrux/Keccak/KeccakPadding.lean)
+* [Full and partial writes](MLKEM/Equivalence/Libcrux/Keccak/KeccakStore.lean) and the [output loop](MLKEM/Equivalence/Libcrux/Keccak/KeccakOutput.lean)
+* [Incremental SHAKE128](MLKEM/Equivalence/Libcrux/Keccak/KeccakShake.lean) for 34-byte matrix inputs
+
+These functional statements do not address timing or side channels.
+
+## Reproduce the Rust extraction
+
+The scripts expect a full libcrux checkout in `libcrux/`, Rustup with Cargo
+on PATH, Python 3 and a built Aeneas checkout at `../aeneas` (override with
+`AENEAS_DIR`). Use the [pinned Aeneas build prerequisites](https://github.com/AeneasVerif/aeneas/blob/74a460a2f80ecea481bbdf1a08f881633c3bb097/README.md#installation--build).
+For fresh checkouts run the following from the project root.
+
+```sh
+git clone https://github.com/celabshq/libcrux.git libcrux
+git -C libcrux checkout --detach 5669b5db513996f66559c02ce943b7c7873f1fb2
+git clone https://github.com/AeneasVerif/aeneas.git ../aeneas
+git -C ../aeneas checkout --detach 74a460a2f80ecea481bbdf1a08f881633c3bb097
+make -C ../aeneas setup-charon
+make -C ../aeneas build-bin
+bash extraction/run.sh
+lake build
+git diff --exit-code -- MLKEM/Models/Libcrux/Portable.lean MLKEM/Models/Libcrux/Sha3.lean
+```
+
+The extraction uses Charon `a1d98905` and Rust nightly 2026-08-18. It checks
+the three Git revisions and the Cargo lockfile, extracts only the portable
+packed operations and their dependencies, then applies the checked adaptations.
+The original Rust files and tool sources require no patches.
+
+## License
+
+This project is licensed under [Apache-2.0](LICENSE).
+The libcrux sources use [Apache-2.0](extraction/LICENSE-libcrux) and the Formosa sources use [CC0-1.0 or Apache-2.0](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/LICENSE).

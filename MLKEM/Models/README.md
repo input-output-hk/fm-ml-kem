@@ -9,8 +9,7 @@
 The two executable hash implementations are the [Lean FIPS 202 model](Gaudi/Keccak.lean)
 and the [portable Rust extraction](Libcrux/Sha3.lean).
 [Externals.lean](Libcrux/Externals.lean) contains the handwritten models for
-operations such as array traversal. See the [extraction notes](../../README.md#translation-choices-and-assumptions)
-for the scope of the adaptations.
+operations such as array traversal. See the [instructions for reproducing the extraction](../../VERIFICATION.md#reproduce-the-rust-extraction).
 
 The [equivalence proofs](../Equivalence/) relate Gaudi and libcrux through
 the same functional model.

@@ -37,9 +37,18 @@ def arrayMap {T U F : Type} {n : Usize} (f : core.ops.function.FnMut F T U)
   let result ← mapMut f state xs.val
   intoArray n result
 
+/-- For the portable scalar types, this models the values produced by Rust's volatile zero writes. -/
 def clear {T : Type} {n : Usize} (zeroize : T → Result T) (xs : Array T n) :
     Result (Array T n) := do
   let result ← xs.val.mapM zeroize
   intoArray n result
+
+theorem clear_const {T : Type} {n : Usize} (z : T) (xs : Array T n) :
+    clear (fun _ => ok z) xs = ok (Array.repeat n z) := by
+  have h : xs.val.mapM (fun _ => ok z) = ok (List.replicate n.val z) := by
+    simpa only [pure, List.map_const', xs.property] using
+      (List.mapM_pure (m := Result) (l := xs.val) (f := fun _ => z))
+  simp only [clear, h, bind_tc_ok, intoArray, List.length_replicate]
+  rfl
 
 end MLKEM.Models.Libcrux.Externals

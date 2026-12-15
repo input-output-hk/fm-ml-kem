@@ -6,13 +6,22 @@ backend. Array traversals thread Rust's FnMut state in index order. -/
 namespace MLKEM.Models.Libcrux.Externals
 open Aeneas Aeneas.Std Result
 
-def equal {T U : Type} (cmp : core.cmp.PartialEq T U) :
-    List T → List U → Result Bool
-  | [], [] => ok true
-  | x :: xs, y :: ys => do
-      let same ← cmp.eq x y
-      if same then equal cmp xs ys else ok false
-  | _, _ => ok false
+/-- Rust checks the slice length before calling element equality. -/
+def equal {T U : Type} (cmp : core.cmp.PartialEq T U) (xs : List T) (ys : List U) :
+    Result Bool :=
+  if xs.length = ys.length then go xs ys else ok false
+where
+  go : List T → List U → Result Bool
+    | [], [] => ok true
+    | x :: xs, y :: ys => do
+        let same ← cmp.eq x y
+        if same then go xs ys else ok false
+    | _, _ => ok false
+
+theorem equal_of_length_ne {T U : Type} (cmp : core.cmp.PartialEq T U)
+    {xs : List T} {ys : List U} (h : xs.length ≠ ys.length) :
+    equal cmp xs ys = ok false := by
+  simp [equal, h]
 
 def intoArray {T : Type} (n : Usize) (xs : List T) : Result (Array T n) :=
   if h : xs.length = n.val then ok ⟨xs, h⟩ else fail .panic

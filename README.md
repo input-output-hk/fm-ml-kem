@@ -346,6 +346,7 @@ the three Git revisions and the Cargo lockfile, extracts only the portable
 packed operations and their dependencies, then applies the checked adaptations.
 The original Rust files and tool sources require no patches.
 
-The generated libcrux translation derives from Apache-2.0 sources. See
-[the upstream license](extraction/LICENSE-libcrux). Formosa distributes its
-sources under [CC0-1.0 or Apache-2.0](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/LICENSE).
+## License
+
+This project is licensed under [Apache-2.0](LICENSE).
+The libcrux sources use [Apache-2.0](extraction/LICENSE-libcrux) and the Formosa sources use [CC0-1.0 or Apache-2.0](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/LICENSE).

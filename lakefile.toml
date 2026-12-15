@@ -1,0 +1,10 @@
+name = "zswap"
+defaultTargets = ["Zswap"]
+
+[[require]]
+name = "gaudis-crypt"
+git = "https://github.com/dominique-unruh/gaudis-crypt.git"
+rev = "459de65291aa872e966c1d6be8723f82f35a8fd3"
+
+[[lean_lib]]
+name = "Zswap"

@@ -18,15 +18,8 @@ abbrev scheme := variant.MlKem.Insts.Libcrux_ml_kemVariantVariant
 theorem wipe {n : Usize} (a : Buffer n) :
     Models.Libcrux.Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize
       Models.Libcrux.U8.Insts.Libcrux_secretsZeroizationZeroize a ⦃ _ => True ⦄ := by
-  have clear (l : List U8) : l.mapM (fun _ => Result.ok 0#u8) = .ok (List.replicate l.length 0#u8) := by
-    induction l with
-    | nil => rfl
-    | cons x xs ih =>
-      rw [List.mapM_cons, bind_tc_ok, ih, bind_tc_ok]
-      rfl
   change Externals.clear (fun _ => .ok 0#u8) a ⦃ _ => True ⦄
-  simp only [Externals.clear, clear, bind_tc_ok, Externals.intoArray, List.length_replicate,
-    a.property, dif_pos, spec_ok]
+  simp only [Externals.clear_const, spec_ok]
 
 theorem appendField (xs ys : List U8) (i : Nat) (h : i+ys.length ≤ xs.length) :
     (xs.setSlice! i ys).take (i+ys.length) = xs.take i ++ ys := by

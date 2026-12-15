@@ -41,13 +41,8 @@ private theorem fill_eq (rate : Usize) (src : Equivalence.Statements.ByteSlice) 
   rw [hback,hu,ht,hi,List.slice,he,eq,List.take_of_length_le (by simp), Aeneas.Std.Array.repeat_val]
 
 theorem clear_eq {α : Type} {n : Usize} (a : Aeneas.Std.Array α n) (z : α) :
-    ∃ r, Models.Libcrux.Externals.clear (fun _ => ok z) a = ok r := by
-  have hm : ∀ l : List α, l.mapM (fun _ => ok z) = ok (l.map (fun _ => z)) := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons x l ih => simp [List.mapM_cons, ih]; rfl
-  simp [Models.Libcrux.Externals.clear, hm, Models.Libcrux.Externals.intoArray]
+    ∃ r, Models.Libcrux.Externals.clear (fun _ => ok z) a = ok r :=
+  ⟨_, Models.Libcrux.Externals.clear_const z a⟩
 
 private theorem prepad {rate len : Usize} (a : Aeneas.Std.Array U8 rate)
     (xs : List U8) (eq : xs.length = len.val) (domain : UInt8)

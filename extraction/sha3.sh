@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Called by run.sh after checking the pinned revisions and Cargo.lock.
+# Called by generate.sh after checking Cargo.lock.
 set -euo pipefail
 
 charon=$1
@@ -12,7 +12,8 @@ for op in sha256 sha512 shake256 incremental::shake128_init incremental::shake12
 done
 (
     cd libcrux/crates/algorithms/sha3
-    "$charon" cargo --preset=aeneas --mir optimized --dest-file "$work/sha3/sha3.llbc" \
+    "$charon" cargo --preset=aeneas --sysroot=default --mir optimized \
+        --dest-file "$work/sha3/sha3.llbc" \
         "${roots[@]}" -- --locked --release --lib --no-default-features
 )
 # The pinned tool reports the two unreachable debug closures. Reject

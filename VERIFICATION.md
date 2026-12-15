@@ -130,6 +130,24 @@ These functional statements do not address timing or side channels.
 
 ## Reproduce the Rust extraction
 
+### With Nix on x86-64 Linux
+
+With `nix-command` and `flakes` enabled, run these commands from the project root.
+
+```sh
+nix build .#extract
+nix flake check
+```
+
+The build produces `result/MLKEM/Models/Libcrux/{Portable,Sha3}.lean`.
+It uses a checksum-pinned Aeneas release containing Charon, a pinned Rust
+nightly and the crates in [Cargo.lock](extraction/Cargo.lock). Cargo runs
+offline. The check compares both outputs byte for byte with the tracked
+files. Neither command changes the Lean sources. Use [Lake](#check-the-formalization)
+to check the proofs.
+
+### With local Aeneas and Rustup
+
 The scripts expect a full libcrux checkout in `libcrux/`, Rustup with Cargo
 on PATH, Python 3 and a built Aeneas checkout at `../aeneas` (override with
 `AENEAS_DIR`). Use the [pinned Aeneas build prerequisites](https://github.com/AeneasVerif/aeneas/blob/74a460a2f80ecea481bbdf1a08f881633c3bb097/README.md#installation--build).

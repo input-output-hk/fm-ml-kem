@@ -1,10 +1,18 @@
-import MLKEM.Security.Specification.FO_UU.FO_UU
+import MLKEM.Security.Specification.FO_UU.CCA.CCALossless
+import MLKEM.Security.Specification.FO_UU.CCA.CCAOracleCopy
+import MLKEM.Security.Specification.FO_UU.CCA.Restrictions
+import MLKEM.Security.Specification.FO_UU.Oracles.EagerBound
+import MLKEM.Security.Specification.Gaudi.ExtendGlob
 import GaudisCrypt.Logic.PHoareExact
+
+/-! Auxiliary bounds for FO_UU.ec 1451–1573. The audit checks each
+correctness and recovery estimate independently. The source-order proofs
+are in CCAConclusion.lean. -/
 
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
-open scoped Classical
+open scoped Classical FO_TT.Recovery
 
 variable {plaintext randomness pkey skey ciphertext : Type}
   [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
@@ -34,6 +42,8 @@ declare module B <: T.PKEROM.PCVA_ADV {
 variable [Countable ciphertext] [Countable randomness] [Countable pkey] [Countable skey]
 
 -- Resolve the nested clone's module restrictions for both source bounds.
+-- Resolve the nested module restrictions in the OWvsIND application.
+set_option synthInstance.maxSize 2048 in
 theorem recovery_to_base (mem : VariableAssignment)
     (qh : qH = qHT + qHU + 1) (v0 : qV = 0) (p0 : qP = 0)
     (hc : qH + 1 = qHC) (small : qHC < (Fintype.card plaintext : ℤ) - 1)
@@ -66,22 +76,12 @@ theorem recovery_to_base (mem : VariableAssignment)
   have tight := T.conclusion_cpa B (RA := RB) mem 1 cnt small gs B_count B_ll
   have loose := T.conclusion(cloneName, params, B, RB) mem 1 cnt small gs B_count B_ll
   -- EC: have ow2ind := OWvsIND.ow_ind BasePKE(AdvOW(BUUOWMod(A))) &m _ _ _ _.
-  have ha : islossless T.AdvOW(B).find := by
-    have := T.Adv_find_ll(cloneName, params, B, RB) B_ll
+  have ow2ind := T.Base.OWvsIND.ow_ind T.BasePKE (T.AdvOW(B))
+    mem (by islossless) (by islossless) (by islossless) ?find
+  case find =>
     islossless
-    all_goals assumption
-  have ow := @T.Base.OWvsIND.ow_ind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params
-    T.BasePKE ⟨by fp_finite,by fp_disjoint⟩ (T.AdvOW(B))
-      ⟨by fp_finite, by
-        rw [T.BasePKE_glob, bot_sup_eq]
-        exact (FVP.fvP_app T.AdvOW B).trans
-          (sup_le (T.fvP_AdvOW.trans (by fp_disjoint)) (by fp_disjoint))⟩
-    mem (by simpa only [T.BasePKE, FO_TT.BasePKE, T.Base.Scheme.kg,
-      FO_TT.Base.Scheme.kg, PKE.Scheme.kg.mk_simp] using T.BasePKE_kg_ll)
-    (by simpa only [T.BasePKE, FO_TT.BasePKE, T.Base.Scheme.enc,
-      FO_TT.Base.Scheme.enc, PKE.Scheme.enc.mk_simp] using T.BasePKE_enc_ll)
-    (by simpa only [T.BasePKE, FO_TT.BasePKE, T.Base.Scheme.dec,
-      FO_TT.Base.Scheme.dec, PKE.Scheme.dec.mk_simp] using T.BasePKE_dec_ll) ha
+    apply B_ll((_), (_))
+    all_goals islossless
   -- EC: rewrite qv0 /= in owcca.
   change T.qH = _ at qh
   change T.qV = _ at v0
@@ -89,8 +89,164 @@ theorem recovery_to_base (mem : VariableAssignment)
   rw [qh,p0,v0] at tight loose
   push_cast at tight loose ⊢
   constructor
-  · linarith only [loose,ow]
+  · linarith only [loose,ow2ind]
   · linarith only [tight]
+
+end
+
+/-! ### Correctness of the two reductions -/
+
+section
+declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
+  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
+  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
+  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf,
+  -T.CO1.pk, -T.CO1.sk, -T.CO1.i, -T.CO1.bad, -T.CO1.queried, -T.CO1.counter,
+  -T.CountO.c_h, -T.CountO.c_cvo, -T.CountO.c_pco, -T.RO.RO.m, -T.RO.FRO.m} with glob RA
+
+variable [Countable ciphertext] [Countable randomness]
+
+-- EC: have corruu1 := Top.TT.correctness (BUUC(A)) &m qhcb _ _.
+theorem correctness_buuc (mem : VariableAssignment)
+    (qbounds : qHT + qHU + 2 ≤ qHC)
+    (small : qHC < (Fintype.card plaintext : ℤ) - 1)
+    (A_count : ∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      hoare[ A(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
+        §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
+    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+      islossless A(H,O).guess) :
+    Pr[ T.PKEROM.Correctness_Adv(T.RO.RO.asRO,T.TT,BUUC).main () @ &mem : §res ] ≤
+    ((qHC : ℝ) + 1) * Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUC,T.RO.RO.asRO)).main () @ &mem : §res ] := by
+  letI := extendGlob A BUUC (bound := fvP_BUUC)
+  refine T.correctness(cloneName, params, BUUC, (_)) mem small ?_ ?_
+  · -- EC: by move => O;apply (count_buuc A O); [ smt() | apply A_count].
+    intro O _
+    exact count_buuc(cloneName, params, A, RA, O) qbounds A_count
+  · -- EC: by move => *;proc;inline *; call(:true);islossless.
+    intro H _ h
+    exact BUUC_ll(cloneName, params, A, RA, H) h A_ll
+
+-- EC: have corruu2 := Top.TT.correctness (BUUCI(A)) &m qhcb _ _.
+theorem correctness_buuci (mem : VariableAssignment)
+    (qbounds : qHT + qHU + 1 ≤ qHC)
+    (small : qHC < (Fintype.card plaintext : ℤ) - 1)
+    (A_count : ∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      hoare[ A(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
+        §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
+    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+      islossless A(H,O).guess) :
+    Pr[ T.PKEROM.Correctness_Adv(T.RO.RO.asRO,T.TT,BUUCI).main () @ &mem : §res ] ≤
+    ((qHC : ℝ) + 1) * Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUCI,T.RO.RO.asRO)).main () @ &mem : §res ] := by
+  letI := extendGlob A BUUCI (bound := fvP_BUUCI)
+  refine T.correctness(cloneName, params, BUUCI, (_)) mem small ?_ ?_
+  · -- EC: by move => O;apply (count_buuci A O); [ smt() | apply A_count].
+    intro O _
+    exact count_buuci(cloneName, params, A, RA, O) qbounds A_count
+  · -- EC: by move => *;proc;inline *; call(:true);islossless.
+    intro H _ h
+    exact BUUCI_ll(cloneName, params, A, RA, H) h A_ll
+
+end
+
+section
+declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
+  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
+  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
+  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf} with glob RA
+
+section
+variable [hT : Footprint.Restricted RA
+    restrictions {-T.CO1.pk, -T.CO1.sk, -T.CO1.i, -T.CO1.bad, -T.CO1.queried, -T.CO1.counter,
+      -T.CountO.c_h, -T.CountO.c_cvo, -T.CountO.c_pco, -T.RO.RO.m, -T.RO.FRO.m}]
+
+variable [Countable ciphertext] [Countable randomness]
+
+theorem cca_to_base_correctness (mem : VariableAssignment)
+    (bounds : qHC = qHT + qHU + 2)
+    (small : qHC < (Fintype.card plaintext : ℤ) - 1)
+    (A_count : ∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      hoare[ A(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
+        §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
+    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+      islossless A(H,O).guess) :
+
+    |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
+      |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] - Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +
+      ((qHT + qHU + 3 : ℤ) : ℝ) *
+        Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUC,T.RO.RO.asRO)).main () @ &mem : §res ] +
+      ((qHT + qHU + 3 : ℤ) : ℝ) *
+        Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUCI,T.RO.RO.asRO)).main () @ &mem : §res ] +
+      Pr[ T.PKEROM.OW_PCVA(T.RO.LRO,T.TT,BUUOWMod).main () @ &mem : §res ] := by
+  obtain ⟨hJoined, hj⟩ := combineRestrictions ‹Module.Declared A _› hT
+  -- EC: have concuu:= conclusion_cca_pre A &m A_ll.
+  have concuu := conclusion_cca_pre(cloneName, params, A, RA) mem A_ll
+  -- EC: have corruu1 := Top.TT.correctness (BUUC(A)) &m qhcb _ _.
+  have corruu1 := correctness_buuc(cloneName, params, A, RA) mem bounds.ge small A_count A_ll
+  -- EC: have corruu2 := Top.TT.correctness (BUUCI(A)) &m qhcb _ _.
+  have corruu2 := correctness_buuci(cloneName, params, A, RA) mem (by omega) small A_count A_ll
+  -- EC: by byequiv => //;proc;inline *;sim.
+  rw [corr_copy(cloneName, params, BUUC) mem,
+    corr_copy(cloneName, params, BUUCI) mem,
+    ow_copy(cloneName, params, BUUOWMod) mem] at concuu
+  rw [show ((qHT + qHU + 3 : ℤ) : ℝ) = (qHC : ℝ) + 1 by rw [bounds]; push_cast; ring]
+  exact concuu.trans (add_le_add_left (add_le_add (add_le_add_right corruu1 _) corruu2) _)
+
+end
+
+/-! ### Recovery with the two-oracle adversary -/
+
+variable [hT : Footprint.Restricted RA ttState]
+
+variable [Countable ciphertext] [Countable randomness] [Countable pkey] [Countable skey]
+
+/-- The correctness adversary in the recovery term of both FO_UU bounds. -/
+noncomputable abbrev RecoveryCorr :=
+  letI g := extendGlob A BUUOWMod (bound := fvP_BUUOWMod)
+  letI := declareExtension g hT
+  T.AdvCorr BUUOWMod
+
+-- Both the count and losslessness calls use the combined private region.
+theorem recovery_buuowmod (mem : VariableAssignment)
+    (qh : qH = qHT + qHU + 1) (v0 : qV = 0) (p0 : qP = 0)
+    (hc : qH + 1 = qHC) (small : qHC < (Fintype.card plaintext : ℤ) - 1)
+    (A_count : ∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-RA}),
+      hoare[ A(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
+        §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
+    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+      islossless A(H,O).guess) :
+
+    (Pr[ T.PKEROM.OW_PCVA(T.RO.LRO,T.TT,BUUOWMod).main () @ &mem : §res ] ≤
+      ((qHT + qHU + 3 : ℤ) : ℝ) *
+        Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(RecoveryCorr,T.RO.RO.asRO)).main () @ &mem : §res ] +
+      Pr[ T.Base.Correctness_Adv(T.BasePKE,T.Base.BOWp(T.BasePKE,T.AdvOW(BUUOWMod))).main () @ &mem : §res ] +
+      2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.Base.OWvsIND.BL(T.AdvOW(BUUOWMod)))).main () @ &mem : §res ] - 1/2| +
+      ((qHT + qHU + 1 : ℤ) : ℝ) *
+        Pr[ T.Base.OW_CPA(T.BasePKE,T.AdvOW_query(BUUOWMod)).main () @ &mem : §res ] +
+      2 * T.Base.eps_msg) ∧
+    (Pr[ T.PKEROM.OW_PCVA(T.RO.LRO,T.TT,BUUOWMod).main () @ &mem : §res ] ≤
+      2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.Base.OWvsIND.BL(T.AdvOW(BUUOWMod)))).main () @ &mem : §res ] - 1/2| +
+      2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.AdvOWL_query(BUUOWMod))).main () @ &mem : §res ] - 1/2| +
+      Pr[ T.Base.Correctness_Adv(T.BasePKE,T.Base.BOWp(T.BasePKE,T.AdvOW(BUUOWMod))).main () @ &mem : §res ] +
+      ((qHT + qHU + 3 : ℤ) : ℝ) *
+        Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(RecoveryCorr,T.RO.RO.asRO)).main () @ &mem : §res ] +
+      2 * ((qHT + qHU + 2 : ℤ) : ℝ) * T.Base.eps_msg) := by
+  obtain ⟨hJoined, hj⟩ := combineRestrictions ‹Module.Declared A _› hT
+  letI := extendGlob A BUUOWMod (bound := fvP_BUUOWMod)
+  refine recovery_to_base(cloneName, params, BUUOWMod, (_)) mem qh v0 p0 hc small ?_ ?_
+  · -- EC: move => OA OB;apply(count_buuowmod A OA OB).
+    intro H _ V _
+    exact count_buuowmod(cloneName, params, A, RA, H, V) p0 v0 qh.ge A_count
+  · -- EC: by move => *;proc;inline *; call(:true);islossless.
+    intro H _ V _ _ _ hl
+    exact BUUOWMod_ll(cloneName, params, A, RA, H, V) hl A_ll
 
 end
 end MLKEM.Security.Specification.FO_UU

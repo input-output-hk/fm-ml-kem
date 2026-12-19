@@ -4,7 +4,7 @@ import MLKEM.Security.Specification.FO_TT.Conclusion
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
-open scoped Classical
+open scoped Classical Recovery
 
 variable {plaintext randomness pkey skey ciphertext : Type}
   [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
@@ -25,7 +25,10 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
 
--- Discharge the cloned one-way game's disjointness conditions.
+attribute [local ec_random] kg_ll randd_ll
+
+-- Resolve the nested module restrictions in the OWvsIND application.
+set_option synthInstance.maxSize 2048 in
 theorem pre_conclusion_cpa (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
     (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
       ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
@@ -43,22 +46,16 @@ theorem pre_conclusion_cpa (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_
   -- EC: move: ... (G3_OW_CPA &m) (G3_CPA_query &m A_count A_ll).
   have h := OW_PCVA_before_guess(cloneName, params, A, RA) mem gamma gs A_count A_ll
   have q := G3_CPA_query mem A_count A_ll
-  -- EC: have ow2ind := OWvsIND.ow_ind BasePKE (AdvOW(A)) &m _ _ _ _.
-  have ha : islossless AdvOW(A).find := by
-    have := Adv_find_ll A_ll
+  -- EC: have ow2ind := OWvsIND.ow_ind BasePKE (AdvOW(A)) &m _ _ _ _; 1..3: by islossless.
+  have ow2ind := Base.OWvsIND.ow_ind BasePKE (AdvOW(A))
+    mem (by islossless) (by islossless) (by islossless) ?find
+  case find =>
+    -- EC: apply (A_ll (CountH(RO.RO)) (CountO(O_AdvOW))).
     islossless
-    all_goals assumption
-  have ow := @Base.OWvsIND.ow_ind _ _ _ _ _ _ _ _ _ _ _ _ cloneName params
-    BasePKE ⟨by fp_finite,by fp_disjoint⟩ (AdvOW(A))
-      ⟨by fp_finite, by
-        rw [BasePKE_glob, bot_sup_eq]
-        exact (FVP.fvP_app AdvOW A).trans
-          (sup_le (fvP_AdvOW.trans (by fp_disjoint)) (by fp_disjoint))⟩
-    mem (by simpa only [BasePKE, Base.Scheme.kg.mk_simp] using BasePKE_kg_ll)
-    (by simpa only [BasePKE, Base.Scheme.enc.mk_simp] using BasePKE_enc_ll)
-    (by simpa only [BasePKE, Base.Scheme.dec.mk_simp] using BasePKE_dec_ll) ha
+    apply A_ll((_), (_))
+    all_goals islossless
   rw [Int.cast_add, Int.cast_one]
-  linarith only [h, q, ow]
+  linarith only [h, q, ow2ind]
 
 end
 

@@ -40,7 +40,7 @@ theorem adapter_declared : Module.Declared B1x2 uuState := by
 local notation "RB" => RA ⊔ (B1x2.hash.footprint ⊔ (CountH.c_h.footprint ⊔ RO.RO.m.footprint))
 
 theorem adapter_glob : Module.ECGlob B1x2 RB :=
-  extendGlob A B1x2 (by fp_finite) fvP_B1x2
+  extendGlob A B1x2 (bound := fvP_B1x2)
 
 include ht in
 theorem adapter_restricted : Footprint.Restricted RB ttState :=

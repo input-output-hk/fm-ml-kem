@@ -4,7 +4,7 @@ import MLKEM.Security.Specification.FO_TT.Recovery.ListState
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
-open scoped Classical
+open scoped Classical Recovery
 
 variable {plaintext randomness pkey skey ciphertext : Type}
   [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
@@ -12,14 +12,6 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   [DecidableEq plaintext] [Fintype plaintext]
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
-
-theorem BasePKE_glob : (FVP.fvP BasePKE).glob = ⊥ := by
-  have hf : (FVP.fvP BasePKE).FinitelySupported :=
-    Footprint.FinitelySupported.mono fvP_BasePKE (by fp_finite)
-  have h := Footprint.le_compl_glob_symm (G := ⊥ᶜ) hf (fvP_BasePKE.trans bot_le)
-  have hb := (Footprint.le_compl_comm _ _).mp h
-  rw [Footprint.compl_compl] at hb
-  exact le_antisymm hb bot_le
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -32,7 +24,10 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 
 variable [Countable ciphertext]
 
--- Discharge the cloned list game's disjointness conditions.
+attribute [local ec_random] kg_ll randd_ll
+
+-- Resolve the nested module restrictions in the OWvsIND application.
+set_option synthInstance.maxSize 2048 in
 /-- FO_TT.ec 2064–2125. Reduce the logged challenge to CPA with the
 entire list, paying for the list length only in the guessing term. -/
 theorem G3_CPA_query (mem : VariableAssignment)
@@ -52,17 +47,10 @@ theorem G3_CPA_query (mem : VariableAssignment)
   rcases (add_nonneg ge0_qH ge0_qP).eq_or_lt with hz | hn
   · rw [G3_query_zero mem hz.symm A_count, ← hz, Int.cast_zero, zero_mul, zero_add]
     positivity
-  -- EC: have := OWvsIND.ow_ind_l BasePKE (AdvOWL_query(A)) &m (qH + qP) _ _ _ _ _ _.
+  -- EC: have := OWvsIND.ow_ind_l BasePKE (AdvOWL_query(A)) &m (qH + qP) _ _ _ _ _ _;2..4:by islossless.
   refine (G3_list mem hn).trans ?_
-  exact @Base.OWvsIND.ow_ind_l _ _ _ _ _ _ _ _ _ _ _ _ cloneName params
-    BasePKE ⟨by fp_finite,by fp_disjoint⟩ (AdvOWL_query(A))
-      ⟨by fp_finite, by
-        rw [BasePKE_glob, bot_sup_eq]
-        exact (FVP.fvP_app AdvOWL_query A).trans
-          (sup_le (fvP_AdvOWL_query.trans (by fp_disjoint)) (by fp_disjoint))⟩
-    mem (qH + qP) hn.le (by simpa only [BasePKE, Base.Scheme.kg.mk_simp] using BasePKE_kg_ll)
-    (by simpa only [BasePKE, Base.Scheme.enc.mk_simp] using BasePKE_enc_ll)
-    (by simpa only [BasePKE, Base.Scheme.dec.mk_simp] using BasePKE_dec_ll)
+  exact Base.OWvsIND.ow_ind_l BasePKE (AdvOWL_query(A))
+    mem (qH + qP) hn.le (by islossless) (by islossless) (by islossless)
     (AdvOWL_ll hn A_ll) (AdvOWL_size A_count)
 
 end

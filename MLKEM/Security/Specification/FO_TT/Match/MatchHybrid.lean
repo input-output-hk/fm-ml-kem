@@ -13,7 +13,6 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
 section
 declare module B <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RB
 
@@ -28,7 +27,7 @@ module HA0 using (Ob : Hybrid0.Orclb, O : Hybrid0.Orcl) : Hybrid0.Adv {
 
 instance HA0_glob : Module.ECGlob HA0 (RB ⊔
     (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint)) :=
-  extendGlob B HA0 (by fp_finite) fvP_HA0
+  extendGlob B HA0 (bound := fvP_HA0)
 
 @[local ec_random] theorem hyb_index_ll :
     is_lossless (dinter 0 (max 0 (Hybrid0.q - 1))) :=

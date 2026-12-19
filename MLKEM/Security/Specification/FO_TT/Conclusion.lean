@@ -15,14 +15,12 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
   -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc, -Orclb1.bad, -H_bad_.c,
   -CO1.pk, -CO1.sk, -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
-
 
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
@@ -44,7 +42,7 @@ theorem AdvCorr_correctness (mem : VariableAssignment)
       Pr[ Base.Correctness_Adv(BasePKE,B(AdvCorr,RO.RO.asRO)).main () @ &mem : §res ] := by
   rw [show ((qH + qP + 2 : ℤ) : ℝ) = (qHC : ℝ) + 1 by rw [← counts]; push_cast; ring]
   -- EC: move: (correctness (AdvCorr(A)) &m qhc_small _ _).
-  letI := extendGlob A AdvCorr (by fp_finite) fvP_AdvCorr
+  letI := extendGlob A AdvCorr (bound := fvP_AdvCorr)
   refine correctness(cloneName, params, AdvCorr, (_)) mem small ?_ ?_
   · -- EC: move => RO; proc;wp. call (corr_red_count RO).
     intro O _

@@ -26,7 +26,7 @@ set_option maxHeartbeats 600000 in
 
 instance G0_glob : Module.ECGlob G0 ((FVP.fvP A).glob ⊔
     (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔ (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔ (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) :=
-  extendGlob A G0 (by fp_finite) fvP_G0
+  extendGlob A G0 (bound := fvP_G0)
 
 end
 end MLKEM.Security.Specification.FO_TT

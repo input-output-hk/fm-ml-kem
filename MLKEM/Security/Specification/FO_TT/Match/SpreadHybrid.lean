@@ -12,7 +12,6 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
 section
 declare module B <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RB
 
@@ -27,6 +26,8 @@ theorem hyb_gamma (_hB : Footprint.Restricted RB (Hybrid0.HybOrcl.l.footprint �
 end
 
 section
+-- A declared module inherits the exclusions on its own globals.
+attribute [local instance] Footprint.Restricted.glob_declared
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0}
@@ -40,11 +41,8 @@ variable [hA : Footprint.Restricted (FVP.fvP A).glob (RO.RO.m.footprint ⊔ Orcl
 theorem H_bad_gamma_spread (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  letI := declareExtension G0_glob hA (by fp_disjoint)
-  refine hyb_gamma(cloneName, params, G0, (_)) ?_ mem gamma gs
-  have h := Footprint.Restricted.glob_declared A (S := Hybrid0.HybOrcl.l.footprint ⊔
-      Hybrid0.HybOrcl.l0.footprint)
-  exact ⟨h.finite.sup (by fp_finite), sup_le h.restr (by fp_disjoint)⟩
+  letI := declareExtension G0_glob hA
+  exact hyb_gamma(cloneName, params, G0, (_)) (restrictExtension G0_glob) mem gamma gs
 
 end
 end MLKEM.Security.Specification.FO_TT

@@ -14,7 +14,6 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
@@ -37,12 +36,11 @@ theorem G0_G1 (mem : VariableAssignment)
       (qV : ℝ) * (Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] -
         Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.R(Orclb)).main () @ &mem : §res ]) := by
   apply sub_eq_iff_eq_add'.mp
-  letI : Module.Declared Orclb (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
-      Hybrid0.HybOrcl.l0.footprint) := ⟨by fp_finite, by fp_disjoint⟩
+  letI : Module.Declared Orclb ⊥ := inferInstance
   have hA : Footprint.Restricted RA (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
       Hybrid0.HybOrcl.l0.footprint ⊔ (FVP.fvP Orclb).glob) := inferInstance
-  letI g := extendGlob A G0 (by fp_finite) fvP_G0
-  letI := declareExtension g hA (by fp_disjoint)
+  letI g := extendGlob A G0 (bound := fvP_G0)
+  letI := declareExtension g hA
   -- EC: have /= /# := Hybrid_restr Orclb G0 _ _ _ _ _ &m (fun _ _ _ r => r).
   refine Hybrid0.Hybrid_restr(cloneName, params, Orclb, (G0), (_)) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
   · -- EC: by islossless.

@@ -13,13 +13,12 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
-
 section
+-- A declared module inherits the exclusions on its own globals.
+attribute [local instance] Footprint.Restricted.glob_declared
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -Orclb1.bad, -H_bad_.c} with glob RA
-
 
 variable [Countable ciphertext]
 -- The coupling inlines both key generations and both hybrid games.
@@ -75,8 +74,6 @@ theorem OW_PCVA_gamma (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_sprea
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * gamma := by
   -- EC: move: (G0_G1_1 &m A_count A_ll) (H_bad_Orclb1' &m) (H_bad_gamma_spread &m _ gs_ok) ge0_qV.
-  letI := Footprint.Restricted.glob_declared A (S := RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
-    RO.FRO.m.footprint ⊔ H_bad_.c.footprint)
   refine (OW_PCVA_bad mem A_count A_ll).trans ?_
   rw [H_bad_Orclb1' mem]
   exact add_le_add_right (mul_le_mul_of_nonneg_left (H_bad_gamma_spread mem gamma gs)

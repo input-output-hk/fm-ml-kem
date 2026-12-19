@@ -41,14 +41,14 @@ still requires reading both.
 | [`RO_RO0_get`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1220) | [CiphertextLog.lean](FO_TT/Validity/CiphertextLog.lean#L34) |
 | [`RO_H_get`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1228) | [CiphertextLog.lean](FO_TT/Validity/CiphertextLog.lean#L48) |
 | [`G_PCO2_G0`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1237) | [CiphertextValidity.lean](FO_TT/Validity/CiphertextValidity.lean#L68) |
-| [`G0_G1`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1265) | [CiphertextHybrid.lean](FO_TT/Validity/CiphertextHybrid.lean#L27) |
+| [`G0_G1`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1265) | [CiphertextHybrid.lean](FO_TT/Validity/CiphertextHybrid.lean#L26) |
 | [`HA_bad1`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1342) | [MatchBound.lean](FO_TT/Match/MatchBound.lean#L50) |
-| [`G0_G1_1`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1388) | [MatchValidity.lean](FO_TT/Match/MatchValidity.lean#L31) |
+| [`G0_G1_1`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1388) | [MatchValidity.lean](FO_TT/Match/MatchValidity.lean#L30) |
 | [`Orclb1_Orclb1'_Hget`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1435) | [SpreadOracle.lean](FO_TT/Match/SpreadOracle.lean#L24) |
-| [`H_bad_Orclb1'`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1449) | [SpreadBound.lean](FO_TT/Match/SpreadBound.lean#L27) |
+| [`H_bad_Orclb1'`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1449) | [SpreadBound.lean](FO_TT/Match/SpreadBound.lean#L26) |
 | [`ge0_gamma_spread`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1486) | [Spread.lean](FO_TT/Match/Spread.lean#L37) |
-| [`H_bad_gamma_spread`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1499) | [SpreadHybrid.lean](FO_TT/Match/SpreadHybrid.lean#L40) |
-| [`OW_PCVA_gamma`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1517) | [SpreadBound.lean](FO_TT/Match/SpreadBound.lean#L66) |
+| [`H_bad_gamma_spread`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1499) | [SpreadHybrid.lean](FO_TT/Match/SpreadHybrid.lean#L41) |
+| [`OW_PCVA_gamma`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1517) | [SpreadBound.lean](FO_TT/Match/SpreadBound.lean#L65) |
 | [`G1_G2_RO`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1609) | [ReencryptGames.lean](FO_TT/Reencryption/ReencryptGames.lean#L81) |
 | [`G1_G2_H`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1619) | [ReencryptGames.lean](FO_TT/Reencryption/ReencryptGames.lean#L91) |
 | [`G1_G2`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1626) | [ReencryptBound.lean](FO_TT/Reencryption/ReencryptBound.lean#L52) |
@@ -64,17 +64,18 @@ still requires reading both.
 | [`G3_OW_CPA_query`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1902) | [ChallengeQuery.lean](FO_TT/Recovery/ChallengeQuery.lean#L127) |
 | [`corr_red_count`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1954) | [ReductionCount.lean](FO_TT/ReductionCount.lean#L31) |
 | [`pre_conclusion`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L1979) | [PreConclusion.lean](FO_TT/PreConclusion.lean#L28) |
-| [`conclusion`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2005) | [Conclusion.lean](FO_TT/Conclusion.lean#L63) |
-| [`G3_CPA_query`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2064) | [ListBound.lean](FO_TT/Recovery/ListBound.lean#L38) |
-| [`pre_conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2127) | [Tight.lean](FO_TT/Tight.lean#L29) |
-| [`conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2162) | [Tight.lean](FO_TT/Tight.lean#L79) |
+| [`conclusion`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2005) | [Conclusion.lean](FO_TT/Conclusion.lean#L61) |
+| [`G3_CPA_query`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2064) | [ListBound.lean](FO_TT/Recovery/ListBound.lean#L33) |
+| [`pre_conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2127) | [Tight.lean](FO_TT/Tight.lean#L32) |
+| [`conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L2162) | [Tight.lean](FO_TT/Tight.lean#L76) |
 
 ## FO_UU
 
 In `CCAPre.lean`, the main proof follows the game hops directly. The two
 estimates below it are checked separately by the [audit](Audit.lean#L67-L70).
-In `CCAConclusion.lean`, `conclusion` uses intermediate bounds and
-`conclusion_cpa` applies the TT bounds directly.
+Both [CCA proofs](FO_UU/CCAConclusion.lean) apply the TT bounds in source
+order. [CCARecovery.lean](FO_UU/CCA/CCARecovery.lean) also exposes the
+intermediate estimates for the audit.
 
 | EasyCrypt | Lean |
 | --- | --- |
@@ -96,8 +97,8 @@ In `CCAConclusion.lean`, `conclusion` uses intermediate bounds and
 | [`count_buuci`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1363) | [CCACorrectnessCount.lean](FO_UU/CCA/CCACorrectnessCount.lean#L44) |
 | [`count_buuowmod`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1386) | [CCARecoveryCount.lean](FO_UU/CCA/CCARecoveryCount.lean#L72) |
 | [`conclusion_cca_pre`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1415) | [CCAPre.lean](FO_UU/CCAPre.lean#L58) |
-| [`conclusion`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1451) | [CCAConclusion.lean](FO_UU/CCAConclusion.lean#L189) |
-| [`conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1516) | [CCAConclusion.lean](FO_UU/CCAConclusion.lean#L224) |
+| [`conclusion`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1451) | [CCAConclusion.lean](FO_UU/CCAConclusion.lean#L49) |
+| [`conclusion_cpa`](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_UU.ec#L1516) | [CCAConclusion.lean](FO_UU/CCAConclusion.lean#L126) |
 
 ## FO_MLKEM
 

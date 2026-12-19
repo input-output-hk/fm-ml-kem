@@ -53,6 +53,30 @@ The first command checks nested oracle calls. The second runs 112 Keccak checks
 against Python’s `hashlib`. The last replays the compiled project modules with
 Lean’s kernel. All three commands should exit successfully, as in [CI](.github/workflows/lean.yml).
 
+### Check the EasyCrypt proof index
+
+After `lake build`, run `python3 scripts/check_fidelity.py`. This checks the
+Lean links in the [proof index](MLKEM/Security/Specification/Mapping.md)
+and applies Gaudi's pinned SHA-3 fidelity checker to the directly matched
+lemmas. To check the EasyCrypt source names and line numbers as CI does,
+use a checkout of the pinned revision.
+
+```sh
+git clone --filter=blob:none --no-checkout https://github.com/formosa-crypto/formosa-libjade.git .work/formosa-libjade
+git -C .work/formosa-libjade checkout --detach 519f154039dbc3af58d638c812843b274cce4552
+python3 scripts/check_fidelity.py --formosa .work/formosa-libjade
+```
+
+The check covers 123 direct matches and 12 related links. It flags changes in
+coverage, raw judgments, extra state hypotheses, explicit footprint reasoning,
+low-level rule applications and denotational reasoning in mapped judgments.
+The auxiliary count covers only files with direct matches. It can change when
+files move. Review the report before changing the limits in
+[check_fidelity.py](scripts/check_fidelity.py).
+
+This is a source-style check. The [statement review](MLKEM/Security/Specification/README.md#statement-review-for-768-and-1024)
+compares the assumptions and conclusions separately.
+
 ## Results
 
 **Lean proves all 15 equivalences** in [Complete.lean](MLKEM/Equivalence/Complete.lean).

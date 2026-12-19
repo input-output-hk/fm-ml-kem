@@ -29,6 +29,18 @@ jobs:
           use-mathlib-cache: true
       - name: Build proofs and check axiom dependencies
         run: lake build
+      - name: Check out the EasyCrypt theories for the proof index
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: formosa-crypto/formosa-libjade
+          ref: 519f154039dbc3af58d638c812843b274cce4552
+          path: .work/formosa-libjade
+          persist-credentials: false
+          sparse-checkout: |
+            proofs/mlkem/security
+            proofs/mlkem/spec/properties
+      - name: Check proof fidelity and EasyCrypt links
+        run: python3 scripts/check_fidelity.py --formosa .work/formosa-libjade
       - name: Check nested oracle calls
         run: lake env lean tests/Lossless.lean
       - name: Check Keccak against hashlib

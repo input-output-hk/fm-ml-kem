@@ -64,15 +64,10 @@ theorem recovery_to_base (mem : VariableAssignment)
   have cnt : qH + qP + 1 = qHC := by omega
   -- EC: have owcca := Top.TT.conclusion_cpa (BUUOWMod(A)) &m 1%r _ qhcb _ _ _.
   have tight := T.conclusion_cpa B (RA := RB) mem 1 cnt small gs B_count B_ll
-  have loose := @T.conclusion _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B
-    ⟨by fp_finite,by fp_disjoint⟩ RB _
-    ⟨(inferInstance : Footprint.Restricted RB T.RO.RO.m.footprint).finite,by fp_disjoint⟩
-    _ _ _ _ mem 1 cnt small gs B_count B_ll
+  have loose := T.conclusion(cloneName, params, B, RB) mem 1 cnt small gs B_count B_ll
   -- EC: have ow2ind := OWvsIND.ow_ind BasePKE(AdvOW(BUUOWMod(A))) &m _ _ _ _.
   have ha : islossless T.AdvOW(B).find := by
-    have := @T.Adv_find_ll _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B
-      ⟨by fp_finite,by fp_disjoint⟩ RB _
-      ⟨(inferInstance : Footprint.Restricted RB T.RO.RO.m.footprint).finite,by fp_disjoint⟩ _ B_ll
+    have := T.Adv_find_ll(cloneName, params, B, RB) B_ll
     islossless
     all_goals assumption
   have ow := @T.Base.OWvsIND.ow_ind _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params

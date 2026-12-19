@@ -18,74 +18,53 @@ attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
+/-- Globals of the single-oracle game and its two-oracle adapter. -/
+noncomputable abbrev adapterState :=
+  restrictions {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu,
+    -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar, -RO1.RO.m,
+    -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m}
+
 section
 declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu,
   -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
 
-variable [hu : Footprint.Restricted RA (
-    KEMROMx2.CCA.sk.footprint ⊔ KEMROMx2.CCA.cstar.footprint ⊔ RO1.RO.m.footprint ⊔
-    RO1.FRO.m.footprint ⊔ RO2.RO.m.footprint ⊔ J.PRF.k.footprint ⊔ J.RF.m.footprint ⊔
-    FunRO.f.footprint ⊔ UU2.lD.footprint ⊔ H1.bad.footprint ⊔ H2.merr.footprint ⊔
-    H2.invert.footprint ⊔ H2.mtgt.footprint ⊔ CountHx2.c_ht.footprint ⊔ CountHx2.c_hu.footprint ⊔
-    T.PKEROM.OW_PCVA.sk.footprint ⊔ T.PKEROM.OW_PCVA.cc.footprint ⊔ H2BOWMod.crd.footprint ⊔
-    H2BOWMod.mf.footprint)]
-  [ht : Footprint.Restricted RA (
-    T.RO.RO.m.footprint ⊔ T.RO.FRO.m.footprint ⊔ T.PKEROM.OW_PCVA.sk.footprint ⊔
-    T.PKEROM.OW_PCVA.cc.footprint ⊔ T.CountO.c_h.footprint ⊔ T.CountO.c_cvo.footprint ⊔
-    T.CountO.c_pco.footprint ⊔ T.Gm.m.footprint ⊔ T.Gm.r.footprint ⊔ T.Gm.log.footprint ⊔
-    T.Gm.bad_corr.footprint ⊔ T.Hybrid0.Count.c.footprint ⊔ T.Hybrid0.HybOrcl.l.footprint ⊔
-    T.Hybrid0.HybOrcl.l0.footprint ⊔ T.O_AdvOW.pk.footprint ⊔ T.Base.OW_CPA.pk.footprint ⊔
-    T.Base.OW_CPA.sk.footprint ⊔ T.Base.OW_CPA.m.footprint ⊔ T.Base.OW_CPA.m'.footprint ⊔
-    T.Base.OW_CPA.cc.footprint ⊔ T.Orclb1.bad.footprint ⊔ T.H_bad_.c.footprint ⊔
-    T.Base.OWL_CPA.pk.footprint ⊔ T.Base.OWL_CPA.sk.footprint ⊔ T.Base.OWL_CPA.m.footprint ⊔
-    T.Base.OWL_CPA.cc.footprint ⊔ T.Base.OWL_CPA.l.footprint ⊔ T.Base.OWvsIND.Bowl.m0.footprint ⊔
-    T.Base.OWvsIND.Bowl.m1.footprint ⊔ T.Base.OWvsIND.Bowl.pk.footprint ⊔
-    T.Base.OWvsIND.Bowl.l.footprint ⊔ T.Base.BOWp.m''.footprint ⊔ T.CO1.pk.footprint ⊔
-    T.CO1.sk.footprint ⊔ T.CO1.counter.footprint ⊔ T.CO1.i.footprint ⊔ T.CO1.queried.footprint ⊔
-    T.CO1.bad.footprint)]
+variable [hu : Footprint.Restricted RA uuState]
+  [ht : Footprint.Restricted RA ttState]
 
 include hu in
-private theorem adapter_declared : Module.Declared B1x2 (
-    KEMROMx2.CCA.sk.footprint ⊔ KEMROMx2.CCA.cstar.footprint ⊔ RO1.RO.m.footprint ⊔
-    RO1.FRO.m.footprint ⊔ RO2.RO.m.footprint ⊔ J.PRF.k.footprint ⊔ J.RF.m.footprint ⊔
-    FunRO.f.footprint ⊔ UU2.lD.footprint ⊔ H1.bad.footprint ⊔ H2.merr.footprint ⊔
-    H2.invert.footprint ⊔ H2.mtgt.footprint ⊔ CountHx2.c_ht.footprint ⊔ CountHx2.c_hu.footprint ⊔
-    T.PKEROM.OW_PCVA.sk.footprint ⊔ T.PKEROM.OW_PCVA.cc.footprint ⊔ H2BOWMod.crd.footprint ⊔
-    H2BOWMod.mf.footprint) := by
+theorem adapter_declared : Module.Declared B1x2 uuState := by
   have ag : Module.ECGlob A RA := inferInstance
   exact ⟨by fp_finite, fvP_B1x2.trans (sup_le (ag.le.trans hu.restr) (by fp_disjoint))⟩
 
-private theorem adapter_glob : Module.ECGlob B1x2 (RA ⊔ (B1x2.hash.footprint ⊔ (CountH.c_h.footprint ⊔ RO.RO.m.footprint))) :=
+local notation "RB" => RA ⊔ (B1x2.hash.footprint ⊔ (CountH.c_h.footprint ⊔ RO.RO.m.footprint))
+
+theorem adapter_glob : Module.ECGlob B1x2 RB :=
   extendGlob A B1x2 (by fp_finite) fvP_B1x2
+
+include ht in
+theorem adapter_restricted : Footprint.Restricted RB ttState :=
+  ⟨ht.finite.sup (by fp_finite), sup_le ht.restr (by fp_disjoint)⟩
+
+attribute [local instance] adapter_declared adapter_glob adapter_restricted
 
 -- Specialize the five UU reductions to the same adapter. These aliases
 -- retain the original procedures and their oracle arguments.
 noncomputable abbrev K_D :=
-  @D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (by letI := adapter_declared cloneName params pkh A (RA := RA); infer_instance)
+  letI := adapter_declared
+  D B1x2
 
-noncomputable abbrev K_BUUC :=
-  @BUUC _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (by letI := adapter_declared cloneName params pkh A (RA := RA); infer_instance)
+noncomputable abbrev K_BUUC := BUUC B1x2
 
-noncomputable abbrev K_BUUCI :=
-  @BUUCI _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (by letI := adapter_declared cloneName params pkh A (RA := RA); infer_instance)
+noncomputable abbrev K_BUUCI := BUUCI B1x2
 
-noncomputable abbrev K_BUUOWMod :=
-  @BUUOWMod _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (adapter_declared cloneName params pkh A (RA := RA))
+noncomputable abbrev K_BUUOWMod := BUUOWMod B1x2
 
-noncomputable abbrev K_RecoveryCorr :=
-  @RecoveryCorr _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (adapter_declared cloneName params pkh A (RA := RA))
-    _ (adapter_glob cloneName params pkh A (RA := RA)) ⟨ht.finite.sup (by fp_finite), sup_le ht.restr (by fp_disjoint)⟩
+noncomputable abbrev K_RecoveryCorr := RecoveryCorr B1x2
 
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
   [Countable randomness] [Countable key] [Countable pkhash]
 
--- Instantiate the two-oracle conclusion with all of the adapter's state exclusions.
 /-- FO_MLKEM.ec, conclusion_fo_mlkem. IND-CCA reduction for a single
 random oracle indexed by the plaintext and the public key hash. -/
 theorem conclusion_fo_mlkem (mem : VariableAssignment) (qHK : ℤ)
@@ -113,22 +92,14 @@ theorem conclusion_fo_mlkem (mem : VariableAssignment) (qHK : ℤ)
   rw [← same_scheme mem]
   have sum : qHT + qHU = 2 * qHK := by rw [qt,qu,two_mul]
   rw [← sum]
-  refine @conclusion_cpa _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params B1x2
-    (adapter_declared cloneName params pkh A (RA := RA))
-    _ (adapter_glob cloneName params pkh A (RA := RA))
-    ⟨hu.finite.sup (by fp_finite),sup_le hu.restr (by fp_disjoint)⟩
-    ⟨ht.finite.sup (by fp_finite),sup_le ht.restr (by fp_disjoint)⟩
-    _ _ _ _ mem qh v0 p0 hc small ?_ ?_
+  haveI := adapter_declared
+  refine conclusion_cpa(cloneName, params, B1x2, (RB)) mem qh v0 p0 hc small ?_ ?_
   · -- EC: move => RO O;apply (countB1x2 RO O qHTHK qHUHK A_count) => //.
     intro H _ O _
-    exact @countB1x2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params _ _ pkh _ _ A
-      ⟨by fp_finite,by fp_disjoint⟩ RA _ ⟨hu.finite,by fp_disjoint⟩
-      H ⟨by fp_finite,by fp_disjoint⟩ O ⟨by fp_finite,by fp_disjoint⟩ qHK qt qu A_count
+    exact countB1x2(cloneName, params, pkh, A, RA, H, O) qHK qt qu A_count
   · -- EC: move => H O Odec_ll Hget1_ll Hget2_ll.
     intro H _ O _ od h1 h2
-    exact @B1x2_ll _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ cloneName params _ _ pkh _ _ A
-      ⟨by fp_finite,by fp_disjoint⟩ RA _ ⟨hu.finite,by fp_disjoint⟩
-      H ⟨by fp_finite,by fp_disjoint⟩ O ⟨by fp_finite,by fp_disjoint⟩ od h1 h2 A_ll
+    exact B1x2_ll(cloneName, params, pkh, A, RA, H, O) od h1 h2 A_ll
 
 end
 end MLKEM.Security.Specification.FO_UU

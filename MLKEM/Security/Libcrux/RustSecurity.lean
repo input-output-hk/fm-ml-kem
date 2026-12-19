@@ -62,11 +62,7 @@ theorem libcrux768_secure_expanded
       Noise.PRF.k.footprint ⊔ Noise.RF.m.footprint))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
     let impl := @rust params768 FIPS202.keccak Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params768)
-    letI := state.declared
-    letI := state.globals
-    letI := state.restricted
-    letI := state.uu
-    letI := state.tt
+    with_adversary state =>
     -- Each reduction uses A with the same query budget.
     let p := parameters qHK
     let ROWq := FO_UU.ROWq "MLKEM.FO" p hPk A
@@ -79,10 +75,10 @@ theorem libcrux768_secure_expanded
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
+    let counter := CountH.c_h.footprint
     -- Count only hash queries. A must terminate with lossless oracles.
     2 * (qHK : ℤ) + 2 < (2 : ℤ)^256 - 1 →
-    (∀ (H : Games.Hash) [Module.Declared H (CountH.c_h.footprint ⊔ RA)]
-       (O : DecOracle) [Module.Declared O (CountH.c_h.footprint ⊔ RA)],
+    (∀ (H <: Games.Hash {-counter,-RA}), ∀ (O <: DecOracle {-counter,-RA}),
       hoare[ A(CountH(H),O).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) →
     (∀ (H <: Games.Hash {-RA}), ∀ (O <: DecOracle {-RA}),
       islossless O.dec → islossless H.get → islossless A(H,O).guess) →
@@ -114,12 +110,12 @@ theorem libcrux768_secure_expanded
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
+  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro small count ll failure k1 k2 k3 k4 k5 k6 k7
   have H := libcrux768_secure qHK small
   unfold FO_UU.Applies at H
-  exact @H A RA state.declared state.globals state.restricted state.uu state.tt
-    count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
+  exact H A RA count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
 
 /-- Recover the compact contract from the probability statement alone. -/
 theorem libcrux768_compact :
@@ -144,11 +140,7 @@ theorem libcrux1024_secure_expanded
       Noise.PRF.k.footprint ⊔ Noise.RF.m.footprint))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
     let impl := @rust params1024 FIPS202.keccak Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params1024)
-    letI := state.declared
-    letI := state.globals
-    letI := state.restricted
-    letI := state.uu
-    letI := state.tt
+    with_adversary state =>
     -- Each reduction uses A with the same query budget.
     let p := parameters qHK
     let ROWq := FO_UU.ROWq "MLKEM.FO" p hPk A
@@ -161,10 +153,10 @@ theorem libcrux1024_secure_expanded
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
+    let counter := CountH.c_h.footprint
     -- Count only hash queries. A must terminate with lossless oracles.
     2 * (qHK : ℤ) + 2 < (2 : ℤ)^256 - 1 →
-    (∀ (H : Games.Hash) [Module.Declared H (CountH.c_h.footprint ⊔ RA)]
-       (O : DecOracle) [Module.Declared O (CountH.c_h.footprint ⊔ RA)],
+    (∀ (H <: Games.Hash {-counter,-RA}), ∀ (O <: DecOracle {-counter,-RA}),
       hoare[ A(CountH(H),O).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) →
     (∀ (H <: Games.Hash {-RA}), ∀ (O <: DecOracle {-RA}),
       islossless O.dec → islossless H.get → islossless A(H,O).guess) →
@@ -196,12 +188,12 @@ theorem libcrux1024_secure_expanded
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
+  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro small count ll failure k1 k2 k3 k4 k5 k6 k7
   have H := libcrux1024_secure qHK small
   unfold FO_UU.Applies at H
-  exact @H A RA state.declared state.globals state.restricted state.uu state.tt
-    count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
+  exact H A RA count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
 
 /-- Recover the compact contract from the probability statement alone. -/
 theorem libcrux1024_compact :

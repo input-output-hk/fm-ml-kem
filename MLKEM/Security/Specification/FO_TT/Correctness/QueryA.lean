@@ -77,7 +77,7 @@ theorem Corr_Adv_queryA
         (¬(0 ≤ §CO1.i{1} ∧ §CO1.i{1} < ((§CO1.queried{1}).length : ℤ)) →
           ∀ x, FMap.dom §RO.RO.m{1} x → x ∈ §CO1.queried{1}) ] := by
   -- EC: conseq (: ... ==> ...) (A_count (<:RO.LRO)) => />.
-  have H := @A_count RO.LRO ⟨by fp_finite, by fp_disjoint⟩
+  have H := A_count(RO.LRO)
   refine prhlProc_conseq (prhlProc_and_hoare_left queryA_inv H) ?_ ?_
   · rintro a g b f ⟨hab,hA,he,hc,hm,hl⟩
     refine ⟨⟨hab,hA,he,?_⟩, hc⟩

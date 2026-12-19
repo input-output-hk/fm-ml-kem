@@ -70,7 +70,7 @@ theorem countB1x2 (qHK : ℤ) (qt : qHT = qHK) (qu : qHU = qHK)
           ec_auto; ec_progress
         · ec_auto; ec_progress
     · ec_auto
-  · have h := @A_count (BH(CountHx2(H))) ⟨by fp_finite,by fp_disjoint⟩ O ⟨by fp_finite,by fp_disjoint⟩
+  · have h := A_count(BH(CountHx2(H)), O)
     hoare_call h
     ec_auto
 
@@ -86,7 +86,7 @@ theorem B1x2_ll (od : islossless O.dec) (h1 : islossless H.get1) (h2 : islossles
     islossless B1x2(H,O).guess := by
   -- EC: proc;call(:true).
   islossless
-  apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+  apply A_ll((_), (_))
   · exact od
   -- Prove the hash call separately before stepping over the counter update.
   · have bh : islossless BH(H).get := by

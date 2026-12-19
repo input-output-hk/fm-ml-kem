@@ -47,9 +47,7 @@ theorem corr_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.Correctness_Adv(FunRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.Correctness_Adv(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [corr_test FunRO mem, corr_test RO1.RO.asRO mem]
-  letI : Module.Declared CorrTest (RO1.RO.m.footprint ⊔ RO1.FRO.m.footprint ⊔ FunRO.f.footprint) :=
-    ⟨by fp_finite, fvP_CorrTest.trans (by fp_disjoint)⟩
-  exact (pr_RO_FunRO_D CorrTest mem).symm
+  exact (pr_RO_FunRO_D(cloneName, params, CorrTest) mem).symm
 
 end
 section
@@ -81,9 +79,7 @@ theorem ow_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.OW_PCVA(FunRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.OW_PCVA(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [ow_test FunRO mem, ow_test RO1.RO.asRO mem]
-  letI : Module.Declared OWTest (RO1.RO.m.footprint ⊔ RO1.FRO.m.footprint ⊔ FunRO.f.footprint) :=
-    ⟨by fp_finite, fvP_OWTest.trans (by fp_disjoint)⟩
-  exact (pr_RO_FunRO_D OWTest mem).symm
+  exact (pr_RO_FunRO_D(cloneName, params, OWTest) mem).symm
 
 end
 end MLKEM.Security.Specification.FO_UU

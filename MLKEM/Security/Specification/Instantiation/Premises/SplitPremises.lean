@@ -22,36 +22,15 @@ def premises (slots : String) (R : Formosa.Concrete) (mem : VariableAssignment)
   bounds (D_KG(slots,R.rind)) (D_ENC(slots,R.rind)) mem hs prf ∧
   bounds (D_KG(slots,R.rowlq)) (D_ENC(slots,R.rowlq)) mem hs prf
 
+open scoped TrialSeparation
+
 theorem premises_iff (qHK : ℕ) :
     FO_UU.Applies "MLKEM.FO" (parameters qHK) hPk qHK fun _ RA R =>
       Private RA → ∀ (slots : String), Separated slots RA →
         ∀ mem f hs prf, premises slots R mem f hs prf ↔ Premises R mem f hs prf := by
   intro A RA ha hg hr hu ht _ _ priv slots sep mem f hs prf
   unfold Private at priv
-  letI : Footprint.Restricted RA (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) :=
-    ⟨hr.finite, by fp_disjoint⟩
   unfold Separated at sep
-  haveI := FO_UU.ROWq_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROWq_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.ROW_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROW_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RCorr_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RCorr_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RCI_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RCI_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RC_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RC_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RIND_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RIND_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.ROWLq_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROWLq_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
   unfold premises Premises
   exact and_congr Iff.rfl (and_congr (corr_iff slots _ mem hs prf)
     (and_congr (corr_iff slots _ mem hs prf) (and_congr (corr_iff slots _ mem hs prf)

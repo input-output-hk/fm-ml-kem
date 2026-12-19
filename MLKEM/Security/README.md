@@ -5,8 +5,8 @@ the adversary, implementation, games, assumptions and probability bound together
 
 | Variant | Specification | Portable libcrux |
 | --- | --- | --- |
-| ML-KEM-768 | [Formosa bound](Specification/Security768.lean) | [Implementation bound](Libcrux/RustSecurity.lean#L56-L116) |
-| ML-KEM-1024 | [Formosa bound](Specification/Security1024.lean) | [Implementation bound](Libcrux/RustSecurity.lean#L138-L198) |
+| ML-KEM-768 | [Formosa bound](Specification/Security768.lean) | [Implementation bound](Libcrux/RustSecurity.lean#L56-L112) |
+| ML-KEM-1024 | [Formosa bound](Specification/Security1024.lean) | [Implementation bound](Libcrux/RustSecurity.lean#L134-L190) |
 
 Both stages use the same [challenge game](Specification/Experiments/Games.lean)
 and a shared random oracle. The bounds depend on the displayed cryptographic

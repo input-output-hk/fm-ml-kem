@@ -15,4 +15,21 @@ theorem extendGlob {M N : Type 1} [IsModule M] [IsModule N] (A : M) (B : N)
   exact ⟨G ⊔ S, hG.sup finite,
     sup_le (le.trans (Footprint.glob_mono le_sup_left)) (Footprint.le_glob_of_le le_sup_right)⟩
 
+/-- A module excluded from two sets of globals stays outside their union.
+Expose both bounds to Gaudi when a cloned game uses a mixture of the sets. -/
+theorem combineRestrictions {M : Type 1} [IsModule M] {A : M}
+    {R S T : Footprint VariableAssignment} [g : Module.ECGlob A R]
+    (_ : Module.Declared A S) [hr : Footprint.Restricted R S] (h : Footprint.Restricted R T) :
+    R ≤ (S ⊔ T)ᶜ ∧ FVP.fvP A ≤ (S ⊔ T)ᶜ := by
+  have hj := (Footprint.le_compl_comm _ _).mpr (sup_le
+    ((Footprint.le_compl_comm _ _).mp hr.restr) ((Footprint.le_compl_comm _ _).mp h.restr))
+  exact ⟨hj, g.le.trans hj⟩
+
+/-- A reduction inherits a restriction if the globals it adds also avoid
+the excluded set. Both the extended region and the bound come from ECGlob. -/
+theorem declareExtension {M : Type 1} [IsModule M] {B : M}
+    {R S T : Footprint VariableAssignment} (g : Module.ECGlob B (R ⊔ S))
+    (h : Footprint.Restricted R T) (sep : S ≤ Tᶜ) : Module.Declared B T :=
+  ⟨g.finite, g.le.trans (sup_le h.restr sep)⟩
+
 end MLKEM.Security.Specification

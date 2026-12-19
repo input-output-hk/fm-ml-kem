@@ -43,7 +43,7 @@ theorem BUUC_ll (h : islossless H.get)
     islossless BUUC(H).find := by
   islossless
   all_goals try assumption
-  all_goals try (apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩)
+  all_goals try (apply A_ll((_), (_)))
   all_goals try (solve | islossless <;> assumption)
   simp only [HT.apply_simp, HT.get.apply_simp, H2B.apply_simp, H2B.get1.apply_simp,
     KEM_ROM_x2.POracle_x2.get1.mk_simp, KEM_ROM_x2.Oracle_x2.get1.mk_simp]
@@ -56,7 +56,7 @@ theorem BUUCI_ll (h : islossless H.get)
     islossless BUUCI(H).find := by
   islossless
   all_goals try assumption
-  apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+  apply A_ll((_), (_))
   all_goals first | assumption | (islossless <;> assumption)
 
 theorem BUUOWMod_ll (h : islossless H.get)
@@ -65,7 +65,7 @@ theorem BUUOWMod_ll (h : islossless H.get)
       islossless A(H,O).guess) :
     islossless BUUOWMod(H,V).find := by
   islossless
-  apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+  apply A_ll((_), (_))
   all_goals first | assumption | (islossless <;> assumption)
 
 end

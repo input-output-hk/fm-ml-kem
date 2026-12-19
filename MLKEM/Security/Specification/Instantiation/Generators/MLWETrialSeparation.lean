@@ -23,41 +23,13 @@ declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2
   -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
 
-variable [hu : Footprint.Restricted RA (
-    KEMROMx2.CCA.sk.footprint ⊔ KEMROMx2.CCA.cstar.footprint ⊔ RO1.RO.m.footprint ⊔
-    RO1.FRO.m.footprint ⊔ RO2.RO.m.footprint ⊔ J.PRF.k.footprint ⊔ J.RF.m.footprint ⊔
-    FunRO.f.footprint ⊔ UU2.lD.footprint ⊔ H1.bad.footprint ⊔ H2.merr.footprint ⊔
-    H2.invert.footprint ⊔ H2.mtgt.footprint ⊔ CountHx2.c_ht.footprint ⊔ CountHx2.c_hu.footprint ⊔
-    T.PKEROM.OW_PCVA.sk.footprint ⊔ T.PKEROM.OW_PCVA.cc.footprint ⊔ H2BOWMod.crd.footprint ⊔
-    H2BOWMod.mf.footprint)]
-  [ht : Footprint.Restricted RA (
-    T.RO.RO.m.footprint ⊔ T.RO.FRO.m.footprint ⊔ T.PKEROM.OW_PCVA.sk.footprint ⊔
-    T.PKEROM.OW_PCVA.cc.footprint ⊔ T.CountO.c_h.footprint ⊔ T.CountO.c_cvo.footprint ⊔
-    T.CountO.c_pco.footprint ⊔ T.Gm.m.footprint ⊔ T.Gm.r.footprint ⊔ T.Gm.log.footprint ⊔
-    T.Gm.bad_corr.footprint ⊔ T.Hybrid0.Count.c.footprint ⊔ T.Hybrid0.HybOrcl.l.footprint ⊔
-    T.Hybrid0.HybOrcl.l0.footprint ⊔ T.O_AdvOW.pk.footprint ⊔ T.Base.OW_CPA.pk.footprint ⊔
-    T.Base.OW_CPA.sk.footprint ⊔ T.Base.OW_CPA.m.footprint ⊔ T.Base.OW_CPA.m'.footprint ⊔
-    T.Base.OW_CPA.cc.footprint ⊔ T.Orclb1.bad.footprint ⊔ T.H_bad_.c.footprint ⊔
-    T.Base.OWL_CPA.pk.footprint ⊔ T.Base.OWL_CPA.sk.footprint ⊔ T.Base.OWL_CPA.m.footprint ⊔
-    T.Base.OWL_CPA.cc.footprint ⊔ T.Base.OWL_CPA.l.footprint ⊔ T.Base.OWvsIND.Bowl.m0.footprint ⊔
-    T.Base.OWvsIND.Bowl.m1.footprint ⊔ T.Base.OWvsIND.Bowl.pk.footprint ⊔
-    T.Base.OWvsIND.Bowl.l.footprint ⊔ T.Base.BOWp.m''.footprint ⊔ T.CO1.pk.footprint ⊔
-    T.CO1.sk.footprint ⊔ T.CO1.counter.footprint ⊔ T.CO1.i.footprint ⊔ T.CO1.queried.footprint ⊔
-    T.CO1.bad.footprint)]
+variable [hu : Footprint.Restricted RA uuState]
+  [ht : Footprint.Restricted RA ttState]
 
 variable [hm : Footprint.Restricted RA (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint)]
 variable [Countable ciphertext]
 attribute [local fp_bound] T.fvP_AdvOW T.fvP_AdvOWL_query T.fvP_BasePKE T.fvP_AdvCorr
-include hu in
-private theorem adapter_noise : Module.Declared B1x2 (
-    KEMROMx2.CCA.sk.footprint ⊔ KEMROMx2.CCA.cstar.footprint ⊔ RO1.RO.m.footprint ⊔
-    RO1.FRO.m.footprint ⊔ RO2.RO.m.footprint ⊔ J.PRF.k.footprint ⊔ J.RF.m.footprint ⊔
-    FunRO.f.footprint ⊔ UU2.lD.footprint ⊔ H1.bad.footprint ⊔ H2.merr.footprint ⊔
-    H2.invert.footprint ⊔ H2.mtgt.footprint ⊔ CountHx2.c_ht.footprint ⊔ CountHx2.c_hu.footprint ⊔
-    T.PKEROM.OW_PCVA.sk.footprint ⊔ T.PKEROM.OW_PCVA.cc.footprint ⊔ H2BOWMod.crd.footprint ⊔
-    H2BOWMod.mf.footprint) :=
-  ⟨by fp_finite, fvP_B1x2.trans (sup_le ((Module.ECGlob.le (A := A) (R := RA)).trans hu.restr) (by fp_disjoint))⟩
-attribute [local instance] adapter_noise
+attribute [local instance] adapter_declared
 
 set_option maxHeartbeats 600000 in
 @[fp_bound] theorem fvP_AdvOW_query_outer : FVP.fvP T.AdvOW_query ≤
@@ -72,82 +44,75 @@ noncomputable abbrev ROWq : T.Base.CORR_ADV :=
 
 section
 variable (slots : String) {n : ℕ} {R seed : Type} [Inhabited R] [Inhabited seed]
-  [hc : Footprint.Restricted RA ((@MLWE_PKE_Hash.Coins.kg n R seed _ _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.Coins.enc n R _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n1 R _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n2 R _ slots).footprint)]
+
+variable [hc : Footprint.Restricted RA corrCoins(n, R, seed, slots)]
 include hc
-theorem ROWq_declared : Module.Declared ROWq ((@MLWE_PKE_Hash.Coins.kg n R seed _ _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.Coins.enc n R _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n1 R _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n2 R _ slots).footprint) := by
+theorem ROWq_declared : Module.Declared ROWq corrCoins(n, R, seed, slots) := by
   unfold ROWq K_BUUOWMod
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hc.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hc
 
 end
 
 include hm
 theorem ROWq_noise : Module.Declared ROWq (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold ROWq K_BUUOWMod
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem RIND_noise : Module.Declared RIND (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold RIND K_BUUOWMod
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem ROWLq_noise : Module.Declared ROWLq (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold ROWLq K_BUUOWMod
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem RC_noise : Module.Declared RC (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold RC K_BUUC
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem RCI_noise : Module.Declared RCI (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold RCI K_BUUCI
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem RCorr_noise : Module.Declared RCorr (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
-  have ag' : Module.ECGlob A RA := inferInstance
-  have hh := ag'.le.trans ht.restr
-  haveI : Module.Declared K_BUUOWMod (
-    T.RO.RO.m.footprint ⊔ T.RO.FRO.m.footprint ⊔ T.PKEROM.OW_PCVA.sk.footprint ⊔
-    T.PKEROM.OW_PCVA.cc.footprint ⊔ T.CountO.c_h.footprint ⊔ T.CountO.c_cvo.footprint ⊔
-    T.CountO.c_pco.footprint ⊔ T.Gm.m.footprint ⊔ T.Gm.r.footprint ⊔ T.Gm.log.footprint ⊔
-    T.Gm.bad_corr.footprint ⊔ T.Hybrid0.Count.c.footprint ⊔ T.Hybrid0.HybOrcl.l.footprint ⊔
-    T.Hybrid0.HybOrcl.l0.footprint ⊔ T.O_AdvOW.pk.footprint ⊔ T.Base.OW_CPA.pk.footprint ⊔
-    T.Base.OW_CPA.sk.footprint ⊔ T.Base.OW_CPA.m.footprint ⊔ T.Base.OW_CPA.m'.footprint ⊔
-    T.Base.OW_CPA.cc.footprint ⊔ T.Orclb1.bad.footprint ⊔ T.H_bad_.c.footprint ⊔
-    T.Base.OWL_CPA.pk.footprint ⊔ T.Base.OWL_CPA.sk.footprint ⊔ T.Base.OWL_CPA.m.footprint ⊔
-    T.Base.OWL_CPA.cc.footprint ⊔ T.Base.OWL_CPA.l.footprint ⊔ T.Base.OWvsIND.Bowl.m0.footprint ⊔
-    T.Base.OWvsIND.Bowl.m1.footprint ⊔ T.Base.OWvsIND.Bowl.pk.footprint ⊔
-    T.Base.OWvsIND.Bowl.l.footprint ⊔ T.Base.BOWp.m''.footprint ⊔ T.CO1.pk.footprint ⊔
-    T.CO1.sk.footprint ⊔ T.CO1.counter.footprint ⊔ T.CO1.i.footprint ⊔ T.CO1.queried.footprint ⊔
-    T.CO1.bad.footprint) := by
+  haveI : Module.Declared K_BUUOWMod ttState := by
     unfold K_BUUOWMod
-    exact ⟨by fp_finite,by fp_disjoint⟩
+    fp_declared A ht
   unfold RCorr K_RecoveryCorr RecoveryCorr
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 theorem ROW_noise : Module.Declared ROW (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
   unfold ROW K_BUUOWMod
-  have ag : Module.ECGlob A RA := inferInstance
-  have ha := ag.le.trans hm.restr
-  exact ⟨by fp_finite,by fp_disjoint⟩
+  fp_declared A hm
 
 end
 end MLKEM.Security.Specification.FO_UU
+
+namespace MLKEM.Security.Specification.Formosa
+open GaudisCrypt Security.Specification.Rq Models.Gaudi
+
+variable [p : Models.Gaudi.Params] [Keccak]
+
+-- Use these rules only when instantiating the seven generator trials.
+namespace TrialSeparation
+attribute [scoped instance]
+  FO_UU.ROWq_noise FO_UU.ROWq_declared
+  FO_UU.ROW_noise FO_UU.ROW_declared
+  FO_UU.RCorr_noise FO_UU.RCorr_declared
+  FO_UU.RCI_noise FO_UU.RCI_declared
+  FO_UU.RC_noise FO_UU.RC_declared
+  FO_UU.RIND_noise FO_UU.RIND_declared
+  FO_UU.ROWLq_noise FO_UU.ROWLq_declared
+
+/-- A correctness game also owns the two noise variables. Its reduction
+therefore satisfies the smaller exclusion used by a generator trial. -/
+scoped instance (priority := 900) coins {M : Type 1} [IsModule M] {B : M} {slots : String}
+    [d : Module.Declared B (coinState slots ⊔
+      (@MLWE_PKE_Hash.CB.n1 AlgR _ slots).footprint ⊔
+      (@MLWE_PKE_Hash.CB.n2 AlgR _ slots).footprint)] :
+    Module.Declared B (coinState slots) :=
+  ⟨d.finite, d.restr.trans (Footprint.compl_antimono (le_sup_left.trans le_sup_left))⟩
+
+end TrialSeparation
+
+end MLKEM.Security.Specification.Formosa

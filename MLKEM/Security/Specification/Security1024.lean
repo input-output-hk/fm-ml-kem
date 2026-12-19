@@ -16,11 +16,7 @@ theorem mlkem1024_secure
     (A : Games.Adversary) (RA : Footprint VariableAssignment)
     (state : AdversaryState A RA) (privateState : Private RA)
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
-    letI := state.declared
-    letI := state.globals
-    letI := state.restricted
-    letI := state.uu
-    letI := state.tt
+    with_adversary state =>
     -- EC 36–52. Each FO reduction applies the B1x2 adapter to A internally.
     let slots := Classical.choose (fresh_slots state.restricted.finite)
     let p := parameters qHK
@@ -34,6 +30,7 @@ theorem mlkem1024_secure
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
+    let counter := CountH.c_h.footprint
     -- EC 54–56. Decryption failure.
     Pr[ CorrectnessBound.main () @ &m : §res ] ≤ failprob →
     -- EC 57–91. Key generation.
@@ -102,8 +99,7 @@ theorem mlkem1024_secure
     FO_UU.qP p = 0 →
     FO_UU.qH p + 1 = FO_UU.qHC p →
     FO_UU.qHC p < (2 : ℤ)^256 - 1 →
-    (∀ (RO0 : Games.Hash) [Module.Declared RO0 (CountH.c_h.footprint ⊔ RA)]
-       (O0 : DecOracle) [Module.Declared O0 (CountH.c_h.footprint ⊔ RA)],
+    (∀ (RO0 <: Games.Hash {-counter,-RA}), ∀ (O0 <: DecOracle {-counter,-RA}),
       hoare[ A(CountH(RO0),O0).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) →
     -- EC 125–127. A terminates given lossless oracles.
     (∀ (H0 <: Games.Hash {-RA}), ∀ (O0 <: DecOracle {-RA}),
@@ -124,6 +120,7 @@ theorem mlkem1024_secure
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
+  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro cb k1h k1p k2h k2p k3h k3p k4h k4p k5h k5p k6h k6p k7h k7p
     e1 e2 e3 e4 e5 e6 e7 _ _ _ _ _ _ small count ll
@@ -131,11 +128,9 @@ theorem mlkem1024_secure
   unfold FO_UU.Applies at H
   have E := Split.premises_iff qHK
   unfold FO_UU.Applies at E
-  have eqv := @E A RA state.declared state.globals state.restricted state.uu state.tt
-    count ll privateState _
-    (Classical.choose_spec (fresh_slots state.restricted.finite)) m failprob hsadv prfadv
-  apply @H A RA state.declared state.globals state.restricted state.uu state.tt
-    count ll privateState m failprob hsadv prfadv
+  have eqv := E A RA count ll privateState _
+    (Classical.choose_spec (fresh_slots hr.finite)) m failprob hsadv prfadv
+  apply H A RA count ll privateState m failprob hsadv prfadv
   exact eqv.mp ⟨cb, ⟨k1h,k1p,e1⟩, ⟨k2h,k2p,e2⟩, ⟨k3h,k3p,e3⟩, ⟨k4h,k4p,e4⟩,
       ⟨k5h,k5p,e5⟩, ⟨k6h,k6p,e6⟩, ⟨k7h,k7p,e7⟩⟩
 

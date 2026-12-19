@@ -44,35 +44,16 @@ theorem AdvCorr_correctness (mem : VariableAssignment)
       Pr[ Base.Correctness_Adv(BasePKE,B(AdvCorr,RO.RO.asRO)).main () @ &mem : §res ] := by
   rw [show ((qH + qP + 2 : ℤ) : ℝ) = (qHC : ℝ) + 1 by rw [← counts]; push_cast; ring]
   -- EC: move: (correctness (AdvCorr(A)) &m qhc_small _ _).
-  have h : Footprint.Restricted RA (RO.RO.m.footprint ⊔ RO.FRO.m.footprint ⊔ CO1.pk.footprint ⊔ CO1.sk.footprint ⊔
-      CO1.counter.footprint ⊔ CO1.i.footprint ⊔ CO1.queried.footprint ⊔ CO1.bad.footprint) := inferInstance
-  letI hGlob : Module.ECGlob AdvCorr (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.bad_corr.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint))))))))) :=
-    extendGlob A AdvCorr (by fp_finite) fvP_AdvCorr
-  letI hR : Footprint.Restricted (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.bad_corr.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint))))))))) (RO.RO.m.footprint ⊔ RO.FRO.m.footprint ⊔ CO1.pk.footprint ⊔ CO1.sk.footprint ⊔
-      CO1.counter.footprint ⊔ CO1.i.footprint ⊔ CO1.queried.footprint ⊔ CO1.bad.footprint) :=
-    ⟨h.finite.sup (by fp_finite), sup_le h.restr (by fp_disjoint)⟩
-  letI : Module.Declared AdvCorr (RO.RO.m.footprint ⊔ RO.FRO.m.footprint ⊔ CO1.pk.footprint ⊔ CO1.sk.footprint ⊔
-      CO1.counter.footprint ⊔ CO1.i.footprint ⊔ CO1.queried.footprint ⊔ CO1.bad.footprint) :=
-    ⟨hGlob.finite,hGlob.le.trans hR.restr⟩
-  refine correctness AdvCorr (RA := RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.bad_corr.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint))))))))) mem small ?_ ?_
+  letI := extendGlob A AdvCorr (by fp_finite) fvP_AdvCorr
+  refine correctness(cloneName, params, AdvCorr, (_)) mem small ?_ ?_
   · -- EC: move => RO; proc;wp. call (corr_red_count RO).
     intro O _
-    exact @AdvCorr_count _ _ _ _ _ _ _ _ _ _ _ _ cloneName params A
-      ⟨by fp_finite,by fp_disjoint⟩ RA _ (by infer_instance) O ⟨by fp_finite,by fp_disjoint⟩ _ counts A_count
+    exact AdvCorr_count(cloneName, params, A, RA, O) counts A_count
   · -- EC: move => H0 H0_ll;proc;inline *;wp. by call(_: true); islossless.
     intro H0 _ hll
     islossless
     all_goals try assumption
-    apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+    apply A_ll((_), (_))
     all_goals islossless
     all_goals assumption
 

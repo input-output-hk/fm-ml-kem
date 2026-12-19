@@ -1,3 +1,4 @@
+import MLKEM.Security.Specification.Gaudi.ExtendGlob
 import MLKEM.Security.Specification.FO_TT.Match.MatchBound
 
 set_option ec.strict true
@@ -26,11 +27,8 @@ module HA0 using (Ob : Hybrid0.Orclb, O : Hybrid0.Orcl) : Hybrid0.Adv {
   fp_module (Lens.pair Hybrid0.HybOrcl.l Hybrid0.HybOrcl.l0)
 
 instance HA0_glob : Module.ECGlob HA0 (RB ⊔
-    (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint)) := by
-  refine ⟨by fp_finite, fvP_HA0.trans (sup_le_sup_right (Module.ECGlob.le (A := B)) _), ?_⟩
-  obtain ⟨S,hS,h⟩ := (inferInstance : Module.ECGlob B RB).base
-  exact ⟨S ⊔ (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint), by fp_finite,
-    sup_le (h.trans (Footprint.glob_mono le_sup_left)) (Footprint.le_glob_of_le le_sup_right)⟩
+    (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint)) :=
+  extendGlob B HA0 (by fp_finite) fvP_HA0
 
 @[local ec_random] theorem hyb_index_ll :
     is_lossless (dinter 0 (max 0 (Hybrid0.q - 1))) :=
@@ -45,20 +43,15 @@ theorem hyb_bad (mem : VariableAssignment)
     Pr[ Hybrid0.HybGame(B,Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.HybGame(B,Orclb,Hybrid0.R(Orclb)).main () @ &mem : §res ] +
     Pr[ H_bad_(Hybrid0.HybGame(B,Orclb,Hybrid0.R(Orclb1))).main () @ &mem : §Orclb1.bad ] := by
-  letI : Footprint.Restricted (RB ⊔ (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint))
-      (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔ H_bad_.c.footprint) :=
-    ⟨hB.finite.sup (by fp_finite), sup_le (by exact Footprint.Restricted.restr) (by fp_disjoint)⟩
-  letI : Module.Declared HA0 (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔
-      H_bad_.c.footprint) := ⟨HA0_glob.finite, HA0_glob.le.trans Footprint.Restricted.restr⟩
   -- EC: have /# := HA_bad1 (HybGame(G0)) &m _.
-  have H := HA_bad1 HA0 mem
+  have H := HA_bad1(cloneName, params, HA0, (_)) mem
   simp only [HA0.apply_simp, HA0.main.apply_simp, Hybrid0.HybGame.apply_simp,
     Hybrid.Adv.main.mk_simp] at H ⊢
   apply H
   -- EC: move=> Ob O orcl_ll leaks_ll orclL_ll orclR_ll; islossless.
   intro Ob _ O _ oll leak ll rr
   islossless
-  apply @B_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+  apply B_ll((_), (_))
   all_goals first | assumption | (islossless <;> assumption)
 
 end

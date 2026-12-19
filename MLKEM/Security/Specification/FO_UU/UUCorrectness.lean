@@ -66,14 +66,8 @@ theorem correctness [Countable randomness] (mem : VariableAssignment)
     Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(B_UC,T.RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: have := correctness B_UC &m _ _ _; 1: by smt().
   refine (correctness_rel mem).trans ?_
-  letI : Module.Declared B_UC (T.RO.RO.m.footprint ⊔ T.RO.FRO.m.footprint ⊔ T.CO1.pk.footprint ⊔
-      T.CO1.sk.footprint ⊔ T.CO1.counter.footprint ⊔ T.CO1.i.footprint ⊔ T.CO1.queried.footprint ⊔
-      T.CO1.bad.footprint) := ⟨by fp_finite, fvP_B_UC.trans bot_le⟩
-  letI : Footprint.Restricted ⊥ (T.RO.RO.m.footprint ⊔ T.RO.FRO.m.footprint ⊔ T.CO1.pk.footprint ⊔
-      T.CO1.sk.footprint ⊔ T.CO1.counter.footprint ⊔ T.CO1.i.footprint ⊔ T.CO1.queried.footprint ⊔
-      T.CO1.bad.footprint) := ⟨by fp_finite, bot_le⟩
   have hc' : T.qHC = 0 := hc
-  have h := T.correctness B_UC (RA := ⊥) mem (by change qHC < _; omega)
+  have h := T.correctness(cloneName, params, B_UC, (⊥)) mem (by change qHC < _; omega)
     (by intro O _; hoare_proc; ec_auto; ec_prep; omega)
     (by intro H _ _; islossless)
   rw [hc', Int.cast_zero, zero_add, one_mul] at h

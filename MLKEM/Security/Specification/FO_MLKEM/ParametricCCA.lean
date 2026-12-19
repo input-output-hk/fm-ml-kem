@@ -83,8 +83,7 @@ theorem go_parametric_lro [Countable ciphertext] (mem : VariableAssignment) :
   · equiv_proc; ec_auto
   · stmt_inline*; ec_auto
     simp [FMap.mem_empty]
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl]
-    ec_progress
+    auto_close
 
 module DKK1 using (G1 : RO1.RO_T) {
   proc distinguish = CCAL(G1,RO2.LRO,A).main;

@@ -56,13 +56,8 @@ theorem H_bad_Orclb1' (mem : VariableAssignment) :
   stmt_rcondf{2} 14
   · intro σ; ec_auto
   stmt_wp; equiv_rnd
-  simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-  ec_auto; ec_prep
-  rename_i h i hi k hk m hm hr
-  have hi0 := ((supp_dinter _ _ _).mp hi).1
-  refine ⟨⟨h, by simp [not_lt.mpr hi0], hk, ?_⟩, ?_⟩
-  · simp [oget,covered,FMap.mem_empty,FMap.mem_set]
-  · grind
+  ec_auto; auto_prep
+  grind [supp_dinter,oget,covered,FMap.mem_empty,FMap.mem_set]
 
 variable [Countable randomness] [Countable pkey] [Countable skey]
 

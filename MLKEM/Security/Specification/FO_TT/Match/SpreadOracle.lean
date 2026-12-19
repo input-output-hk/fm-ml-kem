@@ -45,8 +45,7 @@ theorem Orclb1_Orclb1'_Hget :
     stmt_rcondf{2} 3
     · intro σ; ec_auto
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep
+    ec_auto; auto_prep
     unfold covered at *
     grind [oget,FMap.mem_set,FMap.domE,FMap.get_setE]
   · ec_auto
@@ -103,8 +102,9 @@ theorem spread_cvo :
         · stmt_sp; stmt_wp; stmt_if
           · ec_auto
           · stmt_wp; equiv_rnd
-            simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-            ec_auto; ec_progress
+            ec_auto; auto_prep
+            unfold covered at *
+            grind [oget,FMap.get_setE,FMap.domE]
           · stmt_if
             · ec_auto
             · -- EC: inline *; rcondt{1} ^if; ... rcondt{2} ^if; auto.
@@ -112,8 +112,7 @@ theorem spread_cvo :
               stmt_rcondt{2} 1
               · intro σ; ec_auto; ec_progress
               stmt_wp; equiv_rnd
-              simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-              ec_auto; ec_prep
+              ec_auto; auto_prep
               unfold covered at *
               grind [oget,FMap.get_setE,FMap.domE]
             · ec_auto; ec_progress

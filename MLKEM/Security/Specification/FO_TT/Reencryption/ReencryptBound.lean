@@ -108,8 +108,7 @@ theorem G1_G2 (mem : VariableAssignment)
     stmt_rcondf{1} 11
     · intro σ; ec_auto
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep; simp [oget]; grind
+    ec_auto; auto_prep; simp [oget]; grind
   all_goals try (solve | islossless)
   all_goals apply phoareProc_eq_one_of_hoare_lossless (by islossless)
   all_goals hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind

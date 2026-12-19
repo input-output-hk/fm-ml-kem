@@ -64,10 +64,7 @@ theorem G2_G3 (mem : VariableAssignment)
         (§PKEROM.OW_PCVA.sk{1}).1 = §O_AdvOW.pk{2} ∧ §RO.RO.m{2} = §Gm.log{1}, ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk})
   case ll => exact A_ll
   case oracle =>
-    equiv_proc; stmt_inline*; ec_auto; intros
-    simp (disch := fp_disjoint) only [ite_self, touched_set_of_le_compl,
-      apply_ite (FVP.fvP A).touched_getter.get]
-    grind
+    equiv_proc; stmt_inline*; ec_auto; auto_prep; grind
   case oracle =>
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_wp
     equiv_call G2_G3_H_raw; ec_auto; intros; grind
@@ -76,8 +73,7 @@ theorem G2_G3 (mem : VariableAssignment)
   case pre =>
     stmt_inline*
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep; simp [oget,FMap.mem_empty,incl,covered,FMap.mem_set]; grind
+    ec_auto; auto_prep; simp [oget,FMap.mem_empty,incl,covered,FMap.mem_set]; grind
   all_goals try (solve | islossless)
   -- EC: by move=> *; islossless. Keep the read-only key and
   -- challenge explicitly, including on the executions after bad.

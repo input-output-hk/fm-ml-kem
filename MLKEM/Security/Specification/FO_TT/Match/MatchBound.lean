@@ -25,8 +25,7 @@ theorem match_eager (mem : VariableAssignment) :
   -- EC: sim (Orclb1.orclR ~ Orclb2(RO.RO).orclR : ={RO.RO.m}).
   equiv_call (_ : ={RO.RO.m})
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl]
-    ec_auto; ec_prep
+    ec_auto; auto_prep
   · equiv_proc; stmt_inline*; stmt_if <;> ec_auto
   · equiv_proc; stmt_inline*; ec_auto
   · equiv_proc; ec_auto
@@ -66,8 +65,7 @@ theorem HA_bad1 (mem : VariableAssignment)
   case pre => ec_auto; ec_progress
   case oracle =>
     equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl]
-    ec_auto; ec_progress
+    ec_auto; auto_close
   -- EC: by move=> *; islossless.
   case left => islossless
   case right_ll => islossless

@@ -41,4 +41,22 @@ theorem restrictExtension {M : Type 1} [IsModule M] {B : M}
     (sep : S ≤ Tᶜ := by fp_disjoint) : Footprint.Restricted (R ⊔ S) T :=
   ⟨h.finite.sup fin, sup_le h.restr sep⟩
 
+namespace ExtendedGlob
+
+/-- Infer the declaration of a reduction from the adversary's restriction
+and the disjointness of the reduction's own globals. Keep these instances
+scoped so unrelated module declarations do not search for extensions. -/
+scoped instance (priority := high) declared {M : Type 1} [IsModule M] {B : M}
+    {R S T : Footprint VariableAssignment} [g : Module.ECGlob B (R ⊔ S)]
+    [h : Footprint.Restricted R T] [sep : Footprint.Outside S T] : Module.Declared B T :=
+  declareExtension g h sep.le
+
+/-- Restrict the combined region when both of its parts avoid the excluded state. -/
+scoped instance (priority := high) restricted {R S T : Footprint VariableAssignment}
+    [h : Footprint.Restricted R T] [g : Footprint.GlobalJoin S] [sep : Footprint.Outside S T] :
+    Footprint.Restricted (R ⊔ S) T :=
+  ⟨h.finite.sup g.finite, sup_le h.restr sep.le⟩
+
+end ExtendedGlob
+
 end MLKEM.Security.Specification

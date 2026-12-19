@@ -25,6 +25,9 @@ variable [Countable randomness]
   [hA : Footprint.Restricted RA (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
     RO.FRO.m.footprint ⊔ H_bad_.c.footprint)]
 
+-- The inferred declaration contains all eight globals added by G0.
+open scoped ExtendedGlob in
+set_option synthInstance.maxSize 512 in
 /-- FO_TT.ec 1388–1408. Multiplication by a nonnegative qV works
 also for zero. The guard variables are private to the instrumented game. -/
 theorem G0_G1_1 (mem : VariableAssignment)
@@ -44,9 +47,8 @@ theorem G0_G1_1 (mem : VariableAssignment)
   apply add_le_add_right
   apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast ge0_qV)
   apply sub_le_iff_le_add'.mpr
-  letI g := extendGlob A G0 (bound := fvP_G0)
-  letI := declareExtension g hA
-  refine hyb_bad(cloneName, params, G0, (_)) mem ?_ (restrictExtension g)
+  letI := extendGlob A G0 (bound := fvP_G0)
+  refine hyb_bad G0 mem ?_ inferInstance
   · -- EC: apply (A_ll (<:CountH(G0(Ob, HybOrcl(Ob, O)).H)) ...); islossless.
     intro Ob0 _ O _ oll leak ll rr
     islossless

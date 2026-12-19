@@ -1,5 +1,6 @@
 import MLKEM.Security.Specification.FO_TT.Validity.ValidityGames
-import MLKEM.Security.Specification.FO_TT.Validity.ValidityLazy
+import MLKEM.Security.Specification.FO_TT.Correctness.LazyOracle
+import MLKEM.Security.Specification.Gaudi.MixedFootprint
 
 /-! FO_TT.ec, lines 981–1009 and 1049–1085. Gaudi's adversary
 call rule requires countable query types, including ciphertexts.
@@ -19,6 +20,26 @@ variable {plaintext randomness pkey skey ciphertext : Type}
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc}
+
+section
+variable [Countable randomness]
+
+module G_PCO using (O : RO.RO_T) {
+  proc distinguish = G(A,PCO(O),O).distinguish;
+}
+module G_PCO1 using (O : RO.RO_T) {
+  proc distinguish = G(A,PCO1(O),O).distinguish;
+}
+
+@[fp_bound] theorem fvP_G_PCO : FVP.fvP G_PCO.distinguish ≤ FVP.fvP A ⊔
+    (PKEROM.OW_PCVA.sk.footprint ⊔ PKEROM.OW_PCVA.cc.footprint) := by
+  fp_module_mixed (Lens.pair PKEROM.OW_PCVA.sk PKEROM.OW_PCVA.cc)
+
+@[fp_bound] theorem fvP_G_PCO1 : FVP.fvP G_PCO1.distinguish ≤ FVP.fvP A ⊔
+    (PKEROM.OW_PCVA.sk.footprint ⊔ PKEROM.OW_PCVA.cc.footprint) := by
+  fp_module_mixed (Lens.pair PKEROM.OW_PCVA.sk PKEROM.OW_PCVA.cc)
+
+end
 
 variable [Countable ciphertext]
 
@@ -61,39 +82,51 @@ theorem OW_PCVA_G_PCO (mem : VariableAssignment) :
   intro r _ h
   cases m'₂ <;> simp at h; grind
 
--- Both games inline all three oracle bodies. Split between the two hash
--- calls on the mismatched-message branch to retain the adversary frame.
-theorem PCO_PCO1 (mem : VariableAssignment) :
-    Pr[ G(A,PCO(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] =
-    Pr[ G(A,PCO1(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] := by
-  -- EC: sim (G_PCO(RO.RO).O.pco ~ G_PCO1(RO.RO).O.pco : ={glob RO.RO, glob OW_PCVA}).
-  byequiv
-  equiv_proc; stmt_wp
-  equiv_call (_ : ={RO.RO.m, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc})
-  · equiv_proc; stmt_inline*; stmt_sp; stmt_if
-    · ec_auto
-    · stmt_sp; stmt_if <;> ec_auto; ec_prep; grind
-    · ec_auto
-  · equiv_proc; stmt_inline*; stmt_sp; stmt_if
-    · ec_prep; grind
-    · stmt_if
-      · ec_prep; grind
-      · ec_auto; ec_prep; grind
-      · -- EC: call (: ={x, glob RO.RO} ==> ={glob RO.RO});1: by proc; inline *; sim.
-        equiv_seq 4 4 : (={glob A, RO.RO.m, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, m', rv})
-        · ec_auto; ec_prep; grind
-        · ec_auto; ec_prep
-    · ec_auto; ec_prep; grind
-  · simp only [POracle.get.mk_simp]
-    equiv_proc; ec_auto
-  stmt_inline*; ec_auto; ec_prep; grind
+variable [Countable randomness]
 
--- Inlining the lazy sample eliminates it. The two remaining reads agree
--- in each branch, including when base decryption returns none.
-set_option maxHeartbeats 600000 in
-theorem PCO1_PCO2 (mem : VariableAssignment) :
-    Pr[ G(A,PCO1(RO.LRO),RO.LRO).distinguish () @ &mem : §res ] =
+-- The two simulations and both oracle comparisons share this proof budget.
+set_option maxHeartbeats 1000000 in
+/-- Every checked message now receives an oracle entry, even on failure. -/
+theorem PCO_PCO2 (mem : VariableAssignment) :
+    Pr[ G(A,PCO(RO.LRO),RO.LRO).distinguish () @ &mem : §res ] =
     Pr[ G(A,PCO2(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] := by
+  -- EC: have hll : forall (_ : plaintext), is_lossless randd by move=> _; apply randd_ll.
+  have hll := fun _ : plaintext => randd_ll
+  -- EC: have <- : Pr[G_PCO(RO.RO).distinguish() @ &m : res] = ...
+  trans Pr[ G(A,PCO(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ]
+  · symm
+    -- EC: by byequiv (RO.FullEager.RO_LRO_D (<:G_PCO) hll).
+    have H := RO.FullEager.RO_LRO_D G_PCO.distinguish hll
+    simp only [G_PCO.distinguish.apply_simp] at H
+    byequiv H
+  trans Pr[ G(A,PCO1(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ]
+  · -- EC: byequiv => //.
+    -- EC: sim (G_PCO(RO.RO).O.pco ~ G_PCO1(RO.RO).O.pco : ={glob RO.RO, glob OW_PCVA}).
+    byequiv
+    equiv_proc; stmt_wp
+    equiv_call (_ : ={RO.RO.m, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc})
+    · equiv_proc; stmt_inline*; stmt_sp; stmt_if
+      · ec_auto
+      · stmt_sp; stmt_if <;> ec_auto; ec_prep; grind
+      · ec_auto
+    · equiv_proc; stmt_inline*; stmt_sp; stmt_if
+      · ec_prep; grind
+      · stmt_if
+        · ec_prep; grind
+        · ec_auto; ec_prep; grind
+        · -- EC: call (: ={x, glob RO.RO} ==> ={glob RO.RO});1: by proc; inline *; sim.
+          equiv_seq 4 4 : (={glob A, RO.RO.m, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, m', rv})
+          · ec_auto; ec_prep; grind
+          · ec_auto; ec_prep
+      · ec_auto; ec_prep; grind
+    · simp only [POracle.get.mk_simp]
+      equiv_proc; ec_auto
+    stmt_inline*; ec_auto; ec_prep; grind
+  trans Pr[ G(A,PCO1(RO.LRO),RO.LRO).distinguish () @ &mem : §res ]
+  · -- EC: by byequiv (RO.FullEager.RO_LRO_D (<:G_PCO1) hll).
+    have H := RO.FullEager.RO_LRO_D G_PCO1.distinguish hll
+    simp only [G_PCO1.distinguish.apply_simp] at H
+    byequiv H
   -- EC: sim (G_PCO1(RO.LRO).O.pco ~ G_PCO2.O.pco : ={glob RO.RO, glob OW_PCVA}).
   byequiv
   equiv_proc; stmt_wp
@@ -109,15 +142,6 @@ theorem PCO1_PCO2 (mem : VariableAssignment) :
   · simp only [POracle.get.mk_simp]
     equiv_proc; ec_auto
   stmt_inline*; ec_auto; ec_prep; grind
-
-variable [Countable randomness]
-
-/-- Every checked message now receives an oracle entry, even on failure. -/
-theorem PCO_PCO2 (mem : VariableAssignment) :
-    Pr[ G(A,PCO(RO.LRO),RO.LRO).distinguish () @ &mem : §res ] =
-    Pr[ G(A,PCO2(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] := by
-  -- EC: have <- : Pr[G_PCO(RO.RO).distinguish() @ &m : res] = ...
-  rw [← G_PCO_lazy mem, PCO_PCO1 mem, G_PCO1_lazy mem, PCO1_PCO2 mem]
 
 theorem OW_PCVA_G_PCO2 (mem : VariableAssignment) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤

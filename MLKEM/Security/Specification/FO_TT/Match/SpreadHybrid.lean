@@ -38,11 +38,13 @@ attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 variable [hA : Footprint.Restricted (FVP.fvP A).glob (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
     RO.FRO.m.footprint ⊔ H_bad_.c.footprint)]
 
+-- The inferred declaration contains all eight globals added by G0.
+open scoped ExtendedGlob in
+set_option synthInstance.maxSize 512 in
 theorem H_bad_gamma_spread (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  letI := declareExtension G0_glob hA
-  exact hyb_gamma(cloneName, params, G0, (_)) (restrictExtension G0_glob) mem gamma gs
+  exact hyb_gamma G0 inferInstance mem gamma gs
 
 end
 end MLKEM.Security.Specification.FO_TT

@@ -50,11 +50,10 @@ theorem game2_equiv (mem : VariableAssignment) :
   -- EC: auto; call (_:true). auto => /> *; split => *; [ ring | split => *; [ring | smt()]].
   ec_auto; equiv_call (_ : True)
   ec_auto; ec_prep
-  have hf : ∀ x, x ∈ duni_R.support :=
-    fun x => SubProbability.mem_support_of_ne_zero (duni_R_fu x).ne'
-  have hu : ∀ x y, mu1 duni_R x = mu1 duni_R y :=
-    fun x y => congrArg ENNReal.toReal (L.duni_R_funi x y)
-  grind
+  have hf := duni_R_fu.mem_support
+  have hu := L.duni_R_funi
+  unfold is_funiform at hu
+  grind [mu1]
 
 theorem game2_prob (mem : VariableAssignment)
     (Ag : islossless A.guess) (Ac : islossless A.choose) :

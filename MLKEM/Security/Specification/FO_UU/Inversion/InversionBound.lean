@@ -47,7 +47,7 @@ theorem invert_event (mem : VariableAssignment)
   · grind
   intros
   constructor
-  · grind [seen_empty, m2c, oget]
+  · simp [seen, candidates, m2c, oget]; grind
   intro r₁ g₁ r₂ g₂ h _ _
   refine ⟨by rw [h.1], ?_⟩
   intro hn

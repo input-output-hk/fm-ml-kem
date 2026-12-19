@@ -21,6 +21,9 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 
 variable [Countable ciphertext] [Countable pkey] [Countable skey]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
+-- The inferred declaration contains all eight globals added by G0.
+open scoped ExtendedGlob in
+set_option synthInstance.maxSize 512 in
 /-- FO_TT.ec 1265–1306. Gaudi needs a bound on the state of the
 constructed adversary and countable game types for the hybrid theorem. -/
 theorem G0_G1 (mem : VariableAssignment)
@@ -36,13 +39,9 @@ theorem G0_G1 (mem : VariableAssignment)
       (qV : ℝ) * (Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] -
         Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.R(Orclb)).main () @ &mem : §res ]) := by
   apply sub_eq_iff_eq_add'.mp
-  letI : Module.Declared Orclb ⊥ := inferInstance
-  have hA : Footprint.Restricted RA (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
-      Hybrid0.HybOrcl.l0.footprint ⊔ (FVP.fvP Orclb).glob) := inferInstance
-  letI g := extendGlob A G0 (bound := fvP_G0)
-  letI := declareExtension g hA
+  letI := extendGlob A G0 (bound := fvP_G0)
   -- EC: have /= /# := Hybrid_restr Orclb G0 _ _ _ _ _ &m (fun _ _ _ r => r).
-  refine Hybrid0.Hybrid_restr(cloneName, params, Orclb, (G0), (_)) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
+  refine Hybrid0.Hybrid_restr Orclb G0 mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
   · -- EC: by islossless.
     islossless
   · islossless

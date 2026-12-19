@@ -21,13 +21,19 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0}
 
-theorem cvo_agree :
-    equiv[ G.O(PCO2(RO.RO.asRO),RO.RO.asRO).cvo (c) ~
-      CountO(G0.O(Orclb,Hybrid0.OrclCount(Hybrid0.L(Orclb)))).cvo (c) :
-      ={arg} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
-        incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2} ==>
-      ={res} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
-        incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2} ] := by
+variable [Countable ciphertext]
+-- Expand the counted game and couple the three oracle callbacks.
+set_option maxHeartbeats 800000 in
+theorem G_PCO2_G0 (mem : VariableAssignment) :
+    Pr[ G(A,PCO2(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] =
+    Pr[ Hybrid0.Ln(Orclb,G0).main () @ &mem : §res ] := by
+  -- EC: byequiv ( : ={glob A} ==> ={res}) => //. proc; inline{2} 2; wp.
+  byequiv (_ : ={glob A} ==> ={res})
+  equiv_proc
+  stmt_inline{2} 1
+  stmt_wp
+  equiv_call (_ : ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
+    incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2})
   · -- EC: proc. inline TT(RO.RO).dec; inline{2} 1; wp; sp; if => //.
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_wp; stmt_sp
     stmt_if
@@ -51,32 +57,9 @@ theorem cvo_agree :
             grind [FMap.get_setE,FMap.domE]
       · ec_auto
     · ec_auto
-
-theorem pco_agree :
-    equiv[ G.O(PCO2(RO.RO.asRO),RO.RO.asRO).pco (m,c) ~
-      CountO(G0.O(Orclb,Hybrid0.OrclCount(Hybrid0.L(Orclb)))).pco (m,c) :
-      ={arg} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
-        incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2} ==>
-      ={res} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
-        incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2} ] := by
   · -- EC: by wp; call RO_H_get; wp; skip => /> /#.
     equiv_proc; stmt_inline{2} 0; stmt_wp; equiv_call RO_H_get
     ec_auto; intros; simp only [ite_self]; grind
-
-variable [Countable ciphertext]
--- Expand the counted game and couple the three oracle callbacks.
-theorem G_PCO2_G0 (mem : VariableAssignment) :
-    Pr[ G(A,PCO2(RO.RO.asRO),RO.RO.asRO).distinguish () @ &mem : §res ] =
-    Pr[ Hybrid0.Ln(Orclb,G0).main () @ &mem : §res ] := by
-  -- EC: byequiv ( : ={glob A} ==> ={res}) => //. proc; inline{2} 2; wp.
-  byequiv (_ : ={glob A} ==> ={res})
-  equiv_proc
-  stmt_inline{2} 1
-  stmt_wp
-  equiv_call (_ : ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m} ∧
-    incl §Gm.log{2} §RO.RO.m{2} ∧ FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2})
-  · exact cvo_agree
-  · exact pco_agree
   · -- EC: by proc *; inline{2} 1; wp; call RO_H_get; auto.
     simp only [POracle.get.mk_simp]
     equiv_proc_to_stmt; stmt_inline{2} 0; stmt_wp; equiv_call RO_H_get

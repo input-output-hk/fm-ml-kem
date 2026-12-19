@@ -58,6 +58,17 @@ module BOWHash using (H : T.Hash) : KEMROMx2.Oracle_x2 {
   proc get2 = H2BOW(H).get2;
 }
 
+-- The second oracle touches the challenge, the error log and both tables.
+@[fp_bound] theorem fvP_H2BOW : FVP.fvP H2BOW ≤
+    (FunRO.f.footprint ⊔ (KEMROMx2.CCA.sk.footprint ⊔ (KEMROMx2.CCA.cstar.footprint ⊔ (H1.bad.footprint ⊔ (H2.mtgt.footprint ⊔ (H2.invert.footprint ⊔ (H2.merr.footprint ⊔ (UU2.lD.footprint ⊔ RO2.RO.m.footprint)))))))) := by
+  fp_module_using [fvP_RO_x2E_get1] (Lens.pair FunRO.f (Lens.pair KEMROMx2.CCA.sk (Lens.pair KEMROMx2.CCA.cstar (Lens.pair H1.bad (Lens.pair H2.mtgt (Lens.pair H2.invert (Lens.pair H2.merr (Lens.pair UU2.lD RO2.RO.m))))))))
+
+-- BOWHash delegates both queries to H2BOW.
+set_option maxHeartbeats 600000 in
+@[fp_bound] theorem fvP_BOWHash : FVP.fvP BOWHash ≤
+    (FunRO.f.footprint ⊔ (KEMROMx2.CCA.sk.footprint ⊔ (KEMROMx2.CCA.cstar.footprint ⊔ (H1.bad.footprint ⊔ (H2.mtgt.footprint ⊔ (H2.invert.footprint ⊔ (H2.merr.footprint ⊔ (UU2.lD.footprint ⊔ RO2.RO.m.footprint)))))))) := by
+  fp_module_using [fvP_H2BOW] (Lens.pair FunRO.f (Lens.pair KEMROMx2.CCA.sk (Lens.pair KEMROMx2.CCA.cstar (Lens.pair H1.bad (Lens.pair H2.mtgt (Lens.pair H2.invert (Lens.pair H2.merr (Lens.pair UU2.lD RO2.RO.m))))))))
+
 section
 declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,

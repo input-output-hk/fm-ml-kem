@@ -60,6 +60,30 @@ The [specification audit](Audit.lean) checks both directions. Lean
 checks the two Lean formulations. Comparing the transcription with EasyCrypt
 still requires review.
 
+### Statement review for 768 and 1024
+
+The review compares the two expanded statements above with Formosa at
+[`519f154`](https://github.com/formosa-crypto/formosa-libjade/tree/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/spec/properties).
+Each variant has 54 probability expressions in the same order. The comparison
+identifies the corresponding module names, the local coin slots and the
+specification CCA game. It covers the following parts of the bound.
+
+| EasyCrypt lines | Correspondence and differences in Lean |
+| --- | --- |
+| 20–34 | [AdversaryState](SecurityContext.lean#L19-L24) names a finite region `RA` containing the adversary's globals. The [adapter](FO_MLKEM/TransformSecurity.lean#L22-L25), [UU and TT](FO_UU/CCA/Restrictions.lean) and [private game state](Statements.lean#L75-L79) exclude their own variables from that region. Lean explicitly excludes temporary counters and hybrid variables. Some EasyCrypt module globals become procedure locals or fresh slots. |
+| 36–52 | [Applies](Experiments/Reductions.lean#L36-L60) constructs all seven reductions and the rejection distinguisher from the same adversary. The five correctness trials precede the two CPA trials. `ROWq` still has premises even though its gap drops out of the conclusion. |
+| 54–112 | One failure probability and 21 differences of probabilities give 43 expressions. The seven key-generation PRG bounds use `hsadv`. Seven key-generation and seven encryption PRF bounds use `prfadv`. All 22 inequalities are hypotheses. |
+| 113–127 | [Parameters](Statements.lean#L15-L51) use a natural `qHK` for Formosa's [nonnegative integer](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_MLKEM.ec#L54). Both versions require `2qHK + 2 < 2²⁵⁶ − 1`. The Hoare triple bounds hash calls from a zero counter. Losslessness requires terminating oracles. Setting the unused `qD` to zero imposes no decapsulation limit. |
+| 128–147 | The remaining 11 expressions are the CCA win probability, four pairs of hashed-MLWE probabilities and the real and random rejection probabilities. The [bound](Statements.lean#L65-L73) keeps both factors of two, the failure multiplier `3(2qHK + 3) + 1`, the absolute rejection gap and the entropy term `2(2qHK + 2)·2⁻²⁵⁶`. |
+
+The two languages model module state differently. The comparison does not
+establish a translation of arbitrary EasyCrypt adversaries into Gaudi.
+Within Lean, the [Rust transfer](../Libcrux/RustSecurity.lean#L30-L48)
+preserves the CCA probability for the same adversary and initial memory.
+The [implementation statements](../Libcrux/README.md#review-the-implementation-bound)
+retain the random oracle and the numerical assumptions. This review covers
+the two parameter-specific statements.
+
 ## Checked results
 
 The statements below live in `MLKEM.Security.Specification`. The source paths refer to
@@ -94,7 +118,7 @@ and `lake env leanchecker -v MLKEM.Security.Specification` for the reductions. T
 | Same theory, lines 326–490 | [QueryA](FO_TT/Correctness/QueryA.lean), [LazyOracle](FO_TT/Correctness/LazyOracle.lean), [MoveToBase](FO_TT/Correctness/MoveToBase.lean) | `Corr_Adv_queryA`, both eager-to-lazy equalities and `corr_movetob` relate adversary B to the base correctness game. |
 | Same theory, lines 494–631 | [EagerInvariant](FO_TT/Correctness/EagerInvariant.lean), [QueryB](FO_TT/Correctness/QueryB.lean), [QueryBound](FO_TT/Correctness/QueryBound.lean) | `Corr_Adv_queryB` proves agreement through the guessed query and preserves both length bounds. |
 | Same theory, lines 632–802 | [LastQuery](FO_TT/Correctness/LastQuery.lean), [Correctness](FO_TT/Correctness/Correctness.lean) | `corr_preparepnp`, `corr_pnp` and `correctness` complete the generic TT correctness reduction. |
-| Same theory, lines 805–1085 | [ValidityGames](FO_TT/Validity/ValidityGames.lean), [ValidityLazy](FO_TT/Validity/ValidityLazy.lean), [Validity](FO_TT/Validity/Validity.lean) | `OW_PCVA_G_PCO` and `PCO_PCO2` bound message recovery with validity oracles by the game where each plaintext check populates the random oracle. |
+| Same theory, lines 805–1085 | [ValidityGames](FO_TT/Validity/ValidityGames.lean), [Validity](FO_TT/Validity/Validity.lean) | `OW_PCVA_G_PCO` and `PCO_PCO2` bound message recovery with validity oracles by the game where each plaintext check populates the random oracle. |
 | Same theory, lines 1087–1264 | [CiphertextGames](FO_TT/Validity/CiphertextGames.lean), [CiphertextLog](FO_TT/Validity/CiphertextLog.lean), [CiphertextValidity](FO_TT/Validity/CiphertextValidity.lean) | `G_PCO2_G0` preserves success when moving to the logged hybrid game. |
 | Same theory, lines 1265–1306 | [CiphertextState](FO_TT/Validity/CiphertextState.lean), [CiphertextCount](FO_TT/Validity/CiphertextCount.lean), [CiphertextHybrid](FO_TT/Validity/CiphertextHybrid.lean) | `G0_calls` bounds hybrid calls by the number of validity queries. `G0_G1` gives the exact difference. `OW_PCVA_G1` composes it with the preceding one-wayness bound. |
 | Same theory, lines 1307–1408 | [MatchGames](FO_TT/Match/MatchGames.lean), [MatchBound](FO_TT/Match/MatchBound.lean), [MatchHybrid](FO_TT/Match/MatchHybrid.lean), [MatchValidity](FO_TT/Match/MatchValidity.lean) | `HA_bad1` replaces the game difference by the probability of a match at the selected query. `G0_G1_1` and `OW_PCVA_bad` apply the result to the logged game. |
@@ -119,7 +143,7 @@ and `lake env leanchecker -v MLKEM.Security.Specification` for the reductions. T
 | Same theory, lines 428–504, 1177–1230 | [IndependentGame](FO_UU/IndependentKey/IndependentGame.lean), [IndependentKey](FO_UU/IndependentKey/IndependentKey.lean), [IndependentBound](FO_UU/IndependentKey/IndependentBound.lean) | `G3adv` proves that an adversary in the independent-key game wins with probability exactly 1/2 under the source losslessness assumption. |
 | Same theory, lines 968–1046 | [ChallengeTables](FO_UU/IndependentKey/ChallengeTables.lean), [IndependentGuess](FO_UU/IndependentKey/IndependentGuess.lean), [IndependentFailure](FO_UU/IndependentKey/IndependentFailure.lean), [IndependentTransition](FO_UU/IndependentKey/IndependentTransition.lean) | `G2_G3` bounds the difference from using an independent key by the probability of querying the challenge message when the challenge decrypts correctly. |
 | Supplementary bound through inversion | [Inversion estimate](FO_UU/CCAPre.lean#L111) | `cca_to_inversion` bounds the generic two-oracle CCA advantage by a PRF gap, a correctness term, and the inversion event in game 3. |
-| Same theory, lines 506–570, 638–673, 1047–1175 | [InversionGame](FO_UU/Inversion/InversionGame.lean), [InversionGuess](FO_UU/Inversion/InversionGuess.lean), [InversionState](FO_UU/Inversion/InversionState.lean), [InversionOracle](FO_UU/Inversion/InversionOracle.lean), [InversionQueries](FO_UU/Inversion/InversionQueries.lean), [InversionHash](FO_UU/Inversion/InversionHash.lean), [InversionAdversary](FO_UU/Inversion/InversionAdversary.lean), [InversionBound](FO_UU/Inversion/InversionBound.lean), [InversionFailure](FO_UU/Inversion/InversionFailure.lean) | `bound_invert` relates inversion to one-way recovery up to a second correctness failure. `bound_bad2` turns that failure into a correctness game. |
+| Same theory, lines 506–570, 638–673, 1047–1175 | [InversionGame](FO_UU/Inversion/InversionGame.lean), [InversionOracle](FO_UU/Inversion/InversionOracle.lean), [InversionAdversary](FO_UU/Inversion/InversionAdversary.lean), [InversionBound](FO_UU/Inversion/InversionBound.lean), [InversionFailure](FO_UU/Inversion/InversionFailure.lean) | `bound_invert` relates inversion to one-way recovery up to a second correctness failure. `bound_bad2` turns that failure into a correctness game. |
 | Supplementary bound with eager oracles | [Eager estimate](FO_UU/CCAPre.lean#L143) | `cca_to_eager_ow` bounds generic CCA advantage by a PRF gap, two correctness probabilities and a one-way success probability. The recovery adversary still examines the eager function. |
 | Same theory, lines 570–637, 1232–1339 | [OnlineGame](FO_UU/Online/OnlineGame.lean), [OnlineCount](FO_UU/Online/OnlineCount.lean), [OnlineGuess](FO_UU/Online/OnlineGuess.lean), [OnlineBound](FO_UU/Online/OnlineBound.lean) | `owmod` replaces the table scan by counting fresh matching queries and remembering the latest match. |
 | Same theory, `corr_goal_eagerC`, `corr_goal_eagerCI`, `corr_goal_eagerOW`, `conclusion_cca_pre` | [OracleTests](FO_UU/Online/OracleTests.lean), [OracleProjection](FO_UU/Online/OracleProjection.lean), [OnlineCorrState](FO_UU/Online/OnlineCorrState.lean), [OnlineOWState](FO_UU/Online/OnlineOWState.lean), [CCAPre](FO_UU/CCAPre.lean#L58) | `conclusion_cca_pre` gives the PRF, two correctness and OW-PCVA terms with the ordinary oracle. No reduction needs the eager function. |
@@ -289,7 +313,9 @@ bounds. They have no numerical estimates here.
   establishes the properties used by the reductions directly.
 * The application to G0 requires explicit bounds on the state accessible
   to a constructed adversary and uses countability of both key types and
-  ciphertexts. [HoareAnd](Gaudi/HoareAnd.lean) adds the two-premise form
+  ciphertexts. In the three hybrid comparisons, the scoped instances in
+  [ExtendGlob](Gaudi/ExtendGlob.lean) check the exclusions on the adversary
+  and the additional globals of G0 separately. [HoareAnd](Gaudi/HoareAnd.lean) adds the two-premise form
   `hoare_conseq (: _ ==> Q) (: _ ==> R)`. In [corr_red_count](FO_TT/ReductionCount.lean)
   the first premise preserves the counter invariant and the second applies
   the adversary's query bound.

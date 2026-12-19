@@ -248,8 +248,11 @@ bounds. They have no numerical estimates here.
   implies both branches of the source invariant. The eager-to-lazy game
   comparisons use Gaudi's `RO_LRO_D`, which requires countable outputs.
   The source uses 32-byte randomness in ML-KEM, a finite type here.
-* [ConseqHoare](Gaudi/ConseqHoare.lean) adds both procedure forms of Gaudi's
-  Hoare consequence rule. [FramedCall](Gaudi/FramedCall.lean) uses Gaudi's frame
+* [ConseqHoare](Gaudi/ConseqHoare.lean) extends Gaudi's procedure consequence
+  rule. In [Corr_Adv_queryA](FO_TT/Correctness/QueryA.lean), `equiv_conseq queryA_inv H`
+  adds a Hoare fact about the left execution. In [Corr_Adv_queryB](FO_TT/Correctness/QueryBound.lean),
+  `equiv_conseq (queryB_inv j A_ll) H H` uses that bound on both sides.
+  [FramedCall](Gaudi/FramedCall.lean) uses Gaudi's frame
   rule on a proved judgment for an abstract adversary with a concrete
   oracle. In `corr_movetob` this keeps the keys fixed across the call.
 * `Corr_Adv_queryB` retains the guessed index explicitly across the
@@ -286,7 +289,10 @@ bounds. They have no numerical estimates here.
   establishes the properties used by the reductions directly.
 * The application to G0 requires explicit bounds on the state accessible
   to a constructed adversary and uses countability of both key types and
-  ciphertexts. [HoareAnd](Gaudi/HoareAnd.lean) splits the two counter obligations.
+  ciphertexts. [HoareAnd](Gaudi/HoareAnd.lean) adds the two-premise form
+  `hoare_conseq (: _ ==> Q) (: _ ==> R)`. In [corr_red_count](FO_TT/ReductionCount.lean)
+  the first premise preserves the counter invariant and the second applies
+  the adversary's query bound.
   Gaudi's [`hoare_call (: inv)`](https://github.com/dominique-unruh/gaudis-crypt/blob/459de65291aa872e966c1d6be8723f82f35a8fd3/GaudisCrypt/Logic/ECHoareCallOracles.lean)
   generates one goal per oracle procedure, followed by the code before the
   call. It handles named adversary procedures such as

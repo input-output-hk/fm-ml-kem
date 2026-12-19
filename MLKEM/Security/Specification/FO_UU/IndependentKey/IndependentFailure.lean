@@ -50,12 +50,15 @@ theorem G2_G3_failure
     · ec_auto
     · stmt_inline*; stmt_sp; stmt_if <;> ec_auto
     · ec_auto
-  all_goals try (solve | equiv_proc; ec_auto)
+  all_goals try (solve | equiv_proc; ec_auto <;> ec_progress)
+  -- EC: + by move => *;auto => />;islossless.
   all_goals try (solve | islossless)
-  all_goals try upto_left_oracles
-  all_goals try apply phoareProc_eq_one_of_hoare_lossless (by islossless)
-  all_goals try (hoare_proc; stmt_inline*; ec_auto)
-  all_goals try (ec_progress)
+  all_goals try (solve | phoare_conseq (by islossless) (by
+    hoare_proc; stmt_inline*; ec_auto <;> ec_progress))
+  all_goals try (solve | ec_progress)
+  -- EC: + by move => *;proc;inline*;auto => />;smt(dkey_ll).
+  upto_left_oracles
+  all_goals hoare_proc; stmt_inline*; ec_auto <;> ec_progress
 
 end
 end MLKEM.Security.Specification.FO_UU

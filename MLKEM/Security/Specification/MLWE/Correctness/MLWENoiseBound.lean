@@ -49,10 +49,10 @@ theorem correctness_bound_aux (mem : VariableAssignment) (A_ll : islossless A.fi
 
 theorem cv_max (mem : VariableAssignment) (cv_bound_valid : CVBoundValid) :
     Pr[ CB(A).main () @ &mem : ¬N.under_noise_bound §CB.n2 N.cv_bound_max ] = 0 := by
-  -- EC: byphoare=> //. hoare; proc; inline *. wp;call(_: true).
+  -- EC: byphoare=> //. hoare; proc; inline *.
+  -- EC: wp;call(_: true).
   byphoare (: True ==> _); phoare_proc; simp only [ENNReal.ofReal_zero]; phoare_hoare
-  stmt_wp; hoare_call (: True ==> True)
-  all_goals first | exact hoareProc_true _ | ec_auto
+  stmt_wp; hoare_call; ec_auto
   -- EC: by have /= := (cv_bound_valid (H sd) s e r e2 m Hs He Hr He2).
   ec_prep
   unfold CVBoundValid at cv_bound_valid

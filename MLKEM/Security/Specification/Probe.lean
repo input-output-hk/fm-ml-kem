@@ -24,13 +24,6 @@ omit p in
 private theorem empty_restriction (S : Footprint VariableAssignment) :
     Footprint.Restricted ⊥ S := ⟨.bot, bot_le⟩
 
-private theorem probe_declared (S : Footprint VariableAssignment) :
-    Module.Declared Probe S := by
-  exact ⟨by rw [le_bot_iff.mp probe_empty]; exact .bot, probe_empty.trans bot_le⟩
-
-private theorem probe_glob : Module.ECGlob Probe ⊥ :=
-  ⟨by rw [le_bot_iff.mp probe_empty]; exact .bot, probe_empty, ⊥, .bot, bot_le⟩
-
 variable [Keccak]
 
 theorem probe_instance (impl : Operations) (src : Secure impl) :
@@ -39,14 +32,14 @@ theorem probe_instance (impl : Operations) (src : Secure impl) :
       Games.advantage impl Probe mem ≤ bound 1 R mem failprob hsadv prfadv := by
   have H := src 1 (by norm_num)
   unfold FO_UU.Applies at H
-  specialize @H Probe ⊥ (probe_declared _) probe_glob (empty_restriction _)
-    (empty_restriction _) (empty_restriction _)
+  have fin : (FVP.fvP Probe).FinitelySupported := by rw [le_bot_iff.mp probe_empty]; exact .bot
+  specialize @H Probe ⊥ ⟨fin, probe_empty.trans bot_le⟩ ⟨fin, probe_empty, ⊥, .bot, bot_le⟩
+    (empty_restriction _) (empty_restriction _) (empty_restriction _)
   refine ⟨_, H ?_ ?_ (empty_restriction _)⟩
   · intro H0 _ D _
     clear H src
     hoare_proc; stmt_inline*; stmt_wp
-    hoare_call (: True ==> True) / (FO_UU.CountH.c_h "MLKEM.FO")
-    all_goals first | exact hoareProc_true _ | ec_auto
+    hoare_call (: True ==> True) / (FO_UU.CountH.c_h "MLKEM.FO"); ec_auto
   · intro H0 _ D _ hD hH
     clear H src
     islossless
@@ -69,10 +62,6 @@ module StatefulProbe using (H : Games.Hash, D : (KEM.CCA_ORC (ciphertext := Ciph
     FVP.fvP StatefulProbe ≤ StatefulProbe.parity.footprint := by
   fp_module StatefulProbe.parity
 
-private theorem stateful_glob :
-    Module.ECGlob StatefulProbe StatefulProbe.parity.footprint :=
-  ⟨by fp_finite, stateful_fv, _, by fp_finite, Footprint.le_glob _⟩
-
 theorem stateful_probe_instance (impl : Operations) (src : Secure impl) :
     ∃ R : Concrete, ∀ (mem : VariableAssignment) (failprob hsadv prfadv : ℝ),
       Premises R mem failprob hsadv prfadv →
@@ -80,15 +69,15 @@ theorem stateful_probe_instance (impl : Operations) (src : Secure impl) :
   have H := src 1 (by norm_num)
   unfold FO_UU.Applies FO_UU.adapterState at H
   specialize @H StatefulProbe StatefulProbe.parity.footprint
-    ⟨by fp_finite, stateful_fv.trans (by fp_disjoint)⟩ stateful_glob
+    ⟨by fp_finite, stateful_fv.trans (by fp_disjoint)⟩
+    ⟨by fp_finite, stateful_fv, _, by fp_finite, Footprint.le_glob _⟩
     ⟨by fp_finite, by fp_disjoint⟩ ⟨by fp_finite, by fp_disjoint⟩
     ⟨by fp_finite, by fp_disjoint⟩
   refine ⟨_, H ?_ ?_ ⟨by fp_finite, by fp_disjoint⟩⟩
   · intro H0 _ D _
     clear H src
     hoare_proc; stmt_inline*; stmt_wp
-    hoare_call (: True ==> True) / (FO_UU.CountH.c_h "MLKEM.FO")
-    all_goals first | exact hoareProc_true _ | ec_auto
+    hoare_call (: True ==> True) / (FO_UU.CountH.c_h "MLKEM.FO"); ec_auto
   · intro H0 _ D _ hD hH
     clear H src
     -- After the assignment, only the lossless oracle call remains.

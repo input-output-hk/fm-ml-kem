@@ -43,19 +43,20 @@ theorem count_ow_adv
       §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ∧ §T.CountO.c_h ≤ 1 ∧ §T.CountO.c_cvo = 0 ∧ §T.CountO.c_pco = 0 ==>
       §T.CountO.c_h ≤ qHT + qHU + 1 ∧ §T.CountO.c_cvo = 0 ∧ §T.CountO.c_pco = 0 ] := by
   hoare_proc_to_stmt
-  hoare_conseq (: _ ==> (§T.CountO.c_h ≤ §CountHx2.c_ht + §CountHx2.c_hu + 1 ∧
-    §T.CountO.c_cvo = 0 ∧ §T.CountO.c_pco = 0) ∧ (§CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU))
+  -- EC: conseq (: CountO.c_cvo = 0 /\ CountO.c_pco = 0 /\ CountO.c_h <= ... ==> ...) (A_count ...).
+  hoare_conseq (: _ ==> §T.CountO.c_h ≤ §CountHx2.c_ht + §CountHx2.c_hu + 1 ∧
+    §T.CountO.c_cvo = 0 ∧ §T.CountO.c_pco = 0)
+    (: _ ==> §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU)
   case post => rintro _ _ _ _ ⟨⟨le,hv,hp⟩,t,u⟩; exact ⟨by linarith,hv,hp⟩
-  apply hoare_and
   · hoare_call (: §T.CountO.c_h ≤ §CountHx2.c_ht + §CountHx2.c_hu + 1 ∧
       §T.CountO.c_cvo = 0 ∧ §T.CountO.c_pco = 0)
     · hoare_proc; stmt_inline*; ec_auto
     · hoare_proc; stmt_inline*; hoare_wp_calls
       hoare_call (: True ==> True) / T.CountO.c_h, T.CountO.c_cvo, T.CountO.c_pco, CountHx2.c_ht, CountHx2.c_hu
-      all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+      all_goals ec_auto; ec_progress
     · hoare_proc; stmt_inline*; hoare_wp_calls
       hoare_call (: True ==> True) / T.CountO.c_h, T.CountO.c_cvo, T.CountO.c_pco, CountHx2.c_ht, CountHx2.c_hu
-      all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+      all_goals ec_auto; ec_progress
     · ec_auto; ec_progress
   · -- UU2.dec ignores the hash module. Normalize both applications before the call.
     have hc := A_count(H2BOWMod(T.CountH(H)), KEMROMx2.CCA.O(H1,UU2))

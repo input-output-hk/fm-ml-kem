@@ -34,9 +34,9 @@ module G3 using (A : PKEROM.PCVA_ADV) {
 
 theorem RO_in :
     phoare[ RO.RO.get : FMap.dom §RO.RO.m §Gm.m ==> FMap.dom §RO.RO.m §Gm.m ] = 1 := by
-  -- EC: conseq (: true ==> true: = 1%r) (: ... ) => //.
-  apply phoareProc_eq_one_of_hoare_lossless RO_get_ll
-  hoare_proc; ec_auto; ec_prep; grind [FMap.mem_set]
+  -- EC: conseq (: true ==> true: = 1%r) (: Gm.m \in RO.RO.m ==> Gm.m \in RO.RO.m) => //.
+  -- EC: + by proc; inline *; auto => />; smt(get_setE). by islossless.
+  phoare_conseq RO_get_ll (by hoare_proc; ec_auto; ec_prep; grind [FMap.mem_set])
 
 /-- incl plus covered expresses equality away from the hidden challenge,
 which is absent on the right while the invariant is needed. -/

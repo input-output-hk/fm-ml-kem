@@ -82,12 +82,9 @@ theorem pr_RO_FunRO_D (mem : VariableAssignment) :
   rw [RO_LFinRO_D mem, ← FinRO_FunRO_D mem]
   -- EC: rewrite equiv[{1} 1 -(RO_LRO_D D' dout_ll)].
   symm
-  byequiv
   have H := RO1.FullEager.RO_LRO_D D'.distinguish (fun _ => randd_ll)
   simp only [D'.distinguish.apply_simp] at H
-  refine prhlProc_conseq H ?_ ?_
-  · rintro _ _ _ _ h; simp_all
-  · rintro _ _ _ _ h; simp_all
+  byequiv H
 
 end
 end MLKEM.Security.Specification.FO_UU

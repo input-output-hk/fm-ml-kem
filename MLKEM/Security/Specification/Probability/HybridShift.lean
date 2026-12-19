@@ -50,12 +50,7 @@ theorem WLR_shift (mem : VariableAssignment) (v : ℤ)
     (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop) :
     Pr[ HybGameFixed(A,Ob,L(Ob)).work (v) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ HybGameFixed(A,Ob,R(Ob)).work (v-1) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] := by
-  byequiv
-  refine prhlProc_conseq (WLR_shift_equiv v) ?_ ?_
-  · rintro a g b f h
-    simp_all; exact ⟨rfl,rfl⟩
-  · rintro a g b f h
-    simp_all [view]
+  byequiv (WLR_shift_equiv v)
 
 /-- Hybrid.ec, lines 261–300. When the index is zero the fixed game
 always calls the left oracle. This invariant holds for any number of
@@ -87,10 +82,7 @@ theorem WL0_GLA (mem : VariableAssignment)
     (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop) :
     Pr[ HybGameFixed(A,Ob,L(Ob)).work (0) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] := by
-  byequiv
-  refine prhlProc_conseq WL0_GLA_equiv ?_ ?_
-  · rintro a g b f h; simp_all; rfl
-  · rintro a g b f h; simp_all [view]
+  byequiv WL0_GLA_equiv
 
 end
 end MLKEM.Security.Specification.Hybrid

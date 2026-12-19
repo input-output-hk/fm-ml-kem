@@ -45,9 +45,9 @@ theorem G0_calls
   stmt_inline 1
   stmt_wp
   -- EC: conseq (_ : Count.c <= CountO.c_cvo) (_: CountO.c_cvo <= qV); 1: smt().
-  hoare_conseq (: _ ==> §Hybrid0.Count.c ≤ §CountO.c_cvo ∧ §CountO.c_cvo ≤ qV)
+  hoare_conseq (: _ ==> §Hybrid0.Count.c ≤ §CountO.c_cvo)
+    (: _ ==> §CountO.c_cvo ≤ qV)
   case post => rintro _ _ _ _ ⟨h,h'⟩; exact le_trans h h'
-  apply hoare_and
   · -- EC: wp; call (: Count.c <= CountO.c_cvo).
     hoare_call (: §Hybrid0.Count.c ≤ §CountO.c_cvo)
     · hoare_proc; stmt_inline*; ec_auto; ec_progress

@@ -211,7 +211,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     case post => ec_progress; all_goals simp_all [bad]
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => exact hoareStmt_true _ _
+    case invariant => hoare_trivial
     case first_notE => phoare_hoare; hoare_trivial
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp
@@ -258,7 +258,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     stmt_swap 3 4
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => exact hoareStmt_true _ _
+    case invariant => hoare_trivial
     case first_notE => phoare_hoare; hoare_trivial
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp

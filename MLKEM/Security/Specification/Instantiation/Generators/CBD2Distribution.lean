@@ -80,10 +80,10 @@ theorem independent_eq : equiv[ Independent.vec ~ Single.vec : True ==> ={res} ]
     rw [mu1_eq_expected]
     exact ne_top_of_le_ne_top ENNReal.one_ne_top (SubProbability.expected_le_one _ (fun _ => by split <;> simp))
   trans (shortVec.1 {goal}).toReal
-  · byphoare (: True ==> _)
-    simp only [ENNReal.ofReal_toReal fin]
-    phoare_proc
-    apply phoareStmt_eq_of_le_ge
+  · apply le_antisymm
+    all_goals byphoare (: True ==> _)
+    all_goals simp only [ENNReal.ofReal_toReal fin]
+    all_goals phoare_proc
     · phoare_while_le (remaining goal §v §i)
       case body =>
         phoare_wp 3; phoare_skip
@@ -117,9 +117,7 @@ theorem sampler_rf (s : Nat) (hs : s ≤ kvec) :
     equiv[ Sampler(Noise.RF).vec ~ Single.vec :
       §arg{1} = s ∧ freshFrom §Noise.RF.m{1} s ==>
       ={res} ∧ freshFrom §Noise.RF.m{1} (s + kvec) ] := by
-  refine prhlProc_conseq ((sampler_ideal s hs).trans independent_eq) ?_ ?_
-  · intro a m _ _ h
-    exact ⟨a, m, ⟨rfl,h⟩, trivial⟩
+  equiv_conseq ((sampler_ideal s hs).trans independent_eq)
   · rintro _ _ _ _ ⟨_, _, ⟨e, h⟩, e'⟩
     exact ⟨e.trans e', h⟩
 

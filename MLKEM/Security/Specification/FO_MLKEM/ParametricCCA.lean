@@ -113,20 +113,16 @@ theorem go_parametric [Countable ciphertext] [Countable randomness] [Countable k
   rw [go_parametric_lro mem]
   symm
   trans Pr[ CCAL(RO1.RO.asRO,RO2.LRO,A).main () @ &mem : §res ]
-  · -- EC: apply(RO2.FullEager.RO_LRO (DKK2) _).
-    byequiv
+  · -- EC: conseq (RO2.FullEager.RO_LRO (DKK2(A)) _) => //.
+    -- EC: by move => *;rewrite dkey_ll.
     have H := RO2.FullEager.RO_LRO_D DKK2.distinguish (fun _ => dkey_ll)
     simp only [DKK2.distinguish.apply_simp] at H
-    refine prhlProc_conseq H ?_ ?_
-    · rintro _ _ _ _ h; simp_all
-    · rintro _ _ _ _ h; simp_all
-  · -- EC: apply(RO1.FullEager.RO_LRO (DKK1) _).
-    byequiv
+    byequiv H
+  · -- EC: conseq (RO1.FullEager.RO_LRO (DKK1(A)) _) => //.
+    -- EC: by move => *;rewrite randd_ll.
     have H := RO1.FullEager.RO_LRO_D DKK1.distinguish (fun _ => randd_ll)
     simp only [DKK1.distinguish.apply_simp] at H
-    refine prhlProc_conseq H ?_ ?_
-    · rintro _ _ _ _ h; simp_all
-    · rintro _ _ _ _ h; simp_all
+    byequiv H
 
 end
 end MLKEM.Security.Specification.FO_UU

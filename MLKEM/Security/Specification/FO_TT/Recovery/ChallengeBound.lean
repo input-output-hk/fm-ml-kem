@@ -14,27 +14,6 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
     (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
 
-
-theorem G2_G3_H_raw :
-    equiv[ H(RO.RO.asRO).get (x) ~ RO.RO.get (x) :
-      ¬ FMap.dom §RO.RO.m{2} §Gm.m{2} ∧ ={arg} ∧ ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk} ∧
-        incl §RO.RO.m{2} §RO.RO.m{1} ∧
-        covered §Gm.m{2} §RO.RO.m{2} §RO.RO.m{1} ∧
-        (§PKEROM.OW_PCVA.sk{1}).1 = §O_AdvOW.pk{2} ∧ §RO.RO.m{2} = §Gm.log{1} ==>
-      (¬ FMap.dom §RO.RO.m{2} §Gm.m{2} → ={res} ∧ ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk} ∧
-        incl §RO.RO.m{2} §RO.RO.m{1} ∧
-        covered §Gm.m{2} §RO.RO.m{2} §RO.RO.m{1} ∧
-        (§PKEROM.OW_PCVA.sk{1}).1 = §O_AdvOW.pk{2} ∧ §RO.RO.m{2} = §Gm.log{1}) ] := by
-  -- EC: proc; inline *; wp; sp; if{1}; auto => /> ...
-  equiv_proc; stmt_inline*; stmt_if{1}
-  · ec_auto; ec_prep
-    unfold covered incl at *
-    grind [oget,FMap.get_setE,FMap.mem_set,FMap.domE]
-  · ec_auto; ec_prep
-    refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩
-    unfold covered incl at *
-    grind [oget,FMap.get_setE,FMap.mem_set,FMap.domE]
-
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
@@ -66,9 +45,17 @@ theorem G2_G3 (mem : VariableAssignment)
   case oracle =>
     equiv_proc; stmt_inline*; ec_auto; auto_prep; grind
   case oracle =>
+    -- EC: by proc; inline{1} 1; inline{2} 1; wp; call G2_G3_H; auto => /> /#.
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_wp
-    equiv_call G2_G3_H_raw; ec_auto; intros; grind
+    -- Inlining exposes the concrete get on the right, while the lemma uses its RO_T view.
+    have get_eq : RO.RO.asRO.get = RO.RO.get := by
+      simp only [RO.RO.asRO, PROM.FullRO.RO.asRO, PROM.FullRO.RO_T.get.mk_simp,
+        PROM.FullRO.RO, PROM.FullRO.ROmap.get.mk_simp]
+    have h := G2_G3_H
+    rw [get_eq] at h
+    equiv_call h; ec_auto; intros; grind
   case oracle =>
+    -- EC: by proc; wp; call G2_G3_H; auto.
     equiv_proc; stmt_wp; equiv_call G2_G3_H; ec_auto; intros; grind
   case pre =>
     stmt_inline*
@@ -80,8 +67,8 @@ theorem G2_G3 (mem : VariableAssignment)
   case left =>
     upto_left_oracles
     all_goals hoare_proc; stmt_inline*; ec_auto
-  all_goals apply phoareProc_eq_one_of_hoare_lossless (by islossless)
-  all_goals hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind [FMap.mem_set]
+  all_goals phoare_conseq (by islossless) (by
+    hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind [FMap.mem_set])
 
 end
 end MLKEM.Security.Specification.FO_TT

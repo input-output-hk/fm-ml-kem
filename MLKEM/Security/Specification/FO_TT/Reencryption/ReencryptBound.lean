@@ -109,9 +109,10 @@ theorem G1_G2 (mem : VariableAssignment)
     · intro σ; ec_auto
     stmt_wp; equiv_rnd
     ec_auto; auto_prep; simp [oget]; grind
+  -- EC: by move=> *; islossless.
   all_goals try (solve | islossless)
-  all_goals apply phoareProc_eq_one_of_hoare_lossless (by islossless)
-  all_goals hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind
+  all_goals phoare_conseq (by islossless) (by
+    hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind)
 
 end
 end MLKEM.Security.Specification.FO_TT

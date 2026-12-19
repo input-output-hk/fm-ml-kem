@@ -48,12 +48,11 @@ theorem G3_count
         ((FMap.fdom §RO.RO.m).card : ℤ) ≤ qH + qP ] := by
   -- EC: conseq (: card (fdom RO.RO.m) <= CountO.c_h + CountO.c_pco ==> ...)
   hoare_proc_to_stmt
-  hoare_conseq (: _ ==> ((FMap.fdom §RO.RO.m).card : ℤ) ≤ §CountO.c_h + §CountO.c_pco ∧
-    (§CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP))
+  hoare_conseq (: _ ==> ((FMap.fdom §RO.RO.m).card : ℤ) ≤ §CountO.c_h + §CountO.c_pco)
+    (: _ ==> §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP)
   case post =>
     rintro _ _ _ _ ⟨le,h,v,p⟩
     exact ⟨h,v,p,le.trans (add_le_add h p)⟩
-  apply hoare_and
   · hoare_call (: ((FMap.fdom §RO.RO.m).card : ℤ) ≤ §CountO.c_h + §CountO.c_pco)
     · hoare_proc; stmt_inline*; ec_auto
     · hoare_proc; stmt_inline*; ec_auto; ec_prep

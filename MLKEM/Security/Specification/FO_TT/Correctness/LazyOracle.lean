@@ -38,15 +38,12 @@ noncomputable abbrev DC1 := Module.app B.main A
 theorem corr_movetopke_ro (mem : VariableAssignment) :
     Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] =
     Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.LRO)).main () @ &mem : §res ] := by
-  -- EC: byequiv ... proc*. by call (RO.FullEager.RO_LRO_D ... _).
-  -- The alias is the procedure itself. Use consequence to restrict
-  -- the library's equality of results and globals to the game event.
-  byequiv
+  -- EC: byequiv (_: ={glob B} /\ ={glob A} /\ ={glob RO.RO} ==> ={res}) => //.
+  -- EC: proc*. by call (RO.FullEager.RO_LRO_D DC0 _); 1: by rewrite (randd_ll).
+  -- The alias denotes the game procedure, so byequiv can use the library result directly.
   have H := RO.FullEager.RO_LRO_D DC0.distinguish (fun _ => randd_ll)
   simp only [DC0.distinguish.apply_simp] at H
-  refine prhlProc_conseq H ?_ ?_
-  · rintro _ _ _ _ h; simp_all
-  · rintro _ _ _ _ h; simp_all
+  byequiv H
 
 @[fp_bound] theorem fvP_DC1 : FVP.fvP DC1 ≤ FVP.fvP A ⊔
     (CO1.pk.footprint ⊔ (CO1.sk.footprint ⊔ (CO1.counter.footprint ⊔
@@ -57,13 +54,9 @@ theorem corr_movetopke_ro (mem : VariableAssignment) :
 theorem corr_movetob_ro (mem : VariableAssignment) :
     Pr[ (Module.app DC1 RO.RO.asRO) () @ &mem : §res ] =
     Pr[ (Module.app DC1 RO.LRO) () @ &mem : §res ] := by
-  -- EC: byequiv ... proc*. by call (RO.FullEager.RO_LRO_D ... _).
-  -- The alias is the procedure itself. Use consequence to restrict
-  -- the library's equality of results and globals to the game event.
-  byequiv
-  have H := RO.FullEager.RO_LRO_D DC1 (fun _ => randd_ll)
-  refine prhlProc_conseq H ?_ ?_
-  · rintro _ _ _ _ h; simp_all
-  · rintro _ _ _ _ h; simp_all
+  -- EC: byequiv (_: ={glob B} /\ ={glob A} /\ ={glob RO.RO} ==> ={res}) => //.
+  -- EC: proc*. by call (RO.FullEager.RO_LRO_D DC1 _); 1: by rewrite (randd_ll).
+  -- The alias denotes the game procedure, so byequiv can use the library result directly.
+  byequiv (RO.FullEager.RO_LRO_D DC1 (fun _ => randd_ll))
 end
 end MLKEM.Security.Specification.FO_TT

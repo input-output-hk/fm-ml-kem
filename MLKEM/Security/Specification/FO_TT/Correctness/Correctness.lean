@@ -98,8 +98,9 @@ theorem corr_preparepnp (mem : VariableAssignment)
     equiv_exists* §i{1}
     intro j
     equiv_call (Corr_Adv_queryB j A_count A_ll)
-    apply prhlStmt_skip
-    intro σ₁ σ₂ pre
+    -- Gaudi exposes the frame and the continuation of the call separately.
+    equiv_skip
+    intros; rename_i pre
     rcases pre with ⟨⟨ha, he, b, good, idx, empty, tbl, counter, eqi⟩, hj⟩
     refine ⟨⟨eqi.symm.trans hj, ⟨he.2.2.1, Prod.ext he.2.2.1 he.2.2.2.1⟩, ha, he,
       b, good, idx, empty, tbl, counter⟩, ?_⟩

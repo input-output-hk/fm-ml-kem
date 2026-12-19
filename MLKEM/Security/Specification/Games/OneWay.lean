@@ -47,8 +47,7 @@ theorem ow_ind (m : VariableAssignment) (kg_ll : islossless S.kg)
   -- EC: have /= := ow_ind_l S (BL(A)) &m 1 _ kg_ll enc_ll dec_ll _ _ => //.
   have H := ow_ind_l (BL(A)) m 1 (by decide) kg_ll enc_ll dec_ll (by islossless; exact A_ll) (by
     -- EC: by proc;wp;call(_:true);auto;smt().
-    hoare_proc; hoare_call (: True ==> True)
-    · exact hoareProc_true _
+    hoare_proc; hoare_call
     hoare_auto; intros; split <;> simp)
   -- EC: have -> : Pr[OWL_CPA(S, BL(A)).main() @ &m : OWL_CPA.m \\in OWL_CPA.l] = ...
   have e : Pr[ OWL_CPA(S,BL(A)).main () @ &m : §OWL_CPA.m ∈ §OWL_CPA.l ] =

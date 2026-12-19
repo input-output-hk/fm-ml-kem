@@ -113,8 +113,7 @@ theorem G3_Adv_queryA
         (§CountO.c_h{1} ≤ qH ∧ §CountO.c_cvo{1} ≤ qV ∧ §CountO.c_pco{1} ≤ qP ∧
           ((FMap.fdom §RO.RO.m{1}).card : ℤ) ≤ qH + qP) ] := by
   -- EC: conseq ... (A_count (<:RO.RO) (<:O_AdvOW)) => />.
-  refine prhlProc_conseq (prhlProc_and_hoare_left G3_find (G3_count A_count)) ?_ ?_
-  · rintro _ _ _ _ ⟨eq,a,b,cc,h⟩; exact ⟨⟨eq,a,b,cc⟩,h⟩
+  equiv_conseq G3_find (G3_count A_count)
   · rintro _ _ _ _ ⟨⟨eq,a,b,cc⟩,h⟩; exact ⟨eq,a,b,cc,h⟩
 
 end

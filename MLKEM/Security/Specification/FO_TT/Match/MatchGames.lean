@@ -67,14 +67,11 @@ theorem D_lazy (mem : VariableAssignment) :
     Pr[ HA(Orclb_(RO.RO.asRO),Hybrid0.R(Orclb2(RO.RO.asRO))).main () @ &mem : §res ] =
     Pr[ HA(Orclb_(RO.LRO),Hybrid0.R(Orclb2(RO.LRO))).main () @ &mem : §res ] := by
   -- EC: by byequiv(RO_LRO_D (D(HA)) _) => // *; apply randd_ll.
-  byequiv
   letI := Footprint.Restricted.glob_declared HA (S := RO.RO.m.footprint ⊔
     Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔ H_bad_.c.footprint)
   have H := RO.FullEager.RO_LRO_D D.distinguish (fun _ => randd_ll)
   simp only [D.distinguish.apply_simp] at H
-  refine prhlProc_conseq H ?_ ?_
-  · rintro _ _ _ _ h; simp_all
-  · rintro _ _ _ _ h; simp_all
+  byequiv H
 
 end
 end MLKEM.Security.Specification.FO_TT

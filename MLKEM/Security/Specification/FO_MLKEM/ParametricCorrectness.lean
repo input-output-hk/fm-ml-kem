@@ -40,18 +40,14 @@ theorem go_parametric_corr [Countable randomness] [Countable key] (mem : Variabl
   symm
   trans Pr[ Correctness_L(RO1.RO.asRO,RO2.LRO).main () @ &mem : §res ]
   · -- EC: apply(RO2.FullEager.RO_LRO (DC2) _).
-    byequiv
+    -- EC: by move => *;rewrite dkey_ll.
     have H := RO2.FullEager.RO_LRO_D DC2.distinguish (fun _ => dkey_ll)
     simp only [DC2.distinguish.apply_simp] at H
-    refine prhlProc_conseq H ?_ ?_
-    · rintro _ _ _ _ h; simp_all
-    · rintro _ _ _ _ h; simp_all
+    byequiv H
   · -- EC: apply(RO1.FullEager.RO_LRO (DC1) _).
-    byequiv
+    -- EC: by move => *;rewrite randd_ll.
     have H := RO1.FullEager.RO_LRO_D DC1.distinguish (fun _ => randd_ll)
     simp only [DC1.distinguish.apply_simp] at H
-    refine prhlProc_conseq H ?_ ?_
-    · rintro _ _ _ _ h; simp_all
-    · rintro _ _ _ _ h; simp_all
+    byequiv H
 
 end MLKEM.Security.Specification.FO_UU

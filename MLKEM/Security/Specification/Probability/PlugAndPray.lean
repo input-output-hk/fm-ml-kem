@@ -1,3 +1,4 @@
+import MLKEM.Security.Specification.Gaudi.GameTactics
 import MLKEM.Security.Specification.Games.LorR
 import GaudisCrypt.Lib.EC.DInterval
 import GaudisCrypt.Syntax.Theory
@@ -44,7 +45,7 @@ theorem PBound (G : Game) (phi : VariableAssignment → tres → Prop)
   phoare_proc
   phoare_seq 1 : (phi §allGlobals §o) (Pr[ G.main (x0) @ &m : phi §allGlobals §res ])
     (1 / (card : ℝ)) (Pr[ G.main (x0) @ &m : ¬ phi §allGlobals §res ]) 0 True
-  case invariant => exact hoareStmt_true _ _
+  case invariant => hoare_trivial
   -- EC: call (: (glob G) = (glob G){m} /\ x = x0 ==> phi (glob G) res).
   -- EC: bypr=> &m0 @/p [#] eq_globs ->. byequiv ... by proc true.
   -- With the whole memory fixed both probability expressions coincide.

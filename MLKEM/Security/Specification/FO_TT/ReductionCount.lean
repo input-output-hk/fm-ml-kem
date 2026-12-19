@@ -39,12 +39,11 @@ theorem corr_red_count
       §CO1.counter ≤ 1 + qH + qP ] := by
   -- EC: conseq (: CO1.counter <= CountO.c_pco + CountO.c_h + 1 ==> ...)
   hoare_proc_to_stmt
-  hoare_conseq (: _ ==> §CO1.counter ≤ §CountO.c_pco + §CountO.c_h + 1 ∧
-    (§CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP))
+  hoare_conseq (: _ ==> §CO1.counter ≤ §CountO.c_pco + §CountO.c_h + 1)
+    (: _ ==> §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP)
   case post =>
     rintro _ _ _ _ ⟨le,h,_,p⟩
     exact le.trans (by linarith)
-  apply hoare_and
   · -- EC: proc(CO1.counter <= CountO.c_pco + CountO.c_h + 1).
     hoare_call (: §CO1.counter ≤ §CountO.c_pco + §CountO.c_h + 1)
     · hoare_proc; stmt_inline*; ec_auto
@@ -52,13 +51,13 @@ theorem corr_red_count
       · stmt_sp; stmt_if <;> stmt_if
         all_goals stmt_wp
         all_goals try hoare_call (: True ==> True) / CO1.counter, CountO.c_h, CountO.c_pco
-        all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+        all_goals ec_auto; ec_progress
       · ec_auto; ec_progress
     · hoare_proc; stmt_inline*; stmt_sp; stmt_wp; stmt_if
       · stmt_sp; stmt_if <;> stmt_if
         all_goals stmt_wp
         all_goals try hoare_call (: True ==> True) / CO1.counter, CountO.c_h, CountO.c_pco
-        all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+        all_goals ec_auto; ec_progress
       · ec_auto; ec_progress
     · ec_auto; ec_progress
   · -- EC: (A_count (H(CO1(RO))) (G2_O(CO1(RO)))).
@@ -86,7 +85,7 @@ theorem AdvCorr_count (counts : qH + qP + 1 = qHC)
     stmt_sp; stmt_if <;> stmt_if
     all_goals stmt_wp
     all_goals try hoare_call (: True ==> True) / CO1.counter
-    all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+    all_goals ec_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_TT

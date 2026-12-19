@@ -51,8 +51,7 @@ theorem prCond (A : Worker) (m : VariableAssignment) (v : input)
   case second_notE =>
     simp only [ENNReal.ofReal_zero]
     phoare_hoare
-    hoare_call (: True ==> True)
-    · exact hoareProc_true _
+    hoare_call
     hoare_auto
   all_goals simp [mu]; positivity
 
@@ -81,8 +80,7 @@ theorem Mean (A : Worker) (m : VariableAssignment) (ev : input → VariableAssig
     phoare_proc
     simp only [ENNReal.ofReal_zero]
     phoare_hoare
-    hoare_call (: True ==> True)
-    · exact hoareProc_true _
+    hoare_call
     hoare_auto
   | @insert v s h ih =>
     rw [Finset.sum_insert h, ← ih, ← prCond A m v ev]

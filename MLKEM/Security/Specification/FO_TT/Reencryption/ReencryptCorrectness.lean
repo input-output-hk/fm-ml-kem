@@ -52,17 +52,6 @@ theorem G2_corr_key (e : randomness → pkey → plaintext → ciphertext) (key 
   · hoare_proc; stmt_inline*; ec_auto
   · ec_auto
 
-theorem G2_corr_key_call (key : pkey × skey) :
-    equiv[ A(CountH(H(RO.RO.asRO)),CountO(G2_O(RO.RO.asRO))).find (pk,c) ~
-      A(CountH(H(RO.RO.asRO)),CountO(G2_O(RO.RO.asRO))).find (pk,c) :
-      (={arg} ∧ ={glob A} ∧ ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
-      inv_G2_corr §Gm.log{2} §RO.RO.m{2} §PKEROM.OW_PCVA.sk{2} §Gm.bad_corr{2} §Gm.m{2} §Gm.r{2}) ∧
-        (§PKEROM.OW_PCVA.sk{2} = key ∧ §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} key.1 §Gm.m{2}) ==>
-      (={res} ∧ ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
-      inv_G2_corr §Gm.log{2} §RO.RO.m{2} §PKEROM.OW_PCVA.sk{2} §Gm.bad_corr{2} §Gm.m{2} §Gm.r{2}) ∧
-        (§PKEROM.OW_PCVA.sk{2} = key ∧ §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} key.1 §Gm.m{2}) ] :=
-  prhlProc_and_hoare_right G2_corr_call (G2_corr_key enc key)
-
 -- The invariant couples seven shared variables and the two local key components.
 set_option maxHeartbeats 1200000 in
 theorem G2_correctness (mem : VariableAssignment) :
@@ -77,7 +66,8 @@ theorem G2_correctness (mem : VariableAssignment) :
       §pk{2} = (§PKEROM.OW_PCVA.sk{2}).1 ∧ §PKEROM.OW_PCVA.sk{2} = §sk{2} ∧ §m{2} = oget §Gm.bad_corr{2})
   · -- EC: wp; call (: ... inv_G2_corr ...).
     stmt_wp
-    equiv_ecall (G2_corr_key_call §sk{2})
+    have call_key := fun key => prhlProc_and_hoare_right G2_corr_call (G2_corr_key enc key)
+    equiv_ecall (call_key §sk{2})
     stmt_inline*
     stmt_wp; equiv_rnd
     ec_auto; intros; glob_simp

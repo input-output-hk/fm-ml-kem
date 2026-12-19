@@ -58,10 +58,10 @@ theorem G1_G2_guess
     equiv_proc_to_stmt; equiv_call G1_G2_get; ec_auto; intros; grind
   all_goals try (solve | islossless)
   all_goals try (solve | phoare_proc; stmt_inline*; islossless)
-  all_goals try upto_left_oracles
-  all_goals try apply phoareProc_eq_one_of_hoare_lossless (by islossless)
-  all_goals try (hoare_proc; stmt_inline*; ec_auto)
-  all_goals try (intros; grind)
+  all_goals try (solve | phoare_conseq (by islossless) (by
+    hoare_proc; stmt_inline*; ec_auto))
+  upto_left_oracles
+  all_goals hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind
 
 end
 end MLKEM.Security.Specification.FO_UU

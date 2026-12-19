@@ -58,32 +58,26 @@ theorem WRq_GRA_equiv
   case left => islossless <;> assumption
   case right_ll => islossless; assumption
   case right =>
-    apply phoareProc_eq_one_of_hoare_lossless (by islossless; assumption)
-    hoare_proc; stmt_inline*; stmt_wp; hoare_call (: True ==> True) / Count.c
-    all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+    phoare_conseq (by islossless; assumption) (by
+      hoare_proc; stmt_inline*; stmt_wp; hoare_call (: True ==> True) / Count.c
+      ec_auto; ec_progress)
   -- EC: by conseq Obleaks. by move=> &1; conseq losslessL.
   -- The same rule handles both direct oracle calls.
   case oracle =>
     equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
   case right =>
-    apply phoareProc_eq_one_of_hoare_lossless leak_ll
-    hoare_proc_to_stmt
-    hoare_call (: True ==> True) / Count.c
-    all_goals first | exact hoareProc_true _ | ec_auto
+    phoare_conseq leak_ll (by
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
   case oracle =>
     equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
   case right =>
-    apply phoareProc_eq_one_of_hoare_lossless left_ll
-    hoare_proc_to_stmt
-    hoare_call (: True ==> True) / Count.c
-    all_goals first | exact hoareProc_true _ | ec_auto
+    phoare_conseq left_ll (by
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
   case oracle =>
     equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
   case right =>
-    apply phoareProc_eq_one_of_hoare_lossless right_ll
-    hoare_proc_to_stmt
-    hoare_call (: True ==> True) / Count.c
-    all_goals first | exact hoareProc_true _ | ec_auto
+    phoare_conseq right_ll (by
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
 
 /-- Apply the right-game call bound here, moving this consequence step
 from Hybrid_restr (lines 594–614) to the endpoint comparison. -/
@@ -98,13 +92,7 @@ theorem WRq_GRA (mem : VariableAssignment)
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ]) :
     Pr[ HybGameFixed(A,Ob,R(Ob)).work (q-1) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ Rn(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] := by
-  byequiv
-  refine prhlProc_conseq (prhlProc_and_hoare_right (WRq_GRA_equiv leak_ll left_ll right_ll A_ll)
-    bound) ?_ ?_
-  · rintro a g b f h; simp_all; rfl
-  · rintro a g b f ⟨eq, le⟩
-    obtain ⟨⟨he,hres⟩,hc⟩ := eq le
-    simp_all [view]
+  byequiv (prhlProc_and_hoare_right (WRq_GRA_equiv leak_ll left_ll right_ll A_ll) bound)
 
 /-- With zero calls allowed, both endpoints coincide by WLR_shift at
 index zero. This uses the Rn bound of Hybrid_restr. -/

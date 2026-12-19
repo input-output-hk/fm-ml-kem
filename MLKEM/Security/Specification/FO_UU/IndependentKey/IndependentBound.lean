@@ -1,3 +1,4 @@
+import MLKEM.Security.Specification.Gaudi.GameTactics
 import MLKEM.Security.Specification.FO_UU.IndependentKey.IndependentKey
 import MLKEM.Security.Specification.FO_UU.Oracles.EagerBound
 
@@ -33,7 +34,7 @@ theorem G3adv_half (mem : VariableAssignment)
   byphoare
   phoare_proc
   phoare_seq 17 : (True) (1) (1/2) (0) (0) (True)
-  case invariant => exact hoareStmt_true _ _
+  case invariant => hoare_trivial
   case first_E =>
     simp only [ENNReal.ofReal_one, indicatorE_true]
     islossless
@@ -46,7 +47,7 @@ theorem G3adv_half (mem : VariableAssignment)
       phoare_auto
   case first_notE =>
     simp only [ENNReal.ofReal_zero]
-    phoare_hoare; simp only [not_not]; exact hoareStmt_true _ _
+    phoare_hoare; simp only [not_not]; hoare_trivial
   case second_E =>
     phoare_auto
     intro bad b' _

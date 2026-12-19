@@ -74,21 +74,21 @@ theorem queryB_inv (j : ℤ)
       exact h.tick
   -- EC: (* propagate bad right *)
   case right =>
-    apply phoareProc_eq_one_of_hoare_lossless CO1_lossless
-    hoare_proc; stmt_inline*; stmt_sp; stmt_if
-    all_goals stmt_if <;> hoare_auto <;> ec_prep
-    all_goals refine ⟨by assumption, After.symm ?_⟩
-    · rename_i fresh h
-      rw [if_pos (mt (h.symm.1.2.2 _).mpr fresh)]
-      exact h.symm.record fresh _
-    · rename_i h _ fresh
-      rw [if_pos (mt (h.symm.1.2.2 _).mpr fresh)]
-      exact h.symm.record fresh _
-    · rename_i h _ seen
-      rw [if_neg (not_not.mpr ((h.symm.1.2.2 _).mp (not_not.mp seen)))]
-      exact h.symm.tick
-    · rename_i h _ _
-      exact h.symm.tick
+    phoare_conseq CO1_lossless (by
+      hoare_proc; stmt_inline*; stmt_sp; stmt_if
+      all_goals stmt_if <;> hoare_auto <;> ec_prep
+      all_goals refine ⟨by assumption, After.symm ?_⟩
+      · rename_i fresh h
+        rw [if_pos (mt (h.symm.1.2.2 _).mpr fresh)]
+        exact h.symm.record fresh _
+      · rename_i h _ fresh
+        rw [if_pos (mt (h.symm.1.2.2 _).mpr fresh)]
+        exact h.symm.record fresh _
+      · rename_i h _ seen
+        rw [if_neg (not_not.mpr ((h.symm.1.2.2 _).mp (not_not.mp seen)))]
+        exact h.symm.tick
+      · rename_i h _ _
+        exact h.symm.tick)
   -- EC: (* propagate bad left *)
   case left =>
     intro sig n

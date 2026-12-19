@@ -45,22 +45,23 @@ theorem count_corr_adv (b : ℤ)
       §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ∧ §T.CO1.counter ≤ b ==>
       §T.CO1.counter ≤ qHT + qHU + b ] := by
   hoare_proc_to_stmt
-  hoare_conseq (: _ ==> §T.CO1.counter ≤ §CountHx2.c_ht + §CountHx2.c_hu + b ∧
-    (§CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU))
+  -- EC: conseq (: CO1.counter <= CountHx2.c_ht + CountHx2.c_hu + 2 ==> ...) (A_count ...).
+  -- The same proof uses b = 1 in count_buuci and b = 2 in count_buuc.
+  hoare_conseq (: _ ==> §T.CO1.counter ≤ §CountHx2.c_ht + §CountHx2.c_hu + b)
+    (: _ ==> §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU)
   case post => rintro _ _ _ _ ⟨le,t,u⟩; linarith
-  apply hoare_and
   · hoare_call (: §T.CO1.counter ≤ §CountHx2.c_ht + §CountHx2.c_hu + b)
     · hoare_proc; stmt_inline*; ec_auto
     · hoare_proc; stmt_inline*; stmt_sp; stmt_wp; stmt_if
       all_goals stmt_if
       all_goals stmt_wp
       all_goals try hoare_call (: True ==> True) / T.CO1.counter, CountHx2.c_ht, CountHx2.c_hu
-      all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+      all_goals ec_auto; ec_progress
     · hoare_proc; stmt_inline*; stmt_sp; stmt_wp; stmt_if
       all_goals stmt_if
       all_goals hoare_wp_calls
       all_goals try hoare_call (: True ==> True) / T.CO1.counter, CountHx2.c_ht, CountHx2.c_hu
-      all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
+      all_goals ec_auto; ec_progress
     · ec_auto; ec_progress
   · -- UU2.dec ignores the hash module. Normalize both applications before the call.
     have hc := A_count(H2B(T.CO1(O)), KEMROMx2.CCA.O(H1,UU2))

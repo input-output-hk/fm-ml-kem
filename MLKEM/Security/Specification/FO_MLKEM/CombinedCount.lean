@@ -51,15 +51,15 @@ theorem countB1x2 (qHK : ℤ) (qt : qHT = qHK) (qu : qHU = qHK)
         §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ] := by
   -- EC: proc;inline *;sp.
   hoare_proc; stmt_inline*
-  hoare_conseq (: _ ==> (§CountHx2.c_ht ≤ §CountH.c_h ∧ §CountHx2.c_hu ≤ §CountH.c_h) ∧
-    §CountH.c_h ≤ qHK)
+  -- EC: conseq(: CountHx2.c_ht <= CountH.c_h /\ CountHx2.c_hu <= CountH.c_h ==> ...)
+  -- EC: (A_count (<:B1x2(A, CountHx2(RO), O).BH) (<:O));1,2: smt().
+  hoare_conseq (: _ ==> §CountHx2.c_ht ≤ §CountH.c_h ∧ §CountHx2.c_hu ≤ §CountH.c_h)
+    (: _ ==> §CountH.c_h ≤ qHK)
   case post => rintro _ _ _ _ ⟨⟨t,u⟩,h⟩; exact ⟨by linarith,by linarith⟩
-  apply hoare_and
   · -- EC: proc(CountHx2.c_ht <= CountH.c_h /\ CountHx2.c_hu <= CountH.c_h).
     hoare_call (: §CountHx2.c_ht ≤ §CountH.c_h ∧ §CountHx2.c_hu ≤ §CountH.c_h)
     · hoare_proc_to_stmt
-      hoare_call (: True ==> True) / CountH.c_h, CountHx2.c_ht, CountHx2.c_hu
-      all_goals first | exact hoareProc_true _ | ec_auto
+      hoare_call (: True ==> True) / CountH.c_h, CountHx2.c_ht, CountHx2.c_hu; ec_auto
     · hoare_proc; stmt_inline*; stmt_wp; hoare_seq 6 :
         (§CountHx2.c_ht ≤ §CountH.c_h ∧ §CountHx2.c_hu ≤ §CountH.c_h)
       · ec_auto

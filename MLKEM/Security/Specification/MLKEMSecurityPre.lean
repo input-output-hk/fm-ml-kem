@@ -74,7 +74,7 @@ theorem cca_eq (t : MatrixTotal) (qHK : ℕ) (mem : VariableAssignment) :
       have e : FO_UU.enc (parameters qHK) = fun r pk m => encrypt pk m (prgEnc r) := rfl
       simp only [eq, e, (keygen_eq t d z).1, enc_eq t, FMap.mem_empty, not_false_eq_true,
         if_true, expand, getE, setE]
-      simp (disch := fp_disjoint) only [touched_set_of_le_compl]
+      glob_simp
       simp only [true_and]
       rintro _ _ _ _ ⟨rfl, _⟩
       rfl

@@ -46,8 +46,7 @@ theorem cvo_agree :
             grind [oget,FMap.domE]
           · -- EC: by wp; call RO_get; auto => /> /#.
             stmt_inline*; stmt_wp; equiv_rnd
-            simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-            ec_auto; ec_prep
+            ec_auto; auto_prep
             unfold incl at *
             grind [FMap.get_setE,FMap.domE]
       · ec_auto
@@ -89,8 +88,7 @@ theorem G_PCO2_G0 (mem : VariableAssignment) :
   stmt_rcondf{2} 11
   · intro σ; ec_auto
   stmt_wp; equiv_rnd
-  simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-  ec_auto; ec_prep
+  ec_auto; auto_prep
   simp [oget,FMap.mem_empty,incl]; grind
 end
 end MLKEM.Security.Specification.FO_TT

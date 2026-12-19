@@ -40,13 +40,13 @@ theorem bound_bad (mem : VariableAssignment) :
   ec_auto; intros
   have hb := (is_lossless_iff_expected _).mp dbool_ll
   constructor
-  · simp (disch := fp_disjoint) only [touched_set_of_le_compl]
+  · glob_simp
     grind
   intros
   constructor
   · simp only [decide_eq_true_eq, assoc, FMap.mem_empty, ne_eq, not_true_eq_false,
       not_false_eq_true, if_true, if_false, ite_self]
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl]
+    glob_simp
     grind [failed,c2m,m2c,oget]
   simp only [ite_self]
   intro r₁ g₁ r₂ g₂ hf

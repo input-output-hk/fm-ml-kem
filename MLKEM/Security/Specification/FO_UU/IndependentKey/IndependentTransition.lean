@@ -53,7 +53,7 @@ theorem G2_G3 (mem : VariableAssignment)
     intros
     simp only [decide_eq_true_eq, assoc, FMap.mem_empty, ne_eq, not_true_eq_false,
       not_false_eq_true, if_true, if_false, ite_self]
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl]
+    glob_simp
     grind [offTarget, assoc_cons, FMap.get_setE, oget]
   -- EC: case (H1.bad{1}).
   equiv_case (§H1.bad{1})

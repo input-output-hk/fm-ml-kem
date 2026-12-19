@@ -90,11 +90,9 @@ theorem G3_find :
         §PKEROM.OW_PCVA.cc{1} = §Base.OW_CPA.cc{2})
   · equiv_proc; stmt_inline*; ec_auto; intros; simp only [ite_self]; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep; grind
+    ec_auto; auto_prep; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep
+    ec_auto; auto_close
   ec_auto
 
 theorem G3_Adv_queryA

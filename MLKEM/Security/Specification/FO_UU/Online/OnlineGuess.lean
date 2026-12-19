@@ -50,11 +50,7 @@ theorem owmod_guess (pk₀ : pkey) :
     · ec_auto
   · equiv_proc; stmt_inline*; ec_auto; ec_progress
   · equiv_proc; stmt_inline*; ec_auto
-    have split_get (p : Prop) [Decidable p] (x y : VariableAssignment) :
-        (FVP.fvP A).touched_getter.get (if p then x else y) =
-        if p then (FVP.fvP A).touched_getter.get x else (FVP.fvP A).touched_getter.get y := by
-      split <;> rfl
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl, split_get, ite_self]
+    simp (disch := fp_disjoint) only [touched_set_of_le_compl, touched_getter_get_ite, ite_self]
     ec_prep
     rename_i h
     simp only [Option.some.injEq]

@@ -70,11 +70,9 @@ theorem correctness [Countable randomness] [Countable key] (mem : VariableAssign
   -- EC: have := (correctness_fo_k &m qHC0 msp2).
   refine (FO_UU.correctness_fo_k cloneName transform pkh mem qHC0 msp2).trans ?_
   -- EC: have := correctness_theorem (TT.B(B_UC, RO.RO)) &m _.
-  haveI : Module.Declared CorrAdv (Coins.kg.footprint ⊔ Coins.enc.footprint ⊔
-      CB.n1.footprint ⊔ CB.n2.footprint) := ⟨by unfold CorrAdv; fp_finite,by unfold CorrAdv; fp_disjoint⟩
-  have hh := correctness_theorem (A := CorrAdv) mem encode_noise good_decode noise_commutes
-    cv_bound_valid (FO_UU.B_UC_find_ll cloneName transform)
-  rw [corr_same (A := CorrAdv)]
+  have hh := correctness_theorem(cloneName, params, N, CorrAdv) mem
+    encode_noise good_decode noise_commutes cv_bound_valid (FO_UU.B_UC_find_ll cloneName transform)
+  rw [corr_same(params, base, CorrAdv)]
   exact hh.trans (add_le_add_left (add_le_add_left cb _) _)
 
 end MLKEM.Security.Specification.MLWE_PKE_Hash

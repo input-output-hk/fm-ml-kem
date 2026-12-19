@@ -80,8 +80,7 @@ theorem G2_correctness (mem : VariableAssignment) :
     equiv_ecall (G2_corr_key_call §sk{2})
     stmt_inline*
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; intros
+    ec_auto; intros; glob_simp
     simp only [FMap.mem_empty]
     constructor
     · simp [inv_G2_corr,incl,oget,FMap.mem_empty]; assumption

@@ -44,12 +44,7 @@ theorem G3adv_eq (mem : VariableAssignment) :
     · ec_auto
   · equiv_proc; ec_auto
   · equiv_proc; stmt_inline*; ec_auto
-    have split_get (p : Prop) [Decidable p] (x y : VariableAssignment) :
-        (FVP.fvP A).touched_getter.get (if p then x else y) =
-        if p then (FVP.fvP A).touched_getter.get x else (FVP.fvP A).touched_getter.get y := by
-      split <;> rfl
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl, split_get, ite_self]
-    ec_prep
+    auto_prep
   equiv_seq 16 16 : (={glob A} ∧ ={b,pk,cm,H1.bad,H2.merr,H2.mtgt,H2.invert,J.RF.m,FunRO.f,RO2.RO.m,
     KEMROMx2.CCA.cstar,KEMROMx2.CCA.sk,UU2.lD})
   · stmt_inline*; stmt_wp; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp

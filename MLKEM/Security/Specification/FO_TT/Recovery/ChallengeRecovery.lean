@@ -19,9 +19,10 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
   -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc}
 
-
 variable [Countable ciphertext]
 
+-- Normalize both oracle calls and the inlined recovery game in the same equivalence.
+set_option maxHeartbeats 320000 in
 theorem G3_OW_CPA (mem : VariableAssignment) :
     Pr[ G3(A).main () @ &mem : §res ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW(A)).main () @ &mem : §res ] := by
@@ -37,11 +38,9 @@ theorem G3_OW_CPA (mem : VariableAssignment) :
     §PKEROM.OW_PCVA.cc{1} = §Base.OW_CPA.cc{2})
   · equiv_proc; stmt_inline*; ec_auto
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep; grind
+    ec_auto; auto_prep; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_prep
+    ec_auto; auto_close
   stmt_inline*; ec_auto; ec_prep; grind [Option.getD]
 
 end

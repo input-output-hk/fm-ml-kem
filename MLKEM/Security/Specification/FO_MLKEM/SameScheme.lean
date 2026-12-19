@@ -38,11 +38,7 @@ theorem same_scheme (mem : VariableAssignment) :
     Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,B1x2).main () @ &mem : §res ] =
     Pr[ KEMROM.CCA(RO.RO.asRO,FO_K,A).main () @ &mem : §res ] := by
   -- EC: rewrite (go_parametric (B1x2(A)) &m).
-  letI : Module.Declared B1x2 (KEMROMx2.CCA.sk.footprint ⊔ KEMROMx2.CCA.cstar.footprint ⊔
-      KEMROM.CCA.sk.footprint ⊔ KEMROM.CCA.cstar.footprint ⊔ RO1.RO.m.footprint ⊔
-      RO1.FRO.m.footprint ⊔ RO2.FRO.m.footprint ⊔ RO2.RO.m.footprint) :=
-    ⟨by fp_finite, fvP_B1x2.trans (by fp_disjoint)⟩
-  rw [go_parametric B1x2 mem]
+  rw [go_parametric(cloneName, params, B1x2) mem]
   -- EC: byequiv => //. proc. inline {1} 9;wp.
   byequiv
   equiv_proc

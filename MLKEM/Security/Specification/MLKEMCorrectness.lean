@@ -85,12 +85,12 @@ theorem mlkem_spec_correctness_pre (t : MatrixTotal) (mem : VariableAssignment)
 def correctnessPremises (mem : VariableAssignment) (hs prf : ℝ) : Prop :=
   Split.bounds (Split.DC_KG(("MLKEM.FO"),corrAdv)) (Split.DC_ENC(("MLKEM.FO"),corrAdv)) mem hs prf
 
+attribute [local instance] corr_noise corr_declared
+
 theorem mlkem_spec_correctness (h : EtaVals) (t : MatrixTotal) (mem : VariableAssignment)
     (f hs prf : ℝ) (cb : failure mem ≤ f)
     (bounds : correctnessPremises mem hs prf) :
     correctnessFailure source mem ≤ f + hs + 2 * prf := by
-  letI := corr_noise
-  letI := corr_declared
   have b := corr_hybrids "MLKEM.FO" corrAdv h mem hs prf
     ((Split.corr_iff "MLKEM.FO" corrAdv mem hs prf).mp bounds)
   exact (mlkem_spec_correctness_pre t mem f (hs+prf) prf cb b).trans (le_of_eq (by ring))

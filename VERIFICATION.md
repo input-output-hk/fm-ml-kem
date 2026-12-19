@@ -66,8 +66,8 @@ groups the supporting lemmas by topic.
 
 **Lean proves IND-CCA bounds for ML-KEM-768 and ML-KEM-1024 in the
 random oracle model.** For the portable Rust implementation, open the expanded
-[768 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L56-L116) or
-[1024 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L138-L198). The
+[768 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L56-L112) or
+[1024 theorem](MLKEM/Security/Libcrux/RustSecurity.lean#L134-L190). The
 [implementation guide](MLKEM/Security/Libcrux/README.md#review-the-implementation-bound)
 links each game to its adversary, oracle and extracted functions.
 The default build audits the [source proofs](MLKEM/Security/Specification/MLKEMSecurity.lean)

@@ -55,8 +55,7 @@ theorem G0_calls
     · hoare_proc; stmt_inline*; ec_auto; ec_progress
     · stmt_inline*; ec_auto; ec_progress
   · -- EC: wp; call (A_count (<:G0(Orclb, OrclCount(O)).H) (<: G0(Orclb, OrclCount(O)).O)).
-    have H := @A_count (H(G0.RO(Orclb))) ⟨by fp_finite,by fp_disjoint⟩
-      (G0.O(Orclb,Hybrid0.OrclCount(Hybrid0.R(Orclb)))) ⟨by fp_finite,by fp_disjoint⟩
+    have H := A_count((H(G0.RO(Orclb))), (G0.O(Orclb,Hybrid0.OrclCount(Hybrid0.R(Orclb)))))
     hoare_call H
     stmt_inline*; ec_auto
 

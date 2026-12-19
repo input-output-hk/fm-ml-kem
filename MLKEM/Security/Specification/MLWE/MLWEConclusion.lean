@@ -58,6 +58,9 @@ def Hybrids (B : Security.Specification.Reductions pkey skey plaintext ciphertex
   CPAHybrids B.rind mem k e ∧
   CPAHybrids B.rowlq mem k e
 
+attribute [local instance] FO_UU.RIND_declared FO_UU.ROWLq_declared
+  FO_UU.RC_declared FO_UU.RCI_declared FO_UU.RCorr_declared FO_UU.ROW_declared
+
 theorem conclusion (foName : String) (mem : VariableAssignment) (qHK : ℤ)
     (f k e : ℝ) (encode_noise : EncodeNoise) (good_decode : GoodDecode)
     (noise_commutes : NoiseCommutes) (cv_bound_valid : CVBoundValid)
@@ -80,12 +83,6 @@ theorem conclusion (foName : String) (mem : VariableAssignment) (qHK : ℤ)
   -- EC: have := conclusion_fo_mlkem A &m ...
   have fo := FO_UU.conclusion_fo_mlkem foName transform pkh A mem qHK
     qt qu qh v0 p0 hc small A_count A_ll
-  haveI := FO_UU.RIND_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
-  haveI := FO_UU.ROWLq_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
-  haveI := FO_UU.RC_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
-  haveI := FO_UU.RCI_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
-  haveI := FO_UU.RCorr_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
-  haveI := FO_UU.ROW_declared (n := n) (R := R) (seed := seed) foName transform pkh A cloneName
   -- EC: apply main_theorem twice and correctness_theorem four times.
   have b0 := cpa_bound (A := FO_UU.RIND foName transform pkh A) mem k e
     (FO_UU.RIND_lossless foName transform pkh A A_ll)

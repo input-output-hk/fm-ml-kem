@@ -62,8 +62,7 @@ theorem corr_red_count
       · ec_auto; ec_progress
     · ec_auto; ec_progress
   · -- EC: (A_count (H(CO1(RO))) (G2_O(CO1(RO)))).
-    have Hc := @A_count (H(CO1(O))) ⟨by fp_finite,by fp_disjoint⟩
-      (G2_O(CO1(O))) ⟨by fp_finite,by fp_disjoint⟩
+    have Hc := A_count((H(CO1(O))), (G2_O(CO1(O))))
     hoare_call Hc
     ec_auto
 

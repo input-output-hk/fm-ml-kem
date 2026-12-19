@@ -58,14 +58,13 @@ theorem count_ow_adv
       all_goals first | exact hoareProc_true _ | (ec_auto; ec_progress)
     · ec_auto; ec_progress
   · -- UU2.dec ignores the hash module. Normalize both applications before the call.
-    have hc := @A_count (KEMROMx2.POracle_x2.mk ⟨H2BOWMod(T.CountH(H)).get1, H2BOWMod(T.CountH(H)).get2⟩) ⟨by fp_finite,by fp_disjoint⟩
-      (KEMROMx2.CCA.O(H1,UU2)) ⟨by fp_finite,by fp_disjoint⟩
+    have hc := A_count(H2BOWMod(T.CountH(H)), KEMROMx2.CCA.O(H1,UU2))
     simp only [KEMROMx2.CCA.O.apply_simp, KEM_ROM_x2.CCA.O.dec.apply_simp,
       UU2.apply_simp, UU2.dec.apply_simp, KEM.Scheme.dec.mk_simp, Counted.apply_simp,
       Counted.get1.apply_simp, Counted.get2.apply_simp, KEM_ROM_x2.Oracle_x2.get1.mk_simp,
       KEM_ROM_x2.Oracle_x2.get2.mk_simp] at hc ⊢
     simp only [KEM_ROM_x2.POracle_x2.mk, KEM_ROM_x2.POracle_x2.get1,
-      KEM_ROM_x2.POracle_x2.get2, KEMROMx2.POracle_x2.mk,
+      KEM_ROM_x2.POracle_x2.get2,
       KEMROMx2.POracle_x2.get1, KEMROMx2.POracle_x2.get2, Module.pair_fst_snd'] at hc ⊢
     hoare_call hc
     ec_auto; ec_progress

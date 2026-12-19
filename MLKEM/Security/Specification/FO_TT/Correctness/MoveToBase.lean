@@ -75,7 +75,7 @@ theorem corr_movetob (mem : VariableAssignment)
       QueryInv §RO.RO.m{1} §CO1.queried{1} §CO1.i{1} §CO1.counter{1} ∧ §CO1.counter{1} ≤ qHC)
     · -- EC: by inline *;wp;call (Corr_Adv_queryA);auto => />.
       stmt_inline*; stmt_wp
-      have H := @A_count RO.LRO ⟨by fp_finite, by fp_disjoint⟩
+      have H := A_count(RO.LRO)
       equiv_call_framed (prhlProc_and_hoare_left queryA_inv H)
       ec_auto; ec_prep
       refine ⟨⟨by assumption, QueryInv.init _⟩, ?_⟩

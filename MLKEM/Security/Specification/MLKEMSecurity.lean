@@ -16,36 +16,18 @@ variable [Keccak]
 section
 variable [p : Models.Gaudi.Params]
 
+open scoped TrialSeparation
+
 theorem mlkem_spec_security (h : EtaVals) (t : MatrixTotal) : Secure source := by
   intro qHK small A RA ha hg hr hu ht count ll priv mem f hs prf prem
   obtain ⟨cb,b1,b2,b3,b4,b5,b6,b7⟩ := prem
   obtain ⟨slots,sep⟩ := fresh_slots hr.finite
+  -- EC: have := mlkem_spec_security_pre A &m failprob (hsadv+prfadv) prfadv fp _ _ _ _ _ _ _ _ _ _ _ _ _ _ qHTv qHUv qHv qV0 qP0 qHCub qHClb Aqb All.
   apply mlkem_spec_security_pre slots t qHK small mem f hs prf cb A RA count ll priv sep
   unfold Private at priv
-  letI : Footprint.Restricted RA (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) :=
-    ⟨hr.finite, by fp_disjoint⟩
   unfold Separated at sep
-  haveI := FO_UU.ROWq_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROWq_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.ROW_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROW_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RCorr_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RCorr_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RCI_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RCI_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RC_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RC_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.RIND_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.RIND_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
-  haveI := FO_UU.ROWLq_noise "MLKEM.FO" (parameters qHK) hPk A
-  haveI := FO_UU.ROWLq_declared (n := kvec) (R := AlgR) (seed := Seed)
-    "MLKEM.FO" (parameters qHK) hPk A slots
+  -- MLKEMSecurity.ec 1841–1854 applies kg_prg_bound and then enc_prg_bound.
+  -- Each Lean hybrid below combines the two bounds for one reduction.
   refine ⟨?_,?_,?_,?_,?_,?_,?_⟩
   · exact corr_hybrids slots (FO_UU.ROWq "MLKEM.FO" (parameters qHK) hPk A) h mem hs prf b1
   · exact corr_hybrids slots (FO_UU.ROW "MLKEM.FO" (parameters qHK) hPk A) h mem hs prf b2

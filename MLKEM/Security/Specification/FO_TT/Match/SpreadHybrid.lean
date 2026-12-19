@@ -17,16 +17,11 @@ section
 declare module B <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RB
 
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
-theorem hyb_gamma (hB : Footprint.Restricted RB (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint))
+theorem hyb_gamma (_hB : Footprint.Restricted RB (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint))
     (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(B,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  letI : Footprint.Restricted (RB ⊔ (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint))
-      (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔ H_bad_.c.footprint) :=
-    ⟨hB.finite.sup (by fp_finite), sup_le (by exact Footprint.Restricted.restr) (by fp_disjoint)⟩
-  letI : Module.Declared HA0 (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔
-      H_bad_.c.footprint) := ⟨HA0_glob.finite, HA0_glob.le.trans Footprint.Restricted.restr⟩
-  have H := HA_gamma HA0 mem gamma gs
+  have H := HA_gamma(cloneName, params, HA0) mem gamma gs
   simpa only [HA0.apply_simp, HA0.main.apply_simp, Hybrid0.HybGame.apply_simp,
     Hybrid.Adv.main.mk_simp] using H
 end
@@ -45,21 +40,11 @@ variable [hA : Footprint.Restricted (FVP.fvP A).glob (RO.RO.m.footprint ⊔ Orcl
 theorem H_bad_gamma_spread (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  letI hR : Footprint.Restricted ((FVP.fvP A).glob ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
-      RO.FRO.m.footprint ⊔ H_bad_.c.footprint) :=
-    ⟨hA.finite.sup (by fp_finite), sup_le hA.restr (by fp_disjoint)⟩
-  letI : Module.Declared G0 (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔
-      H_bad_.c.footprint) := ⟨G0_glob.finite, G0_glob.le.trans hR.restr⟩
-  refine hyb_gamma G0 (RB := (FVP.fvP A).glob ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) ?_ mem gamma gs
+  letI := declareExtension G0_glob hA (by fp_disjoint)
+  refine hyb_gamma(cloneName, params, G0, (_)) ?_ mem gamma gs
   have h := Footprint.Restricted.glob_declared A (S := Hybrid0.HybOrcl.l.footprint ⊔
       Hybrid0.HybOrcl.l0.footprint)
-  exact ⟨hR.finite, sup_le h.restr (by fp_disjoint)⟩
+  exact ⟨h.finite.sup (by fp_finite), sup_le h.restr (by fp_disjoint)⟩
 
 end
 end MLKEM.Security.Specification.FO_TT

@@ -41,24 +41,10 @@ theorem G0_G1 (mem : VariableAssignment)
       Hybrid0.HybOrcl.l0.footprint) := ⟨by fp_finite, by fp_disjoint⟩
   have hA : Footprint.Restricted RA (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
       Hybrid0.HybOrcl.l0.footprint ⊔ (FVP.fvP Orclb).glob) := inferInstance
-  letI hGlob : Module.ECGlob G0 (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) :=
-    extendGlob A G0 (by fp_finite) fvP_G0
-  letI hR : Footprint.Restricted (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
-      Hybrid0.HybOrcl.l0.footprint ⊔ (FVP.fvP Orclb).glob) := ⟨hA.finite.sup (by fp_finite), sup_le hA.restr (by fp_disjoint)⟩
-  letI : Module.Declared G0 (Hybrid0.Count.c.footprint ⊔ Hybrid0.HybOrcl.l.footprint ⊔
-      Hybrid0.HybOrcl.l0.footprint ⊔ (FVP.fvP Orclb).glob) :=
-    ⟨hGlob.finite, hGlob.le.trans hR.restr⟩
+  letI g := extendGlob A G0 (by fp_finite) fvP_G0
+  letI := declareExtension g hA (by fp_disjoint)
   -- EC: have /= /# := Hybrid_restr Orclb G0 _ _ _ _ _ &m (fun _ _ _ r => r).
-  refine Hybrid0.Hybrid_restr Orclb G0 (RA := RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
+  refine Hybrid0.Hybrid_restr(cloneName, params, Orclb, (G0), (_)) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
   · -- EC: by islossless.
     islossless
   · islossless
@@ -67,7 +53,7 @@ theorem G0_G1 (mem : VariableAssignment)
     intro Ob0 _ O _ oll leak ll rr
     islossless
     all_goals try assumption
-    apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+    apply A_ll((_), (_))
     all_goals islossless
     all_goals assumption
   · exact G0_calls A_count

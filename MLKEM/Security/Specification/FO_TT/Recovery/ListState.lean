@@ -43,7 +43,7 @@ attribute [local ec_random] randd_ll
 theorem Adv_find_ll
     (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
       islossless V.pco → islossless O.get → islossless A(O,V).find) : islossless A(AdvH,AdvV).find := by
-  apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+  apply A_ll((_), (_))
   all_goals islossless
 
 theorem AdvOWL_ll (hn : 0 < qH + qP)

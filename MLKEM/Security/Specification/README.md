@@ -15,7 +15,8 @@ and the [hash model](PLAN.md#hash-agreement-and-the-security-model).
 ## Proof directories
 
 For the parameter-specific claims, start with the [side-by-side statements](#reviewing-the-statements-side-by-side).
-To follow the reductions from the underlying games to ML-KEM, read the rows in order.
+The [proof index](Mapping.md) links individual EasyCrypt declarations to their Lean counterparts
+in source order. The tables here follow the reductions from the underlying games to ML-KEM.
 
 | Directory | Role in the proof | Where to start |
 | --- | --- | --- |
@@ -38,13 +39,15 @@ The table below compares the specification games.
 
 | EasyCrypt | Expanded Gaudi theorem | IND-CCA inequality |
 | --- | --- | --- |
-| [Security768.ec](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/spec/properties/Security768.ec#L20-L148) | [mlkem768_secure](Security768.lean#L14) | [Lines 112–126](Security768.lean#L112-L126) |
-| [Security1024.ec](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/spec/properties/Security1024.ec#L20-L148) | [mlkem1024_secure](Security1024.lean#L14) | [Lines 112–126](Security1024.lean#L112-L126) |
+| [Security768.ec](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/spec/properties/Security768.ec#L20-L148) | [mlkem768_secure](Security768.lean#L14) | [Lines 108–122](Security768.lean#L108-L122) |
+| [Security1024.ec](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/spec/properties/Security1024.ec#L20-L148) | [mlkem1024_secure](Security1024.lean#L14) | [Lines 108–122](Security1024.lean#L108-L122) |
 
 The `EC` comments give the source line ranges. Each theorem uses the
 concrete FIPS 202 instance and the specification game. [SecurityContext.lean](SecurityContext.lean)
-groups the shared adversary state restrictions. The seven reductions use
-the same adversary. Each `k1`–`k7` pair and `e1`–`e7` inequality appears
+groups the shared adversary state restrictions. The binder `with_adversary state`
+makes those restrictions available to all seven reductions. In the query bound,
+`{-counter,-RA}` excludes the hash counter and the adversary's private state
+from both oracles. Each `k1`–`k7` pair and `e1`–`e7` inequality appears
 in EasyCrypt order. The expanded theorems use separate `DC_KG`, `DC_ENC`, `D_KG` and `D_ENC`
 experiments. [Key generation](Instantiation/Premises/SplitKeygen.lean) and [encryption](Instantiation/Premises/SplitEncryption.lean)
 prove the real and ideal probabilities equal to those of the merged trials.
@@ -115,13 +118,13 @@ and `lake env leanchecker -v MLKEM.Security.Specification` for the reductions. T
 | Same theory, lines 390–426, 942–966 | [FailureGame](FO_UU/Simulation/FailureGame.lean), [FailureGuess](FO_UU/Simulation/FailureGuess.lean), [FailureBound](FO_UU/Simulation/FailureBound.lean) | `bound_bad` transfers the first failure to the correctness game for the transformed scheme with an eager oracle. |
 | Same theory, lines 428–504, 1177–1230 | [IndependentGame](FO_UU/IndependentKey/IndependentGame.lean), [IndependentKey](FO_UU/IndependentKey/IndependentKey.lean), [IndependentBound](FO_UU/IndependentKey/IndependentBound.lean) | `G3adv` proves that an adversary in the independent-key game wins with probability exactly 1/2 under the source losslessness assumption. |
 | Same theory, lines 968–1046 | [ChallengeTables](FO_UU/IndependentKey/ChallengeTables.lean), [IndependentGuess](FO_UU/IndependentKey/IndependentGuess.lean), [IndependentFailure](FO_UU/IndependentKey/IndependentFailure.lean), [IndependentTransition](FO_UU/IndependentKey/IndependentTransition.lean) | `G2_G3` bounds the difference from using an independent key by the probability of querying the challenge message when the challenge decrypts correctly. |
-| First part of `conclusion_cca_pre` | [CCAToInversion](FO_UU/CCAToInversion.lean) | `cca_to_inversion` bounds the generic two-oracle CCA advantage by a PRF gap, a correctness term, and the inversion event in game 3. |
+| Supplementary bound through inversion | [Inversion estimate](FO_UU/CCAPre.lean#L111) | `cca_to_inversion` bounds the generic two-oracle CCA advantage by a PRF gap, a correctness term, and the inversion event in game 3. |
 | Same theory, lines 506–570, 638–673, 1047–1175 | [InversionGame](FO_UU/Inversion/InversionGame.lean), [InversionGuess](FO_UU/Inversion/InversionGuess.lean), [InversionState](FO_UU/Inversion/InversionState.lean), [InversionOracle](FO_UU/Inversion/InversionOracle.lean), [InversionQueries](FO_UU/Inversion/InversionQueries.lean), [InversionHash](FO_UU/Inversion/InversionHash.lean), [InversionAdversary](FO_UU/Inversion/InversionAdversary.lean), [InversionBound](FO_UU/Inversion/InversionBound.lean), [InversionFailure](FO_UU/Inversion/InversionFailure.lean) | `bound_invert` relates inversion to one-way recovery up to a second correctness failure. `bound_bad2` turns that failure into a correctness game. |
-| `conclusion_cca_pre` with eager reduction games | [EagerCCA](FO_UU/EagerCCA.lean) | `cca_to_eager_ow` bounds generic CCA advantage by a PRF gap, two correctness probabilities and a one-way success probability. The recovery adversary still examines the eager function. |
+| Supplementary bound with eager oracles | [Eager estimate](FO_UU/CCAPre.lean#L143) | `cca_to_eager_ow` bounds generic CCA advantage by a PRF gap, two correctness probabilities and a one-way success probability. The recovery adversary still examines the eager function. |
 | Same theory, lines 570–637, 1232–1339 | [OnlineGame](FO_UU/Online/OnlineGame.lean), [OnlineCount](FO_UU/Online/OnlineCount.lean), [OnlineGuess](FO_UU/Online/OnlineGuess.lean), [OnlineBound](FO_UU/Online/OnlineBound.lean) | `owmod` replaces the table scan by counting fresh matching queries and remembering the latest match. |
-| Same theory, `corr_goal_eagerC`, `corr_goal_eagerCI`, `corr_goal_eagerOW`, `conclusion_cca_pre` | [OracleTests](FO_UU/Online/OracleTests.lean), [OracleProjection](FO_UU/Online/OracleProjection.lean), [OnlineCorrState](FO_UU/Online/OnlineCorrState.lean), [OnlineOWState](FO_UU/Online/OnlineOWState.lean), [CCAPre](FO_UU/CCAPre.lean) | `conclusion_cca_pre` gives the PRF, two correctness and OW-PCVA terms with the ordinary oracle. No reduction needs the eager function. |
+| Same theory, `corr_goal_eagerC`, `corr_goal_eagerCI`, `corr_goal_eagerOW`, `conclusion_cca_pre` | [OracleTests](FO_UU/Online/OracleTests.lean), [OracleProjection](FO_UU/Online/OracleProjection.lean), [OnlineCorrState](FO_UU/Online/OnlineCorrState.lean), [OnlineOWState](FO_UU/Online/OnlineOWState.lean), [CCAPre](FO_UU/CCAPre.lean#L58) | `conclusion_cca_pre` gives the PRF, two correctness and OW-PCVA terms with the ordinary oracle. No reduction needs the eager function. |
 | Same theory, lines 1340–1413 and losslessness obligations in `conclusion` | [CCACounter](FO_UU/CCA/CCACounter.lean), [CCACorrectnessCount](FO_UU/CCA/CCACorrectnessCount.lean), [CCARecoveryCount](FO_UU/CCA/CCARecoveryCount.lean), [CCALossless](FO_UU/CCA/CCALossless.lean) | The two correctness adversaries use at most `qHT + qHU + 2` and `qHT + qHU + 1` calls. Online recovery uses at most `qHT + qHU + 1` hash calls and zero validity calls. All three are lossless under the corresponding oracle and adversary hypotheses. |
-| `FO_UU.ec` lines 1451–1573 | [CCAOracleCopy](FO_UU/CCA/CCAOracleCopy.lean), [CCACorrectness](FO_UU/CCA/CCACorrectness.lean), [CCABase](FO_UU/CCA/CCABase.lean), [CCARecovery](FO_UU/CCA/CCARecovery.lean), [CCAOnlineRecovery](FO_UU/CCA/CCAOnlineRecovery.lean), [CCAConclusion](FO_UU/CCAConclusion.lean) | `conclusion` and `conclusion_cpa` give both generic two-oracle CCA bounds. The latter eliminates the remaining one-way experiment. |
+| `FO_UU.ec` lines 1451–1573 | [CCAOracleCopy](FO_UU/CCA/CCAOracleCopy.lean), [CCARecovery](FO_UU/CCA/CCARecovery.lean), [Restrictions](FO_UU/CCA/Restrictions.lean), [conclusion](FO_UU/CCAConclusion.lean#L189), [conclusion_cpa](FO_UU/CCAConclusion.lean#L224) | `conclusion` and `conclusion_cpa` give both generic two-oracle CCA bounds. The latter eliminates the remaining one-way experiment. |
 
 ### FO_MLKEM
 
@@ -394,8 +397,10 @@ bounds. They have no numerical estimates here.
   adversary through FO_TT. The callbacks must avoid the entire private
   region, including the counters. The computed footprint of a particular
   application can be smaller. We prove each inclusion using the existing
-  module bounds. The two groups of state exclusions in the final FO_UU
-  theorems keep typeclass search manageable.
+  module bounds. [Restrictions](FO_UU/CCA/Restrictions.lean) lists
+  the exclusions for the two-oracle games and the TT clone separately.
+  Each list uses Gaudi's `declare module` elaborator. This lets the
+  single-oracle adapter inherit each restriction independently.
 
 ### Combining the oracles
 

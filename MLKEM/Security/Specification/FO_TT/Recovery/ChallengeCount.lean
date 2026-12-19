@@ -65,8 +65,7 @@ theorem G3_count
       · exact le_trans (card_set_bnd ..) (by omega)
       · omega
     · ec_auto; ec_prep; simp
-  · have H := @A_count (RO.RO.asRO : Hash) ⟨by fp_finite,by fp_disjoint⟩
-      O_AdvOW ⟨by fp_finite,by fp_disjoint⟩
+  · have H := A_count(RO.RO.asRO, O_AdvOW)
     have hh : AdvH = CountH(RO.RO.asRO) := by rfl
     have hv : AdvV = CountO(O_AdvOW) := by
       rw [CountO.apply_simp]; unfold AdvV

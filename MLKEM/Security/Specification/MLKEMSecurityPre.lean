@@ -92,15 +92,8 @@ theorem mlkem_spec_security_pre (slots : String) (t : MatrixTotal) (qHK : ℕ)
       Games.advantage source adv mem ≤ bound qHK B mem f hs prf := by
   intro adv RA hA hg hr hu ht count ll priv sep hyb
   unfold Private at priv
-  have hr' := hg.le.trans hr.restr
-  have hp := hg.le.trans priv.restr
-  letI : Module.Declared adv (fsk.footprint ⊔ fstar.footprint ⊔ fm.footprint ⊔
-      Games.Model.CCA.sk.footprint ⊔ Games.Model.CCA.cstar.footprint ⊔ Games.RO.RO.m.footprint) :=
-    ⟨by fp_finite, by
-      rw [Footprint.le_compl_comm]
-      repeat' apply sup_le
-      all_goals rw [Footprint.le_compl_comm]; fp_disjoint⟩
-  rw [cca_eq adv t qHK mem]
+  obtain ⟨_, h⟩ := combineRestrictions hA priv
+  rw [cca_eq(adv) t qHK mem]
   exact fo_cca slots qHK small mem f hs prf cb adv RA count ll sep hyb
 
 end MLKEM.Security.Specification.Formosa

@@ -13,8 +13,8 @@ probability estimates and adversary restrictions.
 
 | Variant | Adversary and implementation | Query and probability assumptions | Final IND-CCA inequality | Extracted functions |
 | --- | --- | --- | --- | --- |
-| ML-KEM-768 | [Statement](RustSecurity.lean#L56-L81) | [Premises](RustSecurity.lean#L82-L100) | [Bound](RustSecurity.lean#L102-L116) | [Portable API](../../Equivalence/Statements/Wire.lean#L50-L62) |
-| ML-KEM-1024 | [Statement](RustSecurity.lean#L138-L163) | [Premises](RustSecurity.lean#L164-L182) | [Bound](RustSecurity.lean#L184-L198) | [Portable API](../../Equivalence/Statements/Wire.lean#L63-L75) |
+| ML-KEM-768 | [Statement](RustSecurity.lean#L56-L77) | [Premises](RustSecurity.lean#L78-L96) | [Bound](RustSecurity.lean#L98-L112) | [Portable API](../../Equivalence/Statements/Wire.lean#L50-L62) |
+| ML-KEM-1024 | [Statement](RustSecurity.lean#L134-L155) | [Premises](RustSecurity.lean#L156-L174) | [Bound](RustSecurity.lean#L176-L190) | [Portable API](../../Equivalence/Statements/Wire.lean#L63-L75) |
 
 The [challenge game](../Specification/Games/KEM_ROM.lean#L68-L81) gives
 [`A.guess`](../Specification/Games/KEM.lean#L46-L48) a public key, a ciphertext and
@@ -28,14 +28,14 @@ from one half.
 | --- | --- |
 | Which code runs in the game? | [Seed sampling and checks](../Specification/Experiments/Games.lean#L78-L105), [Rust operations](Refinement/Operations.lean#L54-L63), [extracted 768](../../Models/Libcrux/Portable.lean#L9494-L9536) and [1024](../../Models/Libcrux/Portable.lean#L9370-L9412) |
 | Where does the random oracle enter? | [Query construction](Refinement/Queries.lean#L37-L50), [use of the oracle reply](Refinement/Operations.lean#L17-L25) and [replacement of G](Refinement/RustHash.lean#L17-L33) |
-| What state can the adversary access? | [Separation from the games and reductions](../Specification/SecurityContext.lean#L19-L58) and [a stateful example](../Specification/Probe.lean#L56-L79) |
-| How does `A` determine the reductions? | [ROWq](../Specification/Instantiation/Generators/MLWETrialSeparation.lean#L70-L71), [the other six reductions](../Specification/MLWE/Reductions/MLWEAdversaries.lean#L86-L96) and [the CPA and correctness trials](../Specification/Experiments/Generators.lean#L22-L42) |
-| What are the assumed bounds? | [Noise failure](../Specification/Experiments/Challenges.lean#L89-L100) and [three distinguishing experiments](../Specification/Experiments/Generators.lean#L73-L111) for each of [seven trials](RustSecurity.lean#L98-L100) |
-| What else appears on the right? | [Four hashed-MLWE gaps](../Specification/Experiments/Challenges.lean#L103-L152), the [rejection PRF distinguisher](../Specification/FO_MLKEM/TransformSecurity.lean#L64-L66) and the [query-dependent term](#source-contract) |
+| What state can the adversary access? | [Separation from the games and reductions](../Specification/SecurityContext.lean#L19-L24), [UU and TT globals](../Specification/FO_UU/CCA/Restrictions.lean) and [a stateful example](../Specification/Probe.lean#L56-L79) |
+| How does `A` determine the reductions? | [ROWq](../Specification/Instantiation/Generators/MLWETrialSeparation.lean#L42-L43), [the other six reductions](../Specification/MLWE/Reductions/MLWEAdversaries.lean#L68-L77) and [the CPA and correctness trials](../Specification/Experiments/Generators.lean#L22-L42) |
+| What are the assumed bounds? | [Noise failure](../Specification/Experiments/Challenges.lean#L89-L100) and [three distinguishing experiments](../Specification/Experiments/Generators.lean#L73-L111) for each of [seven trials](RustSecurity.lean#L94-L96) |
+| What else appears on the right? | [Four hashed-MLWE gaps](../Specification/Experiments/Challenges.lean#L103-L152), the [rejection PRF distinguisher](../Specification/FO_MLKEM/TransformSecurity.lean#L53-L55) and the [query-dependent term](#source-contract) |
 
 [The probability equality](RustSecurity.lean#L28-L35) shows exactly what the transfer
-preserves. Lean also recovers the compact statements for [768](RustSecurity.lean#L124-L130)
-and [1024](RustSecurity.lean#L206-L212) from the expanded ones. The IND-CCA result
+preserves. Lean also recovers the compact statements for [768](RustSecurity.lean#L120-L126)
+and [1024](RustSecurity.lean#L198-L204) from the expanded ones. The IND-CCA result
 models `G` in encapsulation and decapsulation as a shared random oracle.
 [Replaying deterministic SHA3-512](Refinement/Replay.lean) establishes functional agreement.
 

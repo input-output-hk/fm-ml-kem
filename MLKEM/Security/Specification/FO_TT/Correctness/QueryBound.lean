@@ -39,7 +39,7 @@ theorem Corr_Adv_queryB (j : ℤ)
           FMap.get §RO.RO.m{1} x = FMap.get §RO.RO.m{2} x) ∧
         (((§CO1.queried{2}).length : ℤ) ≤ §CO1.i{2} → ={res}) ] := by
   -- EC: conseq (: ... ==> ...) (A_count (<:RO.RO)) (A_count (<:RO.RO)).
-  have H := @A_count RO.RO.asRO ⟨by fp_finite, by fp_disjoint⟩
+  have H := A_count(RO.RO.asRO)
   refine prhlProc_conseq (prhlProc_and_hoare_right
     (prhlProc_and_hoare_left (queryB_inv j A_ll) H) H) ?_ ?_
   · rintro a g b f ⟨hj,hab,hA,he,⟨lo,hi⟩,good,idx,hl,hm,hc⟩

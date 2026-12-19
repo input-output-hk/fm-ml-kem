@@ -78,7 +78,7 @@ theorem stateful_probe_instance (impl : Operations) (src : Secure impl) :
       Premises R mem failprob hsadv prfadv →
       Games.advantage impl StatefulProbe mem ≤ bound 1 R mem failprob hsadv prfadv := by
   have H := src 1 (by norm_num)
-  unfold FO_UU.Applies at H
+  unfold FO_UU.Applies FO_UU.adapterState at H
   specialize @H StatefulProbe StatefulProbe.parity.footprint
     ⟨by fp_finite, stateful_fv.trans (by fp_disjoint)⟩ stateful_glob
     ⟨by fp_finite, by fp_disjoint⟩ ⟨by fp_finite, by fp_disjoint⟩

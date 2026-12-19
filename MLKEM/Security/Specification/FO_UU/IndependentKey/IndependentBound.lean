@@ -37,7 +37,7 @@ theorem G3adv_half (mem : VariableAssignment)
   case first_E =>
     simp only [ENNReal.ofReal_one, indicatorE_true]
     islossless
-    · apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+    · apply A_ll((_), (_))
       all_goals islossless
     · simp only [FunRO]; phoare_proc; stmt_wp
       phoare_while (True) ((§l).length)

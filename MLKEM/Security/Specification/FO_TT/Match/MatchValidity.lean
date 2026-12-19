@@ -45,33 +45,19 @@ theorem G0_G1_1 (mem : VariableAssignment)
   apply add_le_add_right
   apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast ge0_qV)
   apply sub_le_iff_le_add'.mpr
-  letI hGlob : Module.ECGlob G0 (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) :=
-    extendGlob A G0 (by fp_finite) fvP_G0
-  letI hR : Footprint.Restricted (RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
-      RO.FRO.m.footprint ⊔ H_bad_.c.footprint) :=
-    ⟨hA.finite.sup (by fp_finite), sup_le hA.restr (by fp_disjoint)⟩
-  letI : Module.Declared G0 (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔ RO.FRO.m.footprint ⊔
-      H_bad_.c.footprint) := ⟨hGlob.finite, hGlob.le.trans hR.restr⟩
-  refine hyb_bad G0 (RB := RA ⊔
-      (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-        (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ (Gm.log.footprint ⊔
-          (CountO.c_h.footprint ⊔ (CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint)))))))) mem ?_ ?_
+  letI g := extendGlob A G0 (by fp_finite) fvP_G0
+  letI := declareExtension g hA (by fp_disjoint)
+  refine hyb_bad(cloneName, params, G0, (_)) mem ?_ ?_
   · -- EC: apply (A_ll (<:CountH(G0(Ob, HybOrcl(Ob, O)).H)) ...); islossless.
     intro Ob0 _ O _ oll leak ll rr
     islossless
     all_goals try assumption
-    apply @A_ll _ ⟨by fp_finite,by fp_disjoint⟩ _ ⟨by fp_finite,by fp_disjoint⟩
+    apply A_ll((_), (_))
     all_goals islossless
     all_goals assumption
   · have h : Footprint.Restricted RA (Hybrid0.HybOrcl.l.footprint ⊔
       Hybrid0.HybOrcl.l0.footprint) := inferInstance
-    exact ⟨hR.finite, sup_le h.restr (by fp_disjoint)⟩
+    exact ⟨h.finite.sup (by fp_finite), sup_le h.restr (by fp_disjoint)⟩
 
 theorem OW_PCVA_bad (mem : VariableAssignment)
     (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),

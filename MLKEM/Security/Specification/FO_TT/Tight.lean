@@ -41,9 +41,7 @@ theorem pre_conclusion_cpa (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_
     Pr[ PKEROM.Correctness_Adv(RO.RO.asRO,TT,AdvCorr).main () @ &mem : §res ] +
     (qV : ℝ) * gamma + 2 * ((qH + qP + 1 : ℤ) : ℝ) * Base.eps_msg := by
   -- EC: move: ... (G3_OW_CPA &m) (G3_CPA_query &m A_count A_ll).
-  have h := @OW_PCVA_before_guess _ _ _ _ _ _ _ _ _ _ _ _ cloneName params A
-    ⟨by fp_finite,by fp_disjoint⟩ RA _
-      ⟨(inferInstance : Footprint.Restricted RA RO.RO.m.footprint).finite, by fp_disjoint⟩ _ _ _ _ mem gamma gs A_count A_ll
+  have h := OW_PCVA_before_guess(cloneName, params, A, RA) mem gamma gs A_count A_ll
   have q := G3_CPA_query mem A_count A_ll
   -- EC: have ow2ind := OWvsIND.ow_ind BasePKE (AdvOW(A)) &m _ _ _ _.
   have ha : islossless AdvOW(A).find := by
@@ -97,13 +95,10 @@ theorem conclusion_cpa (mem : VariableAssignment) (gamma : ℝ)
     (qV : ℝ) * gamma + 2 * ((qH + qP + 1 : ℤ) : ℝ) * Base.eps_msg := by
   -- EC: move: (pre_conclusion_cpa &m gamma_spread gs_ok A_count A_ll).
   -- EC: move: (correctness (AdvCorr(A)) &m qhc_small _ _).
-  refine (@pre_conclusion_cpa _ _ _ _ _ _ _ _ _ _ _ _ cloneName params A
-    ⟨by fp_finite,by fp_disjoint⟩ RA _
-      ⟨(inferInstance : Footprint.Restricted RA RO.RO.m.footprint).finite, by fp_disjoint⟩ _ _ _ _ mem gamma gs A_count A_ll).trans ?_
+  refine (pre_conclusion_cpa(cloneName, params, A, RA) mem gamma gs A_count A_ll).trans ?_
   exact add_le_add_left (add_le_add_left
-    (add_le_add_right (@AdvCorr_correctness _ _ _ _ _ _ _ _ _ _ _ _ cloneName params A
-    ⟨by fp_finite,by fp_disjoint⟩ RA _
-      ⟨(inferInstance : Footprint.Restricted RA RO.RO.m.footprint).finite, by fp_disjoint⟩ _ _ _ _ mem counts small A_count A_ll) _) _) _
+    (add_le_add_right
+      (AdvCorr_correctness(cloneName, params, A, RA) mem counts small A_count A_ll) _) _) _
 
 end
 end MLKEM.Security.Specification.FO_TT

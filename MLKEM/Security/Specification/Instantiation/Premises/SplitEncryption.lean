@@ -78,9 +78,7 @@ variable (slots : String) (A : Corr) [Module.Declared A (coinState slots)] [Modu
 theorem enc_corr_real (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.PRF,(B_PRF_ENC DC_ENC(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_ENC DC(A))).main () @ &mem : §res ] := by
-  letI : Module.Declared (DC(A)) noiseState :=
-    ⟨by fp_finite, (trialDC_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
-  rw [← packing_real]
+  rw [← packing_real(DC(A))]
   symm
   byequiv; equiv_proc
   stmt_inline{1} 1; stmt_inline{2} 1
@@ -97,9 +95,7 @@ theorem enc_corr_real (mem : VariableAssignment) :
 theorem enc_corr_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_ENC DC_ENC(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.RF,(Formosa.B_PRF_ENC DC(A))).main () @ &mem : §res ] := by
-  letI : Module.Declared (DC(A)) noiseState :=
-    ⟨by fp_finite, (trialDC_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
-  rw [← packing_ideal]
+  rw [← packing_ideal(DC(A))]
   symm
   byequiv; equiv_proc
   stmt_inline{1} 1; stmt_inline{2} 1
@@ -122,9 +118,7 @@ variable (slots : String) (A : CPA) [Module.Declared A (coinState slots)] [Modul
 theorem enc_cpa_real (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.PRF,(B_PRF_ENC D_ENC(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_ENC D(A))).main () @ &mem : §res ] := by
-  letI : Module.Declared (D(A)) noiseState :=
-    ⟨by fp_finite, (trialD_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
-  rw [← packing_real]
+  rw [← packing_real(D(A))]
   symm
   byequiv; equiv_proc
   stmt_inline{1} 1; stmt_inline{2} 1
@@ -141,9 +135,7 @@ theorem enc_cpa_real (mem : VariableAssignment) :
 theorem enc_cpa_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_ENC D_ENC(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.RF,(Formosa.B_PRF_ENC D(A))).main () @ &mem : §res ] := by
-  letI : Module.Declared (D(A)) noiseState :=
-    ⟨by fp_finite, (trialD_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
-  rw [← packing_ideal]
+  rw [← packing_ideal(D(A))]
   symm
   byequiv; equiv_proc
   stmt_inline{1} 1; stmt_inline{2} 1

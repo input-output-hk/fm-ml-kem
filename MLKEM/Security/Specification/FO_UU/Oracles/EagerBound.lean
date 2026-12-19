@@ -72,9 +72,7 @@ theorem uu_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ Gm1(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),A).main () @ &mem : §res ] =
     Pr[ Gm1(RO_x2E,A).main () @ &mem : §res ] := by
   rw [← realRO_eq, Gm1_real mem, Gm1_eager mem]
-  letI : Module.Declared DG1 (RO1.RO.m.footprint ⊔ RO1.FRO.m.footprint ⊔ FunRO.f.footprint) :=
-    ⟨by fp_finite, fvP_DG1.trans (by fp_disjoint)⟩
-  exact pr_RO_FunRO_D DG1 mem
+  exact pr_RO_FunRO_D(cloneName, params, DG1) mem
 
 end
 end MLKEM.Security.Specification.FO_UU

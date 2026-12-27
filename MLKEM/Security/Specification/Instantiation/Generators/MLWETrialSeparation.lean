@@ -8,13 +8,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC MLKEM.Security.Specification.Formosa
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
@@ -23,21 +17,12 @@ declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2
   -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
 
-variable [hu : Footprint.Restricted RA uuState]
-  [ht : Footprint.Restricted RA ttState]
+variable [hu : RestrictedRegion RA uuState]
+  [ht : RestrictedRegion RA ttState]
 
-variable [hm : Footprint.Restricted RA (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint)]
+variable [hm : RestrictedRegion RA ({Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k})]
 variable [Countable ciphertext]
-attribute [local fp_bound] T.fvP_AdvOW T.fvP_AdvOWL_query T.fvP_BasePKE T.fvP_AdvCorr
 attribute [local instance] adapter_declared
-
-set_option maxHeartbeats 600000 in
-@[fp_bound] theorem fvP_AdvOW_query_outer : FVP.fvP T.AdvOW_query ≤
-    (T.O_AdvOW.pk.footprint ⊔ (T.PKEROM.OW_PCVA.cc.footprint ⊔ (T.RO.RO.m.footprint ⊔
-      (T.CountO.c_h.footprint ⊔ (T.CountO.c_cvo.footprint ⊔ T.CountO.c_pco.footprint))))) := by
-  fp_module_using [T.fvP_AdvH, T.fvP_AdvV] (Lens.pair T.O_AdvOW.pk
-    (Lens.pair T.PKEROM.OW_PCVA.cc (Lens.pair T.RO.RO.m
-      (Lens.pair T.CountO.c_h (Lens.pair T.CountO.c_cvo T.CountO.c_pco)))))
 
 noncomputable abbrev ROWq : T.Base.CORR_ADV :=
   T.Base.BOWp(T.BasePKE,T.AdvOW_query(K_BUUOWMod))
@@ -45,45 +30,49 @@ noncomputable abbrev ROWq : T.Base.CORR_ADV :=
 section
 variable (slots : String) {n : ℕ} {R seed : Type} [Inhabited R] [Inhabited seed]
 
-variable [hc : Footprint.Restricted RA corrCoins(n, R, seed, slots)]
+variable [hc : RestrictedRegion RA corrCoins(n, R, seed, slots)]
 include hc
 theorem ROWq_declared : Module.Declared ROWq corrCoins(n, R, seed, slots) := by
   unfold ROWq K_BUUOWMod
-  fp_declared A hc
+  fp_disjoint
 
 end
 
+-- The seven reductions share a region disjoint from the noise oracles.
+set_option maxHeartbeats 1600000
 include hm
-theorem ROWq_noise : Module.Declared ROWq (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+local notation "trialGlobals" => (RA ∪ adapterGlobals ∪ owGlobals ∪ ttState)
+local notation "noiseGlobals" => ({Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k})
+
+theorem trial_noise : RestrictedRegion trialGlobals noiseGlobals := by fp_disjoint
+
+theorem ROWq_noise : Module.Declared ROWq noiseGlobals := by
   unfold ROWq K_BUUOWMod
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RIND_noise : Module.Declared RIND (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+theorem RIND_noise : Module.Declared RIND noiseGlobals := by
   unfold RIND K_BUUOWMod
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem ROWLq_noise : Module.Declared ROWLq (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+theorem ROWLq_noise : Module.Declared ROWLq noiseGlobals := by
   unfold ROWLq K_BUUOWMod
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RC_noise : Module.Declared RC (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+theorem RC_noise : Module.Declared RC noiseGlobals := by
   unfold RC K_BUUC
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RCI_noise : Module.Declared RCI (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+theorem RCI_noise : Module.Declared RCI noiseGlobals := by
   unfold RCI K_BUUCI
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RCorr_noise : Module.Declared RCorr (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
-  haveI : Module.Declared K_BUUOWMod ttState := by
-    unfold K_BUUOWMod
-    fp_declared A ht
-  unfold RCorr K_RecoveryCorr RecoveryCorr
-  fp_declared A hm
+theorem RCorr_noise : Module.Declared RCorr noiseGlobals := by
+  unfold RCorr K_RecoveryCorr RecoveryCorr RecoveryAdversary
+  exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem ROW_noise : Module.Declared ROW (Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint) := by
+theorem ROW_noise : Module.Declared ROW noiseGlobals := by
   unfold ROW K_BUUOWMod
-  fp_declared A hm
+  exact declared_of_region trialGlobals (r := trial_noise)
 
 end
 end MLKEM.Security.Specification.FO_UU
@@ -107,11 +96,11 @@ attribute [scoped instance]
 /-- A correctness game also owns the two noise variables. Its reduction
 therefore satisfies the smaller exclusion used by a generator trial. -/
 scoped instance (priority := 900) coins {M : Type 1} [IsModule M] {B : M} {slots : String}
-    [d : Module.Declared B (coinState slots ⊔
-      (@MLWE_PKE_Hash.CB.n1 AlgR _ slots).footprint ⊔
-      (@MLWE_PKE_Hash.CB.n2 AlgR _ slots).footprint)] :
+    [d : Module.Declared B (coinState slots ∪
+      {Lens.globalVarName (@MLWE_PKE_Hash.CB.n1 AlgR _ slots)} ∪
+      {Lens.globalVarName (@MLWE_PKE_Hash.CB.n2 AlgR _ slots)})] :
     Module.Declared B (coinState slots) :=
-  ⟨d.finite, d.restr.trans (Footprint.compl_antimono (le_sup_left.trans le_sup_left))⟩
+  by fp_disjoint
 
 end TrialSeparation
 

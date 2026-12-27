@@ -33,7 +33,7 @@ theorem correctness_split (mem : VariableAssignment) (cv_bound : ℤ)
   -- EC: byequiv => //. proc; inline *. wp;call(_: true).
   byequiv; equiv_proc; stmt_wp; equiv_call (_ : True)
   -- EC: by auto => />; by smt(parts_work noise_commutes noise_preserved).
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hw := parts_work encode_noise
   have hh := fun x y => noise_commutes x y N.max_noise cv_bound
   simp only [hw]
@@ -45,14 +45,14 @@ theorem correctness_bound_aux (mem : VariableAssignment) (A_ll : islossless A.fi
     Pr[ CorrectnessBound.main () @ &mem : §res ] := by
   -- EC: byequiv => //; proc; inline *. wp;call{1}(_: true ==> true). by auto => />.
   byequiv; equiv_proc; stmt_wp; equiv_call{1} A_ll
-  ec_auto
+  equiv_auto
 
 theorem cv_max (mem : VariableAssignment) (cv_bound_valid : CVBoundValid) :
     Pr[ CB(A).main () @ &mem : ¬N.under_noise_bound §CB.n2 N.cv_bound_max ] = 0 := by
   -- EC: byphoare=> //. hoare; proc; inline *.
   -- EC: wp;call(_: true).
   byphoare (: True ==> _); phoare_proc; simp only [ENNReal.ofReal_zero]; phoare_hoare
-  stmt_wp; hoare_call; ec_auto
+  stmt_wp; hoare_call; hoare_auto
   -- EC: by have /= := (cv_bound_valid (H sd) s e r e2 m Hs He Hr He2).
   ec_prep
   unfold CVBoundValid at cv_bound_valid

@@ -21,27 +21,21 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
 /-- Bind precisely the state restrictions required by these FO reductions.
 The concrete games add their private state in P. -/
 def Applies (qHK : ℤ)
-    (P : KEMROM.CCA_ADV → Footprint VariableAssignment →
+    (P : KEMROM.CCA_ADV → Finset VariableName →
       Security.Specification.Reductions pkey skey plaintext ciphertext → Prop) : Prop :=
-  ∀ (A : KEMROM.CCA_ADV) (RA : Footprint VariableAssignment)
+  ∀ (A : KEMROM.CCA_ADV) (RA : Finset VariableName)
     [Module.Declared A adapterState]
     [Module.ECGlob A RA]
-    [Footprint.Restricted RA adapterState]
-    [Footprint.Restricted RA uuState]
-    [Footprint.Restricted RA ttState],
+    [RestrictedRegion RA adapterState]
+    [RestrictedRegion RA uuState]
+    [RestrictedRegion RA ttState],
   (∀ (H0 <: KHash {-CountH.c_h,-RA}),
       ∀ (D <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountH.c_h,-RA}),
       hoare[ A(CountK(H0),D).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) →

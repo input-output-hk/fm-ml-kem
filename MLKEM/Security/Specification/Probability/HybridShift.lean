@@ -26,28 +26,29 @@ theorem WLR_shift_equiv (v : ℤ) :
     equiv_proc; stmt_wp; stmt_if{1}
     · -- EC: by rcondt{2} 1; [ | wp; call Oborcl1 ]; auto=> /#.
       stmt_rcondt{2} 1
-      · intro σ; ec_auto; ec_progress
+      · intro σ; hoare_auto; ec_progress
       equiv_call (_ : ={glob A, glob Ob})
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
     · stmt_if{1}
       · stmt_rcondt{2} 1
-        · intro σ; ec_auto; ec_progress
+        · intro σ; hoare_auto; ec_progress
         equiv_call (_ : ={glob A, glob Ob})
-        ec_auto; ec_progress
+        equiv_auto; ec_progress
       · -- EC: rcondf{2} 1; first by auto=> /#. by if{2}; wp; call Oborcl2; wp.
         stmt_rcondf{2} 1
-        · intro σ; ec_auto; ec_progress
-        stmt_if{2} <;> equiv_call (_ : ={glob A, glob Ob}) <;> ec_auto
+        · intro σ; hoare_auto; ec_progress
+        stmt_if{2} <;> equiv_call (_ : ={glob A, glob Ob}) <;> equiv_auto
   -- EC: by conseq Obleaks. by conseq Oborcl1. by conseq Oborcl2.
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  ec_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  equiv_auto; ec_progress
 
-noncomputable abbrev view := (FVP.fvP A ⊔ FVP.fvP Ob).touched_getter
+/-- The two arguments `glob A` and `glob Ob` of the EasyCrypt event. -/
+noncomputable abbrev view := (glob A).pair (glob Ob)
 
 theorem WLR_shift (mem : VariableAssignment) (v : ℤ)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop) :
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop) :
     Pr[ HybGameFixed(A,Ob,L(Ob)).work (v) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ HybGameFixed(A,Ob,R(Ob)).work (v-1) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] := by
   byequiv (WLR_shift_equiv v)
@@ -66,20 +67,20 @@ theorem WL0_GLA_equiv :
     0 ≤ §HybOrcl.l{1})
   · equiv_proc; stmt_inline*; stmt_wp; stmt_if{1}
     · equiv_call (_ : ={glob A, glob Ob})
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
     · -- EC: rcondt {1} 1; first by auto=> /#.
       stmt_rcondt{1} 1
-      · intro σ; ec_auto; ec_progress
+      · intro σ; hoare_auto; ec_progress
       equiv_call (_ : ={glob A, glob Ob})
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
   -- EC: by conseq Obleaks. by conseq Oborcl1. by conseq Oborcl2.
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
-  ec_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  · equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
+  equiv_auto; ec_progress
 
 theorem WL0_GLA (mem : VariableAssignment)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop) :
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop) :
     Pr[ HybGameFixed(A,Ob,L(Ob)).work (0) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] := by
   byequiv WL0_GLA_equiv

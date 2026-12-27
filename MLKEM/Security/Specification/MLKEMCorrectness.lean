@@ -34,7 +34,7 @@ private def corrSet := @FMap.set Query Reply inferInstance
 
 theorem correctness_eq (t : MatrixTotal) (mem : VariableAssignment) :
     correctnessFailure source mem =
-    Pr[ (FO_UU.KGame "MLKEM.FO" corrParams hPk) () @ &mem : §res ] := by
+    Pr[ (FO_UU.KGame "MLKEM.FO" corrParams hPk).main () @ &mem : §res ] := by
   unfold correctnessFailure FO_UU.KGame
   byequiv; equiv_proc; stmt_inline*
   stmt_rcondt{1} 8
@@ -45,7 +45,7 @@ theorem correctness_eq (t : MatrixTotal) (mem : VariableAssignment) :
     all_goals intros; exact (keygen_eq t _ _).2.2
   stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_rnd; stmt_wp; equiv_rnd; equiv_rnd (fun d => kg (prgKG d))
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   refine ⟨rfl, fun d => ⟨rfl, fun z => ⟨rfl, fun m => ⟨rfl, fun x _ => ⟨rfl, fun y _ => ?_⟩⟩⟩⟩⟩
   have eq : ∀ pk msg, source.encQuery pk msg = (msg, hPk pk) := by intros; rfl
   have dq : ∀ sk c, source.decQuery sk c = (decrypt sk.1 c, sk.2.2.1) :=
@@ -63,10 +63,10 @@ theorem correctness_eq (t : MatrixTotal) (mem : VariableAssignment) :
   split_ifs <;> rfl
 
 private theorem corr_noise : Module.Declared corrAdv noiseState :=
-  ⟨by fp_finite, (FO_UU.fvP_CorrReduction "MLKEM.FO" corrParams).trans (by unfold noiseState; fp_disjoint)⟩
+  by unfold corrAdv noiseState; fp_disjoint
 
 private theorem corr_declared : Module.Declared corrAdv (coinState "MLKEM.FO") :=
-  ⟨by fp_finite, (FO_UU.fvP_CorrReduction "MLKEM.FO" corrParams).trans (by unfold coinState; fp_disjoint)⟩
+  by unfold corrAdv coinState; fp_disjoint
 
 theorem mlkem_spec_correctness_pre (t : MatrixTotal) (mem : VariableAssignment)
     (f k e : ℝ) (cb : failure mem ≤ f)

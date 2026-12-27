@@ -1,4 +1,4 @@
-import MLKEM.Security.Specification.FO_TT.Validity.CiphertextState
+import MLKEM.Security.Specification.FO_TT.Validity.CiphertextValidity
 import MLKEM.Security.Specification.Gaudi.HoareAnd
 import GaudisCrypt.Logic.ECHoareCallOracles
 
@@ -7,23 +7,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
-
-@[fp_bound] theorem fvP_CountH : FVP.fvP CountH ≤ CountO.c_h.footprint := by
-  fp_module CountO.c_h
-@[fp_bound] theorem fvP_CountO : FVP.fvP CountO ≤ CountO.c_cvo.footprint ⊔ CountO.c_pco.footprint := by
-  fp_module (Lens.pair CountO.c_cvo CountO.c_pco)
-@[fp_bound] theorem fvP_G0_O : FVP.fvP G0.O ≤
-    (PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔ (Gm.m.footprint ⊔ (Gm.r.footprint ⊔ Gm.log.footprint)))) := by
-  fp_module (Lens.pair PKEROM.OW_PCVA.sk (Lens.pair PKEROM.OW_PCVA.cc (Lens.pair Gm.m (Lens.pair Gm.r Gm.log))))
-
-instance Orclb_bound : Module.GlobBound Orclb RO.RO.m.footprint :=
-  ⟨fvP_Orclb,by fp_finite⟩
+tt_variables
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -31,14 +15,12 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0} with glob RA
 
 variable [Countable ciphertext]
+
+set_option maxHeartbeats 500000 in
 /-- Every hybrid call is made inside a ciphertext validity call.
 The other two procedures leave both counters unchanged. -/
 theorem G0_calls
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     hoare[ Hybrid0.Rn(Orclb,G0).main : True ==> §Hybrid0.Count.c ≤ qV ] := by
   -- EC: proc. inline 2.
   hoare_proc
@@ -50,14 +32,14 @@ theorem G0_calls
   case post => rintro _ _ _ _ ⟨h,h'⟩; exact le_trans h h'
   · -- EC: wp; call (: Count.c <= CountO.c_cvo).
     hoare_call (: §Hybrid0.Count.c ≤ §CountO.c_cvo)
-    · hoare_proc; stmt_inline*; ec_auto; ec_progress
-    · hoare_proc; stmt_inline*; ec_auto; ec_progress
-    · hoare_proc; stmt_inline*; ec_auto; ec_progress
-    · stmt_inline*; ec_auto; ec_progress
+    · hoare_proc; stmt_inline*; hoare_auto; ec_progress
+    · hoare_proc; stmt_inline*; hoare_auto; ec_progress
+    · hoare_proc; stmt_inline*; hoare_auto; ec_progress
+    · stmt_inline*; hoare_auto; ec_progress
   · -- EC: wp; call (A_count (<:G0(Orclb, OrclCount(O)).H) (<: G0(Orclb, OrclCount(O)).O)).
     have H := A_count((H(G0.RO(Orclb))), (G0.O(Orclb,Hybrid0.OrclCount(Hybrid0.R(Orclb)))))
     hoare_call H
-    stmt_inline*; ec_auto
+    stmt_inline*; hoare_auto
 
 end
 end MLKEM.Security.Specification.FO_TT

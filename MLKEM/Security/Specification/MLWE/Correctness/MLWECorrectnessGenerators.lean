@@ -26,7 +26,7 @@ theorem corr_real (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_swap{1} 6 -4
   stmt_wp; equiv_call (_ : True)
-  ec_auto; ec_prep; grind [kg, enc, dec]
+  equiv_auto; ec_prep; grind [kg, enc, dec]
 
 theorem corr_ideal (mem : VariableAssignment) :
     Pr[ PKE.Correctness_Adv(Paired,A).main () @ &mem : §res ] =
@@ -36,7 +36,7 @@ theorem corr_ideal (mem : VariableAssignment) :
   stmt_swap{1} [8..9] -5; stmt_swap{2} 6 -3
   stmt_wp; equiv_call (_ : True)
   stmt_wp; equiv_rnd_dprod; stmt_wp; equiv_rnd_dprod; stmt_wp; equiv_rnd{2}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd := (is_lossless_iff_expected _).mp drand_ll
   grind
 
@@ -48,7 +48,7 @@ theorem corr_middle (mem : VariableAssignment) :
   stmt_swap{2} 6 -5
   stmt_wp; equiv_call (_ : True)
   stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd{1}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd := (is_lossless_iff_expected _).mp drand_ll
   grind
 
@@ -58,7 +58,7 @@ theorem corr_pair (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_wp; equiv_rnd_dprod; equiv_rnd
   stmt_wp; equiv_call (_ : True)
-  stmt_wp; equiv_rnd_dprod; ec_auto; ec_prep; grind [dec]
+  stmt_wp; equiv_rnd_dprod; equiv_auto; ec_prep; grind [dec]
 
 -- EC: last by ring.
 theorem corr_proc (mem : VariableAssignment) :

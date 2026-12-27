@@ -9,12 +9,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 /-- EC's count/filter argument for the fallback message. If the list
 covered the universe, its length would be at least the cardinality. -/
@@ -48,8 +43,7 @@ before weakening its postcondition. The conditional's two cases use the
 same fresh randomness as encryption in the base scheme. -/
 theorem corr_movetob (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
+    (A_count : CorrCount(A, RA))
     (_A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
     Pr[ (Module.app DC1 RO.RO.asRO) () @ &mem : §res ] =
     Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
@@ -59,9 +53,9 @@ theorem corr_movetob (mem : VariableAssignment)
   equiv_proc
   -- EC: call(_: true); 1: by sim.
   equiv_call (_ : ={sk,c} ==> ={res})
-  · equiv_proc; ec_auto
+  · equiv_proc; equiv_auto
   equiv_seq 1 1 : (={glob A} ∧ §pk{2} = §CO1.pk{1} ∧ §sk{2} = §CO1.sk{1})
-  · stmt_inline*; ec_auto
+  · stmt_inline*; equiv_auto
   -- EC: inline {1} 1; inline {2} 2; inline {2} 1.
   stmt_inline{1} 0
   stmt_inline{2} 1
@@ -77,37 +71,37 @@ theorem corr_movetob (mem : VariableAssignment)
       stmt_inline*; stmt_wp
       have H := A_count(RO.LRO)
       equiv_call_framed (prhlProc_and_hoare_left queryA_inv H)
-      ec_auto; ec_prep
-      refine ⟨⟨by assumption, QueryInv.init _⟩, ?_⟩
+      equiv_auto; ec_prep
+      refine ⟨QueryInv.init _, ?_⟩
       grind
     · stmt_inline*; stmt_sp; stmt_wp
       stmt_if
-      · ec_auto
+      · ec_progress
       · -- EC: if; 1:by auto. The query is fresh.
         stmt_if
-        · ec_auto
-        · ec_auto; ec_prep
+        · ec_progress
+        · equiv_auto; ec_prep
           refine ⟨?_, by omega⟩
           exact QueryInv.record (by assumption) (by assumption)
-        · ec_auto; ec_prep
+        · equiv_auto; ec_prep
           refine ⟨?_, by omega⟩
           split
           · exact QueryInv.record_store (by assumption) (by assumption) (by assumption) _
           · exact QueryInv.record (by assumption) (by assumption)
       · -- EC: if; 1:by auto. Repeat of a logged message.
         stmt_if
-        · ec_auto
-        · ec_auto; ec_prep
+        · ec_progress
+        · equiv_auto; ec_prep
           refine ⟨?_, by omega⟩
           split
           · apply QueryInv.store (QueryInv.tick (by assumption)) (by simp_all)
             rw [← QueryInv.find_eq_idxOf]; assumption
           · exact QueryInv.tick (by assumption)
-        · ec_auto; ec_prep
+        · equiv_auto; ec_prep
           refine ⟨?_, by omega⟩
           exact QueryInv.tick (by assumption)
   · -- EC: inline *. wp;rnd;wp; auto => /> &2 Hs Hu Ht Hf r ?.
-    stmt_inline*; stmt_wp; equiv_rnd; ec_auto; ec_prep
+    stmt_inline*; stmt_wp; equiv_rnd; equiv_auto; ec_prep
     rename_i count inv
     have short : queried₂.length < Fintype.card plaintext := by
       have := inv.1

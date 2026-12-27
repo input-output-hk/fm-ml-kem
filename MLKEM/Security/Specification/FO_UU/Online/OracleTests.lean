@@ -6,14 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
-
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -35,8 +28,6 @@ module CorrTest using (H : @Oracle plaintext randomness) : FinTest {
   };
 }
 
-@[fp_bound] theorem fvP_CorrTest : FVP.fvP CorrTest ≤ FVP.fvP Adv := by fp_module
-
 theorem corr_test (H : @Oracle plaintext randomness) (mem : VariableAssignment) :
     Pr[ T.PKEROM.Correctness_Adv(H,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ FinMain(H,CorrTest).main () @ &mem : §res ] := by
@@ -47,7 +38,7 @@ theorem corr_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.Correctness_Adv(FunRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.Correctness_Adv(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [corr_test FunRO mem, corr_test RO1.RO.asRO mem]
-  exact (pr_RO_FunRO_D(cloneName, params, CorrTest) mem).symm
+  exact (pr_RO_FunRO_D(CorrTest) mem).symm
 
 end
 section
@@ -65,10 +56,6 @@ module OWTest using (H : @Oracle plaintext randomness) : FinTest {
   };
 }
 
-@[fp_bound] theorem fvP_OWTest : FVP.fvP OWTest ≤ FVP.fvP Adv ⊔
-    (T.PKEROM.OW_PCVA.sk.footprint ⊔ T.PKEROM.OW_PCVA.cc.footprint) := by
-  fp_module_mixed (Lens.pair T.PKEROM.OW_PCVA.sk T.PKEROM.OW_PCVA.cc)
-
 theorem ow_test (H : @Oracle plaintext randomness) (mem : VariableAssignment) :
     Pr[ T.PKEROM.OW_PCVA(H,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ FinMain(H,OWTest).main () @ &mem : §res ] := by
@@ -79,7 +66,7 @@ theorem ow_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.OW_PCVA(FunRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.OW_PCVA(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [ow_test FunRO mem, ow_test RO1.RO.asRO mem]
-  exact (pr_RO_FunRO_D(cloneName, params, OWTest) mem).symm
+  exact (pr_RO_FunRO_D(OWTest) mem).symm
 
 end
 end MLKEM.Security.Specification.FO_UU

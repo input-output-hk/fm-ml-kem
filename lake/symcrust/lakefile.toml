@@ -1,0 +1,3 @@
+# Gaudí uses SymCrypt only in its SHA-3 Rust examples. Its MLKEM library
+# conflicts with this project's root, so expose no example libraries here.
+name = "symcrust"

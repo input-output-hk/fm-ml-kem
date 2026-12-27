@@ -3,7 +3,7 @@ import GaudisCrypt.Logic.PHoareExactTactics
 import GaudisCrypt.Logic.PHoareRnd
 
 /-! Commuting a global sample with a call returning into another global.
-The existing swap rule checks the callee's footprint. This normalization
+The swap rule checks which globals the callee can access. This normalization
 handles the two ways those writes appear around the returned memory. -/
 
 namespace GaudisCrypt

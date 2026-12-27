@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 section
@@ -33,15 +28,15 @@ theorem G3_OW_CPA (mem : VariableAssignment) :
   stmt_inline{2} 3; stmt_inline{2} 3; stmt_inline{2} 2
   stmt_wp
   -- EC: swap{2} 7 -6.
-  -- The inlined initialization is deterministic and commutes by ec_auto.
-  equiv_call (_ : ={RO.RO.m, PKEROM.OW_PCVA.cc, O_AdvOW.pk} ∧
+  -- The inlined initialization is deterministic and commutes by equiv_auto.
+  equiv_call (_ : ={glob A} ∧ ={RO.RO.m, PKEROM.OW_PCVA.cc, O_AdvOW.pk} ∧
     §PKEROM.OW_PCVA.cc{1} = §Base.OW_CPA.cc{2})
-  · equiv_proc; stmt_inline*; ec_auto
+  · equiv_proc; stmt_inline*; equiv_auto
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_prep; grind
+    equiv_auto; ec_prep; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_close
-  stmt_inline*; ec_auto; ec_prep; grind [Option.getD]
+    equiv_auto; ec_close
+  stmt_inline*; equiv_auto; ec_prep; grind [Option.getD]
 
 end
 end MLKEM.Security.Specification.FO_TT

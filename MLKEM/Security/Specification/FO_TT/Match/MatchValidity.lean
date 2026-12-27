@@ -1,4 +1,3 @@
-import MLKEM.Security.Specification.Gaudi.ExtendGlob
 import MLKEM.Security.Specification.FO_TT.Match.MatchHybrid
 
 set_option ec.strict true
@@ -6,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -22,22 +16,14 @@ variable [Countable ciphertext] [Countable pkey] [Countable skey]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 
 variable [Countable randomness]
-  [hA : Footprint.Restricted RA (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
-    RO.FRO.m.footprint ⊔ H_bad_.c.footprint)]
+  [hA : RestrictedRegion RA (by ec_region RO.RO.m, Orclb1.bad, RO.FRO.m, H_bad_.c)]
 
--- The inferred declaration contains all eight globals added by G0.
-open scoped ExtendedGlob in
-set_option synthInstance.maxSize 512 in
+set_option maxHeartbeats 600000 in
 /-- FO_TT.ec 1388–1408. Multiplication by a nonnegative qV works
 also for zero. The guard variables are private to the instrumented game. -/
 theorem G0_G1_1 (mem : VariableAssignment)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ Hybrid0.Ln(Orclb,G0).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Hybrid0.R(Orclb1))).main () @ &mem :
@@ -47,8 +33,7 @@ theorem G0_G1_1 (mem : VariableAssignment)
   apply add_le_add_right
   apply mul_le_mul_of_nonneg_left _ (by exact_mod_cast ge0_qV)
   apply sub_le_iff_le_add'.mpr
-  letI := extendGlob A G0 (bound := fvP_G0)
-  refine hyb_bad G0 mem ?_ inferInstance
+  refine hyb_bad(G0, (RA ∪ globalsOfModule G0)) mem ?_
   · -- EC: apply (A_ll (<:CountH(G0(Ob, HybOrcl(Ob, O)).H)) ...); islossless.
     intro Ob0 _ O _ oll leak ll rr
     islossless
@@ -58,13 +43,8 @@ theorem G0_G1_1 (mem : VariableAssignment)
     all_goals assumption
 
 theorem OW_PCVA_bad (mem : VariableAssignment)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Hybrid0.R(Orclb1))).main () @ &mem :

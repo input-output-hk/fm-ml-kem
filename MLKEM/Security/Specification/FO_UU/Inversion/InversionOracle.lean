@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -51,15 +45,16 @@ theorem invert_ow_guess (pk₀ : pkey) :
       §T.PKEROM.OW_PCVA.sk{2} = (§KEMROMx2.CCA.sk{1}).1 ∧
       §KEMROMx2.CCA.cstar{1} = some §T.PKEROM.OW_PCVA.cc{2})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
-    · stmt_inline*; stmt_sp; stmt_if <;> ec_auto
-    · ec_auto
-  · equiv_proc; ec_auto
-  · equiv_proc; stmt_inline*; ec_auto
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl, touched_getter_get_ite, ite_self]
+    · ec_progress
+    · stmt_inline*; stmt_sp; stmt_if
+      · ec_progress
+      all_goals equiv_auto
+    · equiv_auto
+  · equiv_proc; equiv_auto
+  · equiv_proc; stmt_inline*; equiv_auto
     ec_prep
     grind
-  · ec_auto; ec_progress
+  · equiv_auto; ec_progress
 
 -- EC: have <- : ... byequiv => //. proc;inline *;wp;rnd{1}.
 -- Couple the eager loop and move the target before the key samples.
@@ -78,8 +73,8 @@ theorem invert_ow (mem : VariableAssignment) :
     stmt_wp; equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
     equiv_while (={l} ∧ §m{1} = §m0{2} ∧ ={glob A} ∧ ¬ §H1.bad{1} ∧ §H2.merr{1} = none ∧
       ¬ §H2.invert{1} ∧ §J.RF.m{1} = FMap.empty)
-    · ec_auto; ec_progress
-    ec_auto; intros
+    · equiv_auto; ec_progress
+    equiv_auto; intros
     constructor
     · grind
     intros
@@ -87,7 +82,7 @@ theorem invert_ow (mem : VariableAssignment) :
     · grind
     intros; grind [oget]
   stmt_inline*; stmt_wp; equiv_rnd{1}
-  ec_auto; intros
+  equiv_auto; intros
   have hb := (is_lossless_iff_expected _).mp dbool_ll
   refine ⟨hb, ?_⟩
   intro _ _

@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 
@@ -85,16 +80,16 @@ theorem G1_G2_RO :
   module_norm
   equiv_proc; stmt_inline*
   stmt_rcondf{1} 2
-  · intro σ; ec_auto
-  ec_auto; ec_prep; simp [oget]
+  · intro σ; hoare_auto
+  equiv_auto; ec_prep; simp [oget]
 
 theorem G1_G2_H :
     equiv[ H(G0.RO(Orclb)).get (x) ~ H(RO.RO.asRO).get (x) :
       ={arg, RO.RO.m, Gm.log} ==> ={res, RO.RO.m, Gm.log} ] := by
   -- EC: by proc; if => //; wp; call G1_G2_RO.
   equiv_proc; stmt_if
-  · ec_auto
-  · stmt_wp; equiv_call G1_G2_RO; ec_auto
-  · ec_auto
+  · ec_progress
+  · stmt_wp; equiv_call G1_G2_RO; equiv_auto
+  · equiv_auto
 
 end MLKEM.Security.Specification.FO_TT

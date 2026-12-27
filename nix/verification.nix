@@ -13,7 +13,7 @@ let
   # these path overrides instead of cloning repositories during the build.
   overrides = pkgs.writeText "package-overrides.json" (builtins.toJSON {
     inherit (manifest) version;
-    packages = map (p: {
+    packages = map (p: if p.type == "path" then p else {
       inherit (p) name scope inherited configFile manifestFile;
       type = "path";
       dir = ".lake/packages/${nameOf p}" + lib.optionalString (p.subDir != null) "/${p.subDir}";
@@ -30,10 +30,11 @@ let
     cp ${../lakefile.toml} lakefile.toml
     cp ${../lean-toolchain} lean-toolchain
     cp ${../lake-manifest.json} lake-manifest.json
+    cp -R ${../lake} lake
     cp ${overrides} .lake/package-overrides.json
     ${lib.concatMapStringsSep "\n" (p: ''
       python3 -c 'import shutil; shutil.copytree("${source p}", ".lake/packages/${nameOf p}", symlinks=True)'
-    '') manifest.packages}
+    '') (builtins.filter (p: p.type == "git") manifest.packages)}
     chmod -R u+w .lake
     lake --no-cache build Cache.Main
   '';

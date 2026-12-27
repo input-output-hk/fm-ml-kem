@@ -2,17 +2,14 @@ import MLKEM.Security.Specification.FO_MLKEM.SameScheme
 import MLKEM.Security.Specification.FO_UU.CCAConclusion
 
 set_option ec.strict true
+set_option synthInstance.maxSize 2048
+set_option synthInstance.maxHeartbeats 25000
+set_option maxHeartbeats 1200000
 namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -29,38 +26,38 @@ declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2
   -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
 
-variable [hu : Footprint.Restricted RA uuState]
-  [ht : Footprint.Restricted RA ttState]
+variable [hu : RestrictedRegion RA uuState]
+  [ht : RestrictedRegion RA ttState]
+
+noncomputable abbrev adapterGlobals : Finset VariableName :=
+  by ec_region B1x2.hash, CountH.c_h, RO.RO.m
+
+local notation "RB" => (RA ∪ adapterGlobals)
+
+theorem adapter_glob : Module.ECGlob B1x2 RB := by fp_disjoint
 
 include hu in
-theorem adapter_declared : Module.Declared B1x2 uuState := by
-  have ag : Module.ECGlob A RA := inferInstance
-  exact ⟨by fp_finite, fvP_B1x2.trans (sup_le (ag.le.trans hu.restr) (by fp_disjoint))⟩
+theorem adapter_uu : RestrictedRegion RB uuState := by fp_disjoint
 
-local notation "RB" => RA ⊔ (B1x2.hash.footprint ⊔ (CountH.c_h.footprint ⊔ RO.RO.m.footprint))
-
-theorem adapter_glob : Module.ECGlob B1x2 RB :=
-  extendGlob A B1x2 (bound := fvP_B1x2)
+include hu in
+theorem adapter_declared : Module.Declared B1x2 uuState :=
+  declared_of_region RB adapter_glob adapter_uu
 
 include ht in
-theorem adapter_restricted : Footprint.Restricted RB ttState :=
-  ⟨ht.finite.sup (by fp_finite), sup_le ht.restr (by fp_disjoint)⟩
+theorem adapter_restricted : RestrictedRegion RB ttState := by fp_disjoint
 
-attribute [local instance] adapter_declared adapter_glob adapter_restricted
+attribute [local instance] adapter_declared
 
--- Specialize the five UU reductions to the same adapter. These aliases
--- retain the original procedures and their oracle arguments.
-noncomputable abbrev K_D :=
-  letI := adapter_declared
-  D B1x2
-
+-- These games use only the declaration of B1x2. Introduce the region
+-- instances below, where the recovery adversary needs them.
+noncomputable abbrev K_D := D B1x2
 noncomputable abbrev K_BUUC := BUUC B1x2
-
 noncomputable abbrev K_BUUCI := BUUCI B1x2
-
 noncomputable abbrev K_BUUOWMod := BUUOWMod B1x2
 
-noncomputable abbrev K_RecoveryCorr := RecoveryCorr B1x2
+attribute [local instance] adapter_glob adapter_uu adapter_restricted
+
+noncomputable abbrev K_RecoveryCorr := RecoveryCorr (RA := RB) B1x2
 
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
   [Countable randomness] [Countable key] [Countable pkhash]
@@ -74,8 +71,7 @@ theorem conclusion_fo_mlkem (mem : VariableAssignment) (qHK : ℤ)
     (A_count : ∀ (H0 <: KHash {-CountH.c_h,-RA}),
       ∀ (D <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountH.c_h,-RA}),
       hoare[ A(CountK(H0),D).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ])
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+    (A_ll : CCALossless(A, RA)) :
     |Pr[ KEMROM.CCA(RO.RO.asRO,FO_K,A).main () @ &mem : §res ] - 1/2| ≤
       2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.Base.OWvsIND.BL(T.AdvOW(K_BUUOWMod)))).main () @ &mem : §res ] - 1/2| +
       2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.AdvOWL_query(K_BUUOWMod))).main () @ &mem : §res ] - 1/2| +
@@ -92,14 +88,14 @@ theorem conclusion_fo_mlkem (mem : VariableAssignment) (qHK : ℤ)
   rw [← same_scheme mem]
   have sum : qHT + qHU = 2 * qHK := by rw [qt,qu,two_mul]
   rw [← sum]
-  haveI := adapter_declared
-  refine conclusion_cpa(cloneName, params, B1x2, (RB)) mem qh v0 p0 hc small ?_ ?_
+  refine conclusion_cpa (A := B1x2) (RA := RB) (hFull := adapter_restricted)
+    mem qh v0 p0 hc small ?_ ?_
   · -- EC: move => RO O;apply (countB1x2 RO O qHTHK qHUHK A_count) => //.
-    intro H _ O _
-    exact countB1x2(cloneName, params, pkh, A, RA, H, O) qHK qt qu A_count
+    intro H0 _ O0 _
+    exact countB1x2(H0, O0) qHK qt qu A_count
   · -- EC: move => H O Odec_ll Hget1_ll Hget2_ll.
-    intro H _ O _ od h1 h2
-    exact B1x2_ll(cloneName, params, pkh, A, RA, H, O) od h1 h2 A_ll
+    intro H0 _ O0 _ od h1 h2
+    exact B1x2_ll(H0, O0) od h1 h2 A_ll
 
 end
 end MLKEM.Security.Specification.FO_UU

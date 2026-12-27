@@ -6,19 +6,12 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
--- A declared module inherits the exclusions on its own globals.
-attribute [local instance] Footprint.Restricted.glob_declared
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -Orclb1.bad, -H_bad_.c} with glob RA
+  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -Orclb1.bad, -H_bad_.c}
 
 variable [Countable ciphertext]
 -- The coupling inlines both key generations and both hybrid games.
@@ -33,7 +26,7 @@ theorem H_bad_Orclb1' (mem : VariableAssignment) :
   stmt_inline{1} 0; stmt_inline{2} 0
   stmt_inline{1} 0; stmt_inline{2} 0
   stmt_wp
-  equiv_call (_ : ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m, Orclb1.bad,
+  equiv_call (_ : ={glob A} ∧ ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m, Orclb1.bad,
           Gm.log, Gm.m, Gm.r, Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0} ∧
         §H_bad_.c{2} = (if §Hybrid0.HybOrcl.l0{2} < §Hybrid0.HybOrcl.l{2} then 1 else 0) ∧
         §PKEROM.OW_PCVA.sk{2} ∈ kg.support ∧
@@ -42,34 +35,40 @@ theorem H_bad_Orclb1' (mem : VariableAssignment) :
   · exact spread_cvo
   · exact spread_pco
   · -- EC: by proc; wp; call Orclb1_Orclb1'_Hget.
-    equiv_proc; stmt_wp; equiv_call Orclb1_Orclb1'_Hget; ec_auto
+    equiv_proc; stmt_wp; equiv_call Orclb1_Orclb1'_Hget; equiv_auto
   -- EC: inline *. rcondt{1} 6; 1: by auto.
   stmt_inline*
   stmt_rcondt{1} 6
-  · intro σ; ec_auto
+  · intro σ; hoare_auto
   stmt_rcondt{2} 6
-  · intro σ; ec_auto
+  · intro σ; hoare_auto
   -- EC: rcondf{1} ^if; 1: by auto. rcondf{2} ^if; 1: by auto.
   stmt_rcondf{1} 14
-  · intro σ; ec_auto
+  · intro σ; hoare_auto
   stmt_rcondf{2} 14
-  · intro σ; ec_auto
+  · intro σ; hoare_auto
   stmt_wp; equiv_rnd
-  ec_auto; auto_prep
-  grind [supp_dinter,oget,covered,FMap.mem_empty,FMap.mem_set]
+  equiv_auto; ec_prep
+  simp only [oget, Option.getD_some, FMap.mem_empty, not_false_eq_true, if_true, covered, FMap.mem_set]
+  grind only [supp_dinter]
 
+end
+
+section
+-- A declared module inherits the exclusions on its own globals.
+attribute [local instance] RestrictedRegion.glob_declared
+declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
+  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
+  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -Orclb1.bad, -H_bad_.c} with glob RA
+
+variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
 
 /-- FO_TT.ec 1517–1536. Cost of replacing validity on unknown plaintexts
 by rejection, under the base encryption spread bound. -/
 theorem OW_PCVA_gamma (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * gamma := by

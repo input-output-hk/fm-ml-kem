@@ -6,12 +6,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -25,18 +20,14 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 variable [Countable ciphertext]
 
 theorem AdvOWL_size
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     hoare[ AdvOWL_query(A).find : True ==> ((§res).length : ℤ) ≤ qH + qP ] := by
   -- EC: proc;inline *;rnd;conseq (:_ ==> card (fdom RO.RO.m) <= qH + qP).
   hoare_proc; stmt_inline 0; stmt_inline 0
   hoare_seq 9 : (((FMap.fdom §RO.RO.m).card : ℤ) ≤ qH + qP)
   · hoare_call (G3_count A_count)
-    stmt_inline*; ec_auto; ec_prep; grind
-  · ec_auto; ec_prep; simp [FSet.elems]; assumption
+    stmt_inline*; hoare_auto; ec_prep; grind
+  · hoare_auto; ec_prep; simp [FSet.elems]; assumption
 
 -- Three layers of calls around the list adversary and the final dummy sample.
 set_option maxHeartbeats 600000 in
@@ -53,14 +44,14 @@ theorem G3_list (mem : VariableAssignment) (hn : 0 < qH + qP) :
   stmt_wp
   equiv_rnd{2}
   -- EC: call(_: ={OW_PCVA.cc, RO.RO.m} /\ OWL_CPA.m{1} = Gm.m{2} /\ O_AdvOW.pk{1} = O_AdvOW.pk{2}).
-  equiv_call (_ : ={RO.RO.m, PKEROM.OW_PCVA.cc, O_AdvOW.pk} ∧
+  equiv_call (_ : ={glob A} ∧ ={RO.RO.m, PKEROM.OW_PCVA.cc, O_AdvOW.pk} ∧
     §Gm.m{1} = §Base.OWL_CPA.m{2})
-  · equiv_proc; stmt_inline*; ec_auto
+  · equiv_proc; stmt_inline*; equiv_auto
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_prep; grind
+    equiv_auto; ec_prep; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_close
-  stmt_inline*; ec_auto; ec_prep
+    equiv_auto; ec_close
+  stmt_inline*; equiv_auto; ec_prep
   have hr := dinter_ll 0 (qH + qP - 1) (by omega)
   rw [is_lossless_iff_expected] at hr
   simp [FSet.elems, FMap.mem_fdom]; grind

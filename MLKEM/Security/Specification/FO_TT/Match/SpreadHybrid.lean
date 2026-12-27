@@ -5,29 +5,25 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module B <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RB
 
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
-theorem hyb_gamma (_hB : Footprint.Restricted RB (Hybrid0.HybOrcl.l.footprint ⊔ Hybrid0.HybOrcl.l0.footprint))
+set_option maxHeartbeats 600000 in
+theorem hyb_gamma [_hB : RestrictedRegion RB (by ec_region Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0)]
     (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(B,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  have H := HA_gamma(cloneName, params, HA0) mem gamma gs
+  have H := HA_gamma(HA0) mem gamma gs
   simpa only [HA0.apply_simp, HA0.main.apply_simp, Hybrid0.HybGame.apply_simp,
     Hybrid.Adv.main.mk_simp] using H
 end
 
 section
 -- A declared module inherits the exclusions on its own globals.
-attribute [local instance] Footprint.Restricted.glob_declared
+attribute [local instance] RestrictedRegion.glob_declared
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0}
@@ -35,16 +31,13 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 variable [Countable ciphertext] [Countable pkey] [Countable skey]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 
-variable [hA : Footprint.Restricted (FVP.fvP A).glob (RO.RO.m.footprint ⊔ Orclb1.bad.footprint ⊔
-    RO.FRO.m.footprint ⊔ H_bad_.c.footprint)]
+variable [hA : RestrictedRegion (globalsOfModule A) (by ec_region RO.RO.m, Orclb1.bad, RO.FRO.m, H_bad_.c)]
 
--- The inferred declaration contains all eight globals added by G0.
-open scoped ExtendedGlob in
-set_option synthInstance.maxSize 512 in
+set_option maxHeartbeats 600000 in
 theorem H_bad_gamma_spread (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  exact hyb_gamma G0 inferInstance mem gamma gs
+  exact hyb_gamma(G0, (globalsOfModule A ∪ globalsOfModule G0)) mem gamma gs
 
 end
 end MLKEM.Security.Specification.FO_TT

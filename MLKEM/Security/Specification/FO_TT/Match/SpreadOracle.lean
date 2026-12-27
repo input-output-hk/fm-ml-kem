@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 /-- Before the selected query only the challenge can be in the oracle
 without having been logged. This direction of eq_except suffices. -/
@@ -39,16 +34,18 @@ theorem Orclb1_Orclb1'_Hget :
   -- EC: proc; if => //; inline *; wp.
   equiv_proc; stmt_inline*
   stmt_if
-  · ec_auto
+  · ec_progress
   · stmt_rcondf{1} 3
-    · intro σ; ec_auto
+    · intro σ; hoare_auto
     stmt_rcondf{2} 3
-    · intro σ; ec_auto
+    · intro σ; hoare_auto
     stmt_wp; equiv_rnd
-    ec_auto; auto_prep
+    equiv_auto; ec_prep
     unfold covered at *
-    grind [oget,FMap.mem_set,FMap.domE,FMap.get_setE]
-  · ec_auto
+    refine ⟨by assumption, ?_⟩
+    simp only [oget, Option.getD_some, FMap.mem_set]
+    split_ifs <;> grind only [FMap.mem_set]
+  · equiv_auto
 
 theorem spread_pco :
     equiv[ CountO(G0.O(Orclb,Hybrid0.HybOrcl(Orclb,Hybrid0.R(Orclb1)))).pco (m,c) ~
@@ -68,7 +65,7 @@ theorem spread_pco :
   -- EC: inline{1} 1; inline{2} 1. by wp; call Orclb1_Orclb1'_Hget; wp.
   equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_wp
   equiv_call Orclb1_Orclb1'_Hget
-  ec_auto
+  equiv_auto
 
 -- Unfolding the validity and hybrid oracles produces nested conditional branches.
 set_option maxHeartbeats 1400000 in
@@ -90,34 +87,34 @@ theorem spread_cvo :
   -- EC: proc; wp; inline{1} 1; inline{2} 1; sp; wp.
   equiv_proc; stmt_inline*; stmt_sp; stmt_wp
   stmt_if
-  · ec_auto
+  · ec_progress
   · stmt_sp; stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_if
-      · ec_auto
-      · ec_auto
+      · ec_progress
+      · equiv_auto
       · stmt_if
-        · ec_auto
-        · ec_auto
+        · ec_progress
+        · equiv_auto
         · stmt_sp; stmt_wp; stmt_if
-          · ec_auto
+          · ec_progress
           · stmt_wp; equiv_rnd
-            ec_auto; auto_prep
+            equiv_auto; ec_prep
             unfold covered at *
             grind [oget,FMap.get_setE,FMap.domE]
           · stmt_if
-            · ec_auto
+            · ec_progress
             · -- EC: inline *; rcondt{1} ^if; ... rcondt{2} ^if; auto.
               stmt_sp; stmt_wp
               stmt_rcondt{2} 1
-              · intro σ; ec_auto; ec_progress
+              · intro σ; hoare_auto; ec_progress
               stmt_wp; equiv_rnd
-              ec_auto; auto_prep
+              equiv_auto; ec_prep
               unfold covered at *
               grind [oget,FMap.get_setE,FMap.domE]
-            · ec_auto; ec_progress
-    · ec_auto
-  · ec_auto
+            · equiv_auto; ec_progress
+    · equiv_auto
+  · equiv_auto
 
 end
 end MLKEM.Security.Specification.FO_TT

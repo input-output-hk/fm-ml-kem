@@ -1,0 +1,418 @@
+# Port to Gaudí glob-definition2
+
+The comparison starts at ML-KEM `67cadeb` with Gaudí `459de65`. The target is
+Gaudí `c8be13da796e46fc2603cde5181aa3cbd9814b19` on Lean 4.31.0. The EasyCrypt
+reference remains libjade `519f154039dbc3af58d638c812843b274cce4552`.
+
+The [boilerplate map](BOILERPLATE.md) compares repeated declarations,
+remaining restriction proofs and measured elaboration costs.
+
+## Dependency scope
+
+The upstream SymCrypt package defines a Lake library named `MLKEM`. Lake
+therefore looks for each of this project's imports under both projects,
+including paths that do not exist in SymCrypt. Only Gaudí's Rust SHA-3
+examples need that package. The [local override](lake/symcrust/lakefile.toml)
+keeps the existing Lean module names and deliberately leaves those examples
+outside this build. The ML-KEM proof still uses the pinned Aeneas dependency.
+
+## What changed in ML-KEM
+
+* The game proofs use the judgment-specific `equiv_auto`, `hoare_auto` and
+  `phoare_auto` tactics. An asymmetric branch in a relational proof produces
+  a unary goal. The guard proof therefore uses `hoare_auto`.
+* The reductions use `with glob RA` where oracle premises quantify over
+  the adversary's region. Four auxiliary equalities in `SpreadBound` and
+  `CCAPre` use the module declaration alone. This avoids inferring
+  an extra region parameter in those statements.
+* The global names generated for concrete modules replace the old
+  per-procedure footprint bounds. Two hybrid estimates take their existing
+  exclusion of `HybOrcl.l` and `HybOrcl.l0` as an instance argument.
+* `fresh_slots` chooses the four local MLWE variables after fixing the
+  finite adversary region. Neither a fresh name nor a finiteness proof is
+  required from the caller of the security theorem.
+
+## Missing caller frame on a single-entry abstract call
+
+The first occurrence is [corr_generalize](MLKEM/Security/Specification/FO_TT/Correctness/CorrectnessLog.lean),
+corresponding to [FO_TT.ec lines 275–294](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L275-L294).
+The adversary cannot access `CO1.pk` or `CO1.sk`, and the oracle does not
+write either variable. The equivalence after the call still needs both
+values. With the EasyCrypt invariant, the prefix goal quantifies over
+new memories without relating those fields to the pre-call memories.
+
+In Gaudí's `Logic/ECCallUpto.lean`, `equivCallInvAndCore` selects
+`prhlStmt_seq_call` for the single-entry case with implicit adversary
+globals. When the invariant names the adversary's globals explicitly,
+the region rule invokes `seqCallTactic` in `Logic/ECCallAbstract.lean`.
+For a record accessor that path retains the caller's frame. This concerns
+tactic selection. The example gives no evidence of an unsound proof rule.
+
+### Reproduction
+
+Save this example as `.work/CallFrame.lean` and run
+`lake env lean .work/CallFrame.lean` after building the imports.
+
+```lean
+import GaudisCrypt.Syntax.Syntax
+import GaudisCrypt.Logic.ECProcInv
+import GaudisCrypt.Logic.ECAutoStrict
+import GaudisCrypt.Logic.ECProgress
+
+namespace CheckFrame
+open GaudisCrypt GaudisCrypt.EC
+set_option ec.strict true
+
+global_var saved : Bool
+global_var count : ℤ
+
+moduletype Oracle {
+  proc get () → Bool;
+}
+moduletype Client {
+  proc run () → Bool;
+}
+module O : Oracle {
+  proc get () : Bool {
+    count <- $count + 1;
+    return true
+  };
+}
+abbrev Adv := Oracle →ₘ Client
+module Game using (A : Adv) {
+  proc main () : Bool {
+    var r : Bool;
+    saved <- true;
+    r <- call A(O).run ();
+    return $r
+  };
+}
+
+section
+declare module A <: Adv {-saved, -count}
+
+example : equiv[ Game(A).main ~ Game(A).main :
+    ={glob A, count} ∧ 0 ≤ §count{2} ==> ={res, count} ∧ §saved{2} = true ] := by
+  equiv_proc
+  equiv_call (_ : ={count} ∧ 0 ≤ §count{2})
+  · equiv_proc; equiv_auto; ec_progress
+  trace_state
+  equiv_auto; ec_progress
+
+end
+end CheckFrame
+```
+
+With the displayed call, the remaining goal is `v = true` for an
+unconstrained Boolean. Replacing just the call invariant with
+`={glob A, count} ∧ 0 ≤ §count{2}` makes the example pass. The trace now
+contains `saved.get g₂ = §saved{2}`, and the same automation finishes.
+Both runs use the same adversary, oracle and theorem statement.
+
+## Collision between inferred module types
+
+Building `MLKEM.Security.Specification.FO_TT.Validity.Validity` imports
+`ValidityGames` and `Correctness.LazyOracle` in the same Lean environment.
+Both files independently generated `FO_TT.instIsModuleModuleType_1`.
+Imports therefore failed even though each file compiled separately.
+Gaudí's `Syntax/ModuleSyntax.lean` uses Lean's `mkInstanceName` for the
+`IsModule` instances. The generated names for nested inferred types can
+coincide when the files share a namespace.
+
+Giving `DC0` the named interface `CorrectnessTest` resolves this pair.
+Its only procedure is still the same alias, with no change to the games.
+The same collision occurred between the CPA and noise games in MLWE.
+`Game2` now names its one-procedure interface `CPAExperiment`.
+
+## Modules with section parameters in regions
+
+In `FO_TT.Validity.CiphertextHybrid`, replacing `RA ∪ globalsOfModule G0`
+with `by ec_region RA, G0` at the application of `Hybrid_restr` reports that
+`G0` mentions no global variable. The remaining obligation is
+`Module.ECGlob G0 RA`, which fails. In `Logic/DeclareModule.lean`,
+`restrictionTerm` tests the type of the constant before applying section
+parameters. The explicit union checks the applied module and retains
+the adversary's full declared region for callbacks.
+
+## Recovery oracle arguments
+
+[FO_TT.ec lines 863, 879 and 1752](https://github.com/formosa-crypto/formosa-libjade/blob/519f154039dbc3af58d638c812843b274cce4552/proofs/mlkem/security/FO_TT.ec#L863)
+uses `A(CountH(RO.RO), CountO(O_AdvOW))`. In `ValidityGames.lean` spelling
+these arguments directly inside `AdvOW` and `AdvOW_query` leaves an
+equality involving `ModuleExpression.substituteSimultaneously` and
+`reduce` unsolved when Gaudí generates the module. Lean abbreviations
+give the same error. The two ordinary definitions `AdvH` and `AdvV` are
+the applications themselves. The earlier records of procedure aliases
+are provably equal to these applications but hide the globals of the
+instantiated `CountH.get` from the restriction solver.
+
+## Order of the framing tactics
+
+In `FO_TT.Reencryption.ReencryptOracle`, apply `ec_globs` immediately
+after `equiv_ecall` and before `equiv_auto`. It expresses agreement on
+the framed region as agreement on the module. After abstraction the
+two getters have separate binders, which leaves an unprovable equality.
+The same order works for `equiv_call G1_G2_dec` and
+`equiv_call G1_G2_get` in the FO_UU simulation. This needs no extra
+framing lemma.
+
+## Separation of two oracle clones
+
+In `FO_UU.Oracles.EagerBound.uu_goal_eager`, a direct `fp_disjoint` for
+`Module.Declared DG1` fails to synthesize `VariableName.NameNe` between
+the `RO2.RO.m` in the generated globals lemma and `RO1.RO.m`. The
+generated name has a common prefix followed by `ClonePath.sub` with
+a variable clone name. The fallback in `RestrictionSolver.ne` compares
+closed names only. In `FO_MLKEM.ParametricCCA.go_parametric`, the same
+failure appears as a missing restriction for the distinguisher.
+
+[Regions](MLKEM/Security/Specification/FO_UU/Oracles/Regions.lean)
+uses Gaudí’s `Module.ECGlob` and `RestrictedRegion` to check a reduction
+against a region written with the clone aliases. The two obligations
+are inclusion and disjointness. Both default to `fp_disjoint`, which
+works on finite sets of variable names here. The eager comparisons
+share one separation proof for three reductions. The seven generator
+trials likewise share a single separation proof, `trial_noise`.
+
+In [ParametricCCA](MLKEM/Security/Specification/FO_MLKEM/ParametricCCA.lean)
+the two procedure aliases supply `globals_subset` lemmas. Each bound
+names the other oracle’s table, the challenge variables and the adversary’s
+globals. Gaudí uses the bounds automatically in both `RO_LRO_D` applications.
+
+## Hybrid events
+
+[HybridShift](MLKEM/Security/Specification/Probability/HybridShift.lean)
+observes `(glob A).pair (glob Ob)`. The event receives that pair, the
+number of calls and the result. The type of its first argument changed
+in `WLR_shift`, `WL0_GLA`, `WRq_GRA`, `Hybrid0`, `game_mean` and
+`Hybrid_restr`. The client in `CiphertextHybrid` still uses the event
+`fun _ _ r => r`.
+
+In a separate Lean check I recovered the six previous signatures on
+the new Gaudí pin. Given an old event, define an event on a pair of
+globals by asking whether some memory with that pair satisfies the old
+event at the same count and result. Two such memories agree on both
+modules, hence on the old observation. The predicates therefore coincide
+on every run. Lean derived all six previous statements using only
+`propext`, `Classical.choice` and `Quot.sound`. This is a one-way check.
+It does not assume that every declared global was accessed.
+
+## Generated global sets
+
+Gaudí warns that it could not declare two optional equalities,
+`AdvCorr.globals_eq` in [ReencryptLog](MLKEM/Security/Specification/FO_TT/Reencryption/ReencryptLog.lean)
+and `BUUOWMod.globals_eq` in [OnlineGame](MLKEM/Security/Specification/FO_UU/Online/OnlineGame.lean).
+The reductions need upper bounds on these sets. Lean checks the bounds at
+the applications in [Conclusion](MLKEM/Security/Specification/FO_TT/Conclusion.lean)
+and [CCARecovery](MLKEM/Security/Specification/FO_UU/CCA/CCARecovery.lean).
+Neither equality is assumed.
+
+## Restrictions at a clone boundary
+
+At the applications of `T.AdvCorr` and `T.correctness` in
+[CCARecovery](MLKEM/Security/Specification/FO_UU/CCA/CCARecovery.lean),
+instance search can time out on the two spellings of a cloned name.
+`RecoveryAdversary` applies `T.AdvCorr` with its restriction argument
+proved by `fp_disjoint`. The two correctness proofs use
+`declared_of_region (RA ∪ corrGlobals)` for that argument.
+These applications supply proofs of the original exclusions at the point
+of use.
+
+In [TransformSecurity](MLKEM/Security/Specification/FO_MLKEM/TransformSecurity.lean)
+the adapter has a declaration and a region. Registering both as instances
+before the three smaller games caused typeclass search to time out.
+Registering the declaration first lets Gaudí infer the restrictions for
+`D B1x2`, `BUUC B1x2` and `BUUCI B1x2`. The recovery game then gets
+the region instances as well. This works at the existing heartbeat limit
+with the standard instance priorities.
+
+The two clients in [Probe](MLKEM/Security/Specification/Probe.lean)
+apply the security statement using Gaudí’s module binder syntax. It
+checks all five obligations at each call for the supplied region.
+
+Two restrictions named `hT` can also interfere with automatic application
+of section arguments. In `CCAConclusion` the full exclusion list is named
+`hFull`. The correctness estimate uses its smaller projection, and
+`recovery_buuowmod` receives the full list.
+
+## Framing the trial across the PRF sampler
+
+In [MLKEMGeneratorBounds](MLKEM/Security/Specification/Instantiation/Generators/MLKEMGeneratorBounds.lean),
+`hs_real` calls the PRF sampler twice. With two applications of
+`equiv_call (sampler_direct …)` the second tactic needs to retain
+the trial globals and sees the PRF key in the postcondition. It exceeded
+850,000 heartbeats with the default frame selection. Disabling
+`ec.frameWrites` also timed out in a separate test. In the shorter
+`trial_vec` proof, `equiv_conseq_frame (sampler_direct s hs)` exceeded
+the default 200,000 heartbeats.
+
+`trial_vec` uses Gaudí's `prhlProc_conseq_frame` with
+`Module.Proc.frame_module_glob T` on both sides. The sampler judgment already
+relates the keys. The explicit frame adds only `glob T`. The game proofs
+apply this complete judgment with `equiv_call_frameless`. The RF branch
+uses `equiv_call` followed by `ec_globs`. This replaces the previous
+project-specific `trial_call` and `fp_sampler` tactics.
+
+## Reading the assumption comparison
+
+The two versions of Gaudí interpret module restrictions differently.
+On the old pin, `Module.Declared` required a finitely supported footprint
+disjoint from the excluded slots. The new pin uses disjointness of
+declared variable names. `Module.Declared.finite` and
+`Module.Declared.le_compl` prove the corresponding footprint facts.
+`with glob RA` now supplies a finite set containing the declared globals.
+The explicit regions in this port retain the exclusion lists and are
+checked by Lean.
+
+This comparison concerns the EasyCrypt restrictions and the hypotheses
+of the ML-KEM theorems. It does not show that the two Gaudí module
+models admit exactly the same Lean values. In particular, declaring an
+excluded global without accessing it can fail the new syntactic check.
+
+## Verification method
+
+The baseline was taken on the port branch before changing the dependency.
+Both builds use the three existing `Audit.lean` files unchanged. For the
+comparison, load `MLKEM`, then run `#check @name` and `#print axioms name`
+for each audited declaration in its original namespace. Compare axiom
+sets by fully qualified declaration name. This catches changes even within
+an audit's allowlist.
+
+The definition check uses `#print` with `pp.fullNames` enabled and
+`pp.proofs` disabled. Compare the concrete security statement, premises,
+bound and parameters directly. For `Formosa.Private`, `FO_UU.Applies` and
+`FO_UU.AdversaryState`, also account for the region type, the name of the
+restriction predicate, singletons of variable names and finite unions.
+The source comparison checks the explicit module exclusion lists and
+the written hypotheses independently of the pretty printer.
+
+## Results on the port branch
+
+* All 361 declarations have the same axiom set as at `67cadeb`. Five
+  use no axioms, 320 use a subset of `propext`, `Quot.sound` and
+  `Classical.choice`, and the same 36 also use
+  `Aeneas.Std.core.fmt.Formatter`. None uses `sorryAx`. The build still
+  replays warnings about `sorry` in Aeneas and Gaudí dependencies.
+* The printed definitions of `Formosa.Secure`, `Formosa.Premises`,
+  `Formosa.bound` and `Formosa.parameters` match the baseline after
+  whitespace normalization. The other three definitions listed above
+  match after translating regions. The port introduces no new excluded
+  names in the audited security results. The query bounds and the
+  distribution, countability and losslessness assumptions are unchanged.
+* Of the 361 signatures, 200 print identically. The rest were reviewed
+  against the source, accounting for region notation, inferred binder
+  names, procedure projections, the `RecoveryAdversary` abbreviation,
+  the hybrid events, the hybrid instance argument and the finite-region
+  version of `fresh_slots`. The scope of the comparison is explained above.
+* The fidelity check against the pinned libjade checkout reports 123
+  direct proofs, 12 related links, 91 of 91 clean judgments and 106
+  auxiliary theorems. The Gaudí tactic checker, `tests/Lossless.lean`
+  and all 112 Keccak comparisons with Python's `hashlib` passed.
+* The Nix formalization derivation evaluated offline. Lake resolved
+  both the pinned Gaudí package and local SymCrypt override using
+  the paths in the Nix configuration. This check did not build the
+  full Nix derivation.
+
+### Footprint cleanup
+
+* Only the six hybrid event signatures changed among the 361 audited
+  declarations. All seven printed definitions match the first port.
+  An additional axiom check on the region helpers, the two distinguisher
+  bounds, the adapter declaration, the hybrid view, the sampler frame and
+  both probes found only standard Lean axioms.
+* No ML-KEM Lean file uses explicit footprint terms. The number of
+  `fp_disjoint` calls fell from 84 to 36. Gaudí still uses this tactic
+  for module restrictions and sets of global variable names. The 22
+  applications of `Disjoint.mono_left` became one in `declared_of_region`.
+* A focused restriction test accepts a module reading a public bit when
+  the private bit is excluded. It rejects a bound missing the public bit
+  and a restriction excluding the bit the module reads.
+
+### Elapsed times
+
+Measurements use the real time from `/usr/bin/time -p`. The cached builds
+and kernel replays used two Lean threads. Incremental builds used six.
+These builds reuse dependencies and rebuild different sets of modules,
+so the times do not establish a performance change.
+
+| Check | Main (s) | First port (s) | After cleanup (s) |
+| --- | ---: | ---: | ---: |
+| Cached `lake build` | 2.77 | 1.11 | 1.16 |
+| Signature and axiom comparison input | 4.83 | 4.20 | 4.39 |
+| Final incremental `lake build MLKEM` | — | 948.69 | 297.35 |
+| Derive the six earlier hybrid statements | — | — | 2.38 |
+| Positive and negative restriction tests | — | — | 2.08 |
+| `lake env lean tests/Lossless.lean` | — | 2.49 | 2.55 |
+| `python3 tests/keccak.py` | — | 7.04 | 7.21 |
+| `lake env leanchecker -v MLKEM` | — | 324.66 | 356.24 |
+
+The first port rebuilt 101 modules. During footprint cleanup a partial build
+rebuilt 113 modules in 1,022.36 seconds before I restarted it to check
+the simplified adapter with standard instance priorities. The final
+build rebuilt 44 modules and completed all 3,359 jobs. The final kernel
+replay covers the 333 Lean files under `MLKEM/` and the root module.
+
+## Sharing the theory parameters, premises and hash proof
+
+The [boilerplate map](BOILERPLATE.md#what-changed-after-the-survey)
+links the two scoped commands and seven premise macros to their uses.
+Expanding 99 variable blocks and 87 premises reproduced their previous
+text up to whitespace. All 141 module declarations retained their
+exclusions. The other four variable blocks have different parameters.
+
+[CombinedCount](MLKEM/Security/Specification/FO_MLKEM/CombinedCount.lean#L28-L38)
+now proves losslessness of the counted hash from the same two getter
+premises used inside `B1x2_ll`. The [five MLWE proofs](MLKEM/Security/Specification/MLWE/Reductions/MLWELossless.lean#L30-L67)
+apply this lemma before opening the instantiated getter procedures.
+The private `paired_get_ll` is no longer needed. Each proof runs under
+a limit of two million heartbeats, down from 4.8 million.
+
+### Checks against the preceding port
+
+* All 361 printed signatures and seven printed definitions match the
+  port after footprint cleanup. All 361 axiom sets match both that port
+  and main. The new `counted_hash_ll`, `B1x2_ll` and the five reduction
+  lemmas use only `propext`, `Classical.choice` and `Quot.sound`.
+* As an additional diagnostic, I compared type and binder fingerprints
+  for 21,024 named specification declarations, excluding internal and
+  macro-scoped names. All binder lists matched. The 14 raw type differences
+  were generated `procedure.apply_simp` lemmas. Replaying the previous
+  files reproduced the original fingerprints. Replacing references to
+  private proof constants by their propositions for comparison gave equal
+  fingerprints for all 14. Lean had renumbered private simplification proofs.
+* The 28 additional names in that scan comprise the counted hash lemma
+  and 27 syntax declarations, clone aliases and generated equations.
+  All 27 have empty axiom sets.
+* The libjade comparison reports 123 direct proofs, 12 related links,
+  91 of 91 clean judgments and 107 auxiliary theorems. The extra theorem
+  is the shared hash proof. The canonical tactic check, hybrid derivations,
+  positive and negative restriction cases, losslessness tests and all
+  112 Keccak comparisons passed.
+
+### Build measurements for the shared declarations
+
+| Check | Seconds |
+| --- | ---: |
+| `lake build MLKEM.Security.Specification.FO_TT.Tight` (46 modules rebuilt) | 371.09 |
+| Subsequent `lake build MLKEM` (96 modules rebuilt, 3,359 jobs) | 807.23 |
+| Cached `lake build` | 1.31 |
+| Printed signature and axiom comparison input | 4.70 |
+| Derive the six earlier hybrid statements | 2.57 |
+| Positive and negative restriction tests | 2.19 |
+| `lake env lean tests/Lossless.lean` | 2.75 |
+| `python3 tests/keccak.py` | 7.86 |
+| `lake env leanchecker -v MLKEM` (334 modules) | 372.06 |
+
+The first two incremental builds used eight threads before the change to
+two threads for verification. Lake reported 72 seconds for `MLWELossless`
+in the second build and 176 seconds in the earlier six-thread build.
+These timings differ in concurrency and background load. The follow-up
+six-thread comparison was stopped to conserve memory. See the [earlier
+heartbeat measurements](BOILERPLATE.md#five-losslessness-proofs) for
+the work inside the proofs.
+
+The kernel replay ran with `LEAN_NUM_THREADS=2`. The process reached
+12.66 GiB of resident memory. Measurements every three seconds over the
+last four minutes of replay showed at least 10.04 GiB of system memory
+available. Swap use increased during that interval. Keep other builds
+and timing runs separate from kernel replay on this machine.

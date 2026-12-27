@@ -25,7 +25,7 @@ theorem challenge1_eq (mem : VariableAssignment) (b : Bool) :
   equiv_rnd; equiv_call (_ : True); stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2polyr
   equiv_rnd poly2alg; equiv_rnd poly2alg; stmt_wp
-  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; ec_auto; ec_prep
+  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl
@@ -56,7 +56,7 @@ theorem challenge2_eq (mem : VariableAssignment) (b : Bool) :
   equiv_rnd; equiv_call (_ : True); stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2polyr
   equiv_rnd poly2alg; equiv_rnd poly2alg; stmt_wp
-  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; ec_auto; ec_prep
+  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl

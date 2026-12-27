@@ -54,7 +54,7 @@ theorem packing_real (mem : VariableAssignment) :
     try (equiv_rnd)
     stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
     equiv_call prf_vec; equiv_call prf_vec
-    stmt_inline*; ec_auto; ec_prep; grind
+    ec_globs; stmt_inline*; equiv_auto; ec_prep; grind
 
 theorem packing_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(PackedEnc T)).main () @ &mem : §res ] =
@@ -68,7 +68,7 @@ theorem packing_ideal (mem : VariableAssignment) :
     equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
     · equiv_proc; sim
     equiv_call rf_vec; equiv_call rf_vec
-    stmt_inline*; ec_auto; ec_prep; grind
+    ec_globs; stmt_inline*; equiv_auto; ec_prep; grind
 
 end
 
@@ -88,7 +88,7 @@ theorem enc_corr_real (mem : VariableAssignment) :
   equiv_rnd liftKG; stmt_wp
   stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
   split_normalize
 
@@ -106,7 +106,7 @@ theorem enc_corr_ideal (mem : VariableAssignment) :
   equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
   · equiv_proc; sim
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
   split_normalize
 
@@ -128,7 +128,7 @@ theorem enc_cpa_real (mem : VariableAssignment) :
   equiv_rnd liftKG; stmt_wp
   stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
   split_normalize
 
@@ -146,7 +146,7 @@ theorem enc_cpa_ideal (mem : VariableAssignment) :
   equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
   · equiv_proc; sim
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
   split_normalize
 

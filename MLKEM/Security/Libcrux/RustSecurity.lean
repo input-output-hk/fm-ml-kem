@@ -56,10 +56,10 @@ attribute [local instance] params768
 theorem libcrux768_secure_expanded
     (A : Games.Hash ×ₘ DecOracle →ₘ
       (KEM.Adversary (pkey := PublicKey) (key := Seed) (ciphertext := Ciphertext)))
-    (RA : Footprint VariableAssignment) (state : AdversaryState A RA)
-    (privateState : Footprint.Restricted RA (Games.RO.RO.m.footprint ⊔
-      Games.Model.CCA.sk.footprint ⊔ Games.Model.CCA.cstar.footprint ⊔
-      Noise.PRF.k.footprint ⊔ Noise.RF.m.footprint))
+    (RA : Finset VariableName) (state : AdversaryState A RA)
+    (privateState : RestrictedRegion RA ({Lens.globalVarName Games.RO.RO.m} ∪
+      {Lens.globalVarName Games.Model.CCA.sk} ∪ {Lens.globalVarName Games.Model.CCA.cstar} ∪
+      {Lens.globalVarName Noise.PRF.k} ∪ {Lens.globalVarName Noise.RF.m}))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
     let impl := @rust params768 FIPS202.keccak Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params768)
     with_adversary state =>
@@ -75,7 +75,7 @@ theorem libcrux768_secure_expanded
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
-    let counter := CountH.c_h.footprint
+    let counter : Finset VariableName := {CountH.c_h.globalVarName}
     -- Count only hash queries. A must terminate with lossless oracles.
     2 * (qHK : ℤ) + 2 < (2 : ℤ)^256 - 1 →
     (∀ (H <: Games.Hash {-counter,-RA}), ∀ (O <: DecOracle {-counter,-RA}),
@@ -134,10 +134,10 @@ attribute [local instance] params1024
 theorem libcrux1024_secure_expanded
     (A : Games.Hash ×ₘ DecOracle →ₘ
       (KEM.Adversary (pkey := PublicKey) (key := Seed) (ciphertext := Ciphertext)))
-    (RA : Footprint VariableAssignment) (state : AdversaryState A RA)
-    (privateState : Footprint.Restricted RA (Games.RO.RO.m.footprint ⊔
-      Games.Model.CCA.sk.footprint ⊔ Games.Model.CCA.cstar.footprint ⊔
-      Noise.PRF.k.footprint ⊔ Noise.RF.m.footprint))
+    (RA : Finset VariableName) (state : AdversaryState A RA)
+    (privateState : RestrictedRegion RA ({Lens.globalVarName Games.RO.RO.m} ∪
+      {Lens.globalVarName Games.Model.CCA.sk} ∪ {Lens.globalVarName Games.Model.CCA.cstar} ∪
+      {Lens.globalVarName Noise.PRF.k} ∪ {Lens.globalVarName Noise.RF.m}))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
     let impl := @rust params1024 FIPS202.keccak Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params1024)
     with_adversary state =>
@@ -153,7 +153,7 @@ theorem libcrux1024_secure_expanded
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
-    let counter := CountH.c_h.footprint
+    let counter : Finset VariableName := {CountH.c_h.globalVarName}
     -- Count only hash queries. A must terminate with lossless oracles.
     2 * (qHK : ℤ) + 2 < (2 : ℤ)^256 - 1 →
     (∀ (H <: Games.Hash {-counter,-RA}), ∀ (O <: DecOracle {-counter,-RA}),

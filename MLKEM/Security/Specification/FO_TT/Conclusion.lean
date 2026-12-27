@@ -1,6 +1,5 @@
-import MLKEM.Security.Specification.Gaudi.ExtendGlob
 import MLKEM.Security.Specification.FO_TT.ReductionCount
-import MLKEM.Security.Specification.FO_TT.ReductionState
+import MLKEM.Security.Specification.FO_TT.PreConclusion
 import MLKEM.Security.Specification.FO_TT.Correctness.Correctness
 
 set_option ec.strict true
@@ -8,12 +7,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -27,26 +21,22 @@ variable [Countable randomness] [Countable pkey] [Countable skey]
 
 attribute [local ec_random] dplaintext_ll randd_ll
 
+set_option maxHeartbeats 650000 in
 theorem AdvCorr_correctness (mem : VariableAssignment)
     (counts : qH + qP + 1 = qHC)
     (small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ PKEROM.Correctness_Adv(RO.RO.asRO,TT,AdvCorr).main () @ &mem : §res ] ≤
     ((qH + qP + 2 : ℤ) : ℝ) *
       Pr[ Base.Correctness_Adv(BasePKE,B(AdvCorr,RO.RO.asRO)).main () @ &mem : §res ] := by
   rw [show ((qH + qP + 2 : ℤ) : ℝ) = (qHC : ℝ) + 1 by rw [← counts]; push_cast; ring]
   -- EC: move: (correctness (AdvCorr(A)) &m qhc_small _ _).
-  letI := extendGlob A AdvCorr (bound := fvP_AdvCorr)
-  refine correctness(cloneName, params, AdvCorr, (_)) mem small ?_ ?_
+  refine correctness(AdvCorr, (by ec_region RA, CountO.c_h, CountO.c_cvo, CountO.c_pco,
+    PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, Gm.m, Gm.r, Gm.log, Gm.bad_corr)) mem small ?_ ?_
   · -- EC: move => RO; proc;wp. call (corr_red_count RO).
-    intro O _
-    exact AdvCorr_count(cloneName, params, A, RA, O) counts A_count
+    intro RO0 _
+    exact AdvCorr_count(RO0) counts A_count
   · -- EC: move => H0 H0_ll;proc;inline *;wp. by call(_: true); islossless.
     intro H0 _ hll
     islossless
@@ -62,13 +52,8 @@ theorem conclusion (mem : VariableAssignment) (gamma : ℝ)
     (counts : qH + qP + 1 = qHC)
     (small : qHC < (Fintype.card plaintext : ℤ) - 1)
     (gs : gamma_spread_ok gamma)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW(A)).main () @ &mem : §res ] +
       ((qH + qP : ℤ) : ℝ) * Pr[ Base.OW_CPA(BasePKE,AdvOW_query(A)).main () @ &mem : §res ] +

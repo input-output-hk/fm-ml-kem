@@ -47,15 +47,15 @@ theorem sampler_ideal (s : Nat) (hs : s ≤ kvec) :
   equiv_proc; stmt_inline*
   equiv_while (={v,i} ∧ §start{1} = s ∧ §i{1} ≤ kvec ∧ freshFrom §Noise.RF.m{1} (s + §i{1}))
   · stmt_sp; stmt_rcondt{1} 1
-    · ec_auto; ec_prep
+    · intro σ; hoare_auto; ec_prep
       rename_i h _ _
       exact h _ le_rfl (by omega)
-    · stmt_wp; equiv_rnd (samplePolyCBD 2); ec_auto; ec_prep
+    · stmt_wp; equiv_rnd (samplePolyCBD 2); equiv_auto; ec_prep
       rename_i h _ _
       refine ⟨rfl, fun a => ⟨by simp [oget], by omega, ?_⟩⟩
       rw [← Nat.add_assoc]
       exact fresh_set m₁ (start₁ + i₂) a h
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   refine ⟨⟨Nat.zero_le _, by assumption⟩, ?_⟩
   rintro τ₁ τ₂ _ ⟨⟨hv,_⟩,_,hi,h⟩ he _
   exact ⟨hv, (le_antisymm hi he) ▸ h⟩

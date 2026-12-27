@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -56,24 +50,24 @@ theorem paired_get :
   -- EC: case(hpk{1} = (pkh B1x2._pk{1})).
   equiv_case ((§x0{1}).2 = §B1x2.hash{1})
   · stmt_rcondt{1} 4
-    · intro σ; ec_auto; ec_prep
+    · intro σ; hoare_auto; ec_prep
     -- EC: seq 1 0 : #pre; 1: by inline *;auto;smt(get_setE).
     equiv_seq 3 0 : (§x0{1} = §x{2} ∧ (§x0{1}).2 = §B1x2.hash{1} ∧
         linked §RO.RO.m{1} §B1x2.hash{1} §RO1.RO.m{1} §RO2.RO.m{1} §RO.RO.m{2})
-    · stmt_wp; equiv_rnd{1}; ec_auto; ec_prep
+    · stmt_wp; equiv_rnd{1}; equiv_auto; ec_prep
       rename_i inv
       exact ⟨(is_lossless_iff_expected _).mp (dprod_ll dkey_ll randd_ll),
         fun z _ => linked_private inv x₂.1 z⟩
     -- EC: swap {1} 2 -1. swap {1} 6 -4.
     stmt_swap{1} 5 -3
     stmt_swap{1} 6 -3
-    stmt_sp; stmt_wp; equiv_rnd_dprod; ec_auto; ec_prep
+    stmt_sp; stmt_wp; equiv_rnd_dprod; equiv_auto; ec_prep
     rename_i inv
     obtain ⟨ok,_,_,get⟩ := linked_step inv x₂.1 p
     exact ⟨get.symm,ok⟩
   · stmt_rcondf{1} 4
-    · intro σ; ec_auto; ec_progress
-    ec_auto; ec_prep
+    · intro σ; hoare_auto; ec_progress
+    equiv_auto; ec_prep
     have inv : linked RO_RO_m₁ hash₁ RO1_RO_m₁ RO2_RO_m₁ m₂ := by assumption
     exact (linked_other inv x₂.1 x₂.2 (by assumption) a).symm
 

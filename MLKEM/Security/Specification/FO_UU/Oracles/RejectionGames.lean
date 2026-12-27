@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 -- EC: clone import PRF as J ... clone import RF ... clone import PseudoRF.
@@ -24,7 +18,11 @@ clone MLKEM.Security.Specification.PRFGames as J with
 module_var CountHx2.c_ht : ℤ
 module_var CountHx2.c_hu : ℤ
 
-module CountInit {
+moduletype InitializeCounts {
+  proc init () -> Unit;
+}
+
+module CountInit : InitializeCounts {
   proc init () : Unit {
     CountHx2.c_ht <- 0;
     CountHx2.c_hu <- 0;
@@ -46,6 +44,19 @@ module CountHx2 using (H : KEMROMx2.POracle_x2) : KEMROMx2.POracle_x2 {
     return $r
   };
 }
+
+set_option hygiene false in
+scoped macro "CCAx2Count(" adv:ident ", " region:ident ")" : term =>
+  `(∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-$region}),
+    ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-$region}),
+    hoare[ $adv:ident(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
+      §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
+
+set_option hygiene false in
+scoped macro "CCAx2Lossless(" adv:ident ", " region:ident ")" : term =>
+  `(∀ (H <: KEMROMx2.POracle_x2 {-$region}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+    (key := key)) {-$region}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+    islossless $adv:ident(H,O).guess)
 
 module UU1 using (PRFO : J.PRF_Oracles, H : KEMROMx2.POracle_x2) : (KEM.Scheme (pkey := pkey)
     (skey := (pkey × skey) × K) (ciphertext := ciphertext) (key := key)) {
@@ -82,7 +93,12 @@ module Gm1P.O using (H : KEMROMx2.Oracle_x2, PRFO : J.PRF_Oracles) :
   };
 }
 
-module Gm1P using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV, PRFO : J.PRF_Oracles) {
+moduletype RejectionGame {
+  proc main' () -> Bool;
+}
+
+set_option maxHeartbeats 600000 in
+module Gm1P using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV, PRFO : J.PRF_Oracles) : RejectionGame {
   proc main' () : Bool {
     var pk : pkey, k1 : key, ck0 : ciphertext × key, b : Bool, b' : Bool;
     _ <- call H.init ();
@@ -97,7 +113,11 @@ module Gm1P using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV, PRFO : J.PRF_Or
   };
 }
 
-module Gm1 using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV) {
+moduletype CCAExperiment {
+  proc main () -> Bool;
+}
+
+module Gm1 using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV) : CCAExperiment {
   proc main () : Bool {
     var b : Bool;
     _ <- call J.RF.init ();
@@ -107,11 +127,7 @@ module Gm1 using (H : KEMROMx2.Oracle_x2, A : KEMROMx2.CCA_ADV) {
 }
 
 -- Give the closed pair of oracles a name in the distinguisher.
-module RealRO : KEMROMx2.Oracle_x2 {
-  proc init = KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO).init;
-  proc get1 = KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO).get1;
-  proc get2 = KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO).get2;
-}
+noncomputable def RealRO := KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO)
 
 section
 declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,

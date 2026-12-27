@@ -113,4 +113,15 @@ module B_UC using (H : T.Hash) : (PKE.CORR_ADV (pkey := pkey)
   };
 }
 
+-- Resume this theory in a new file. Gaudí matches section variables by name.
+set_option hygiene false in
+scoped macro "uu_variables" : command =>
+  `(variable {plaintext randomness pkey skey ciphertext : Type}
+    [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
+    [Inhabited skey] [Inhabited ciphertext]
+    [DecidableEq plaintext] [Fintype plaintext]
+    {key K : Type} [Inhabited key] [Inhabited K]
+    (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
+      (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K)))
+
 end MLKEM.Security.Specification.FO_UU

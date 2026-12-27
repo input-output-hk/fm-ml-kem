@@ -15,11 +15,11 @@ noncomputable abbrev algPrg := MLWE_PKE_Hash.PRG_ENC.PRGr mlwe
 noncomputable abbrev algD (slots : String) := MLWE_PKE_Hash.D_ENC slots mlwe
 noncomputable abbrev algDC (slots : String) := MLWE_PKE_Hash.DC_ENC slots mlwe
 
-noncomputable abbrev coinState (slots : String) :=
-  (@MLWE_PKE_Hash.Coins.kg kvec AlgR Seed _ _ slots).footprint ⊔
-  (@MLWE_PKE_Hash.Coins.enc kvec AlgR _ slots).footprint
+noncomputable abbrev coinState (slots : String) : Finset VariableName :=
+  {Lens.globalVarName (@MLWE_PKE_Hash.Coins.kg kvec AlgR Seed _ _ slots)} ∪
+  {Lens.globalVarName (@MLWE_PKE_Hash.Coins.enc kvec AlgR _ slots)}
 
-noncomputable abbrev noiseState := Noise.RF.m.footprint ⊔ Noise.PRF.k.footprint
+noncomputable abbrev noiseState : Finset VariableName := {Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k}
 
 section
 variable (slots : String) (A : CPA) [Module.Declared A noiseState]
@@ -31,7 +31,7 @@ theorem trial_cpa_real (h : EtaVals) (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_swap{2} 7 -5
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd : MLWE_PKE_Hash.drand mlwe = srand := rfl
   simp only [hd, kg_eq, encrypt_eq, prgKG, h.1]
   grind
@@ -42,7 +42,7 @@ theorem trial_cpa_mid (mem : VariableAssignment) :
     Pr[ algInd(algPrg,algD(slots,A)).main () @ &mem : §res ] := by
   byequiv; equiv_proc; stmt_inline*
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
-  stmt_wp; equiv_rnd liftKG; ec_auto; ec_prep
+  stmt_wp; equiv_rnd liftKG; equiv_auto; ec_prep
 
   refine ⟨rfl, fun a => ⟨(kg_law).symm, ?_⟩⟩
   intro x _
@@ -72,7 +72,7 @@ theorem trial_cpa_ideal (mem : VariableAssignment) :
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
   stmt_wp; equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2alg; stmt_wp; equiv_rnd poly2alg
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl
@@ -89,14 +89,11 @@ theorem trial_cpa_ideal (mem : VariableAssignment) :
     ← poly2alg_add, ← poly2alg_dot, ← addE, poly2algK, poly2polyrK]
   grind
 
-omit [Module.Declared A noiseState] in
-@[fp_bound] theorem trialD_fp : FVP.fvP (D(A)) ≤ FVP.fvP A := by fp_module
-
 theorem cpa_hybrids (h : EtaVals) (mem : VariableAssignment) (hs prf : ℝ)
     (bounds : generatorBounds (D(A)) mem hs prf) :
     MLWE_PKE_Hash.CPAHybrids slots mlwe A mem (hs+prf) prf := by
   letI : Module.Declared (D(A)) noiseState :=
-    ⟨by fp_finite, (trialD_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
+    by fp_disjoint
   have b := trial_bounds (D(A)) h mem hs prf bounds
   unfold trialBounds at b
   rw [trial_cpa_real A h, packed_mid, trial_cpa_mid slots A, trial_cpa_ideal A] at b
@@ -117,7 +114,7 @@ theorem trial_corr_real (h : EtaVals) (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_swap{2} 6 -4
   stmt_wp; equiv_call (_ : True)
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd : MLWE_PKE_Hash.drand mlwe = srand := rfl
   simp only [hd, kg_eq, encrypt_eq, decrypt_eq, prgKG, h.1]
   grind
@@ -128,7 +125,7 @@ theorem trial_corr_mid (mem : VariableAssignment) :
     Pr[ algInd(algPrg,algDC(slots,A)).main () @ &mem : §res ] := by
   byequiv; equiv_proc; stmt_inline*
   stmt_wp; equiv_call (_ : True)
-  stmt_wp; equiv_rnd liftKG; ec_auto; ec_prep
+  stmt_wp; equiv_rnd liftKG; equiv_auto; ec_prep
 
   refine ⟨rfl, fun a => ⟨(kg_law).symm, ?_⟩⟩
   intro x _
@@ -159,7 +156,7 @@ theorem trial_corr_ideal (mem : VariableAssignment) :
   stmt_wp; equiv_call (_ : True)
   stmt_wp; equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2alg; stmt_wp; equiv_rnd poly2alg
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl
@@ -180,14 +177,11 @@ theorem trial_corr_ideal (mem : VariableAssignment) :
     ← poly2alg_add, ← poly2alg_dot, ← addE, poly2algK, poly2polyrK]
   grind
 
-omit [Module.Declared A noiseState] in
-@[fp_bound] theorem trialDC_fp : FVP.fvP (DC(A)) ≤ FVP.fvP A := by fp_module
-
 theorem corr_hybrids (h : EtaVals) (mem : VariableAssignment) (hs prf : ℝ)
     (bounds : generatorBounds (DC(A)) mem hs prf) :
     MLWE_PKE_Hash.CorrHybrids slots mlwe A mem (hs+prf) prf := by
   letI : Module.Declared (DC(A)) noiseState :=
-    ⟨by fp_finite, (trialDC_fp A).trans (Module.Declared.restr (A := A) (S := noiseState))⟩
+    by fp_disjoint
   have b := trial_bounds (DC(A)) h mem hs prf bounds
   unfold trialBounds at b
   rw [trial_corr_real A h, packed_mid, trial_corr_mid slots A, trial_corr_ideal A] at b

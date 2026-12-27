@@ -12,15 +12,6 @@ variable {pkey skey plaintext ciphertext : Type}
 
 namespace OWvsIND
 
--- The list wrapper adds no state of its own to the adversary's footprint.
-local instance : Module.GlobBound (BL (plaintext := plaintext) (pkey := pkey)
-    (ciphertext := ciphertext)) ⊥ := by
-  constructor
-  · fp_module
-  · refine Footprint.FinitelySupported.mono (G := ⊥) ?_ ?_
-    · fp_module
-    · fp_finite
-
 section
 declare module S <: Scheme {-BOWp.m'',
   -OWL_CPA.pk, -OWL_CPA.sk, -OWL_CPA.m, -OWL_CPA.cc, -OWL_CPA.l,
@@ -45,7 +36,7 @@ theorem ow_ind (m : VariableAssignment) (kg_ll : islossless S.kg)
     have H := ow_perfect m A_ll enc_ll dec_ll
     linarith [(abs_le.mp H).2]
   -- EC: have /= := ow_ind_l S (BL(A)) &m 1 _ kg_ll enc_ll dec_ll _ _ => //.
-  have H := ow_ind_l (BL(A)) m 1 (by decide) kg_ll enc_ll dec_ll (by islossless; exact A_ll) (by
+  have H := ow_ind_l(BL(A)) m 1 (by decide) kg_ll enc_ll dec_ll (by islossless; exact A_ll) (by
     -- EC: by proc;wp;call(_:true);auto;smt().
     hoare_proc; hoare_call
     hoare_auto; intros; split <;> simp)
@@ -57,8 +48,8 @@ theorem ow_ind (m : VariableAssignment) (kg_ll : islossless S.kg)
     equiv_proc; stmt_inline*; stmt_wp
     equiv_call (_ : True); stmt_wp; equiv_call (_ : True)
     equiv_rnd; equiv_call (_ : True)
-    ec_auto; ec_progress
-    all_goals grind [cases Option]
+    equiv_auto; ec_progress
+    all_goals grind only [cases Option, Option.getD, List.mem_singleton]
   simpa only [e,Int.cast_one,one_mul] using H
 
 end

@@ -5,13 +5,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -30,7 +24,11 @@ module CCAL.O using (O1 : RO1.RO_T, O2 : RO2.RO_T) :
   };
 }
 
-module CCAL using (O1 : RO1.RO_T, O2 : RO2.RO_T, A : KEMROMx2.CCA_ADV) {
+moduletype PairedGame {
+  proc main () -> Bool;
+}
+
+module CCAL using (O1 : RO1.RO_T, O2 : RO2.RO_T, A : KEMROMx2.CCA_ADV) : PairedGame {
   proc main () : Bool {
     var pk : pkey, k1 : key, ck0 : ciphertext × key, b : Bool, b' : Bool;
     _ <- call O1.init ();
@@ -62,47 +60,44 @@ theorem go_parametric_lro [Countable ciphertext] (mem : VariableAssignment) :
   equiv_call (_ : ={RO1.RO.m,RO2.RO.m} ∧ §KEMROMx2.CCA.sk{1} = §KEMROM.CCA.sk{2} ∧
     §KEMROMx2.CCA.cstar{1} = §KEMROM.CCA.cstar{2})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_inline*; stmt_sp; stmt_if
-      · ec_auto
-      · equiv_seq 7 6 : (={RO1.RO.m,RO2.RO.m,sk,c0} ∧ ={glob A} ∧ §m'{1} = §rv{2} ∧
+      · ec_progress
+      · equiv_seq 7 6 : (={RO1.RO.m,RO2.RO.m,sk,c0} ∧ §m'{1} = §rv{2} ∧
           (§rv{2} ≠ none → §m'{1} = §m'{2}) ∧
           §KEMROMx2.CCA.sk{1} = §KEMROM.CCA.sk{2} ∧
           §KEMROMx2.CCA.cstar{1} = §KEMROM.CCA.cstar{2})
-        · ec_auto; ec_progress
+        · equiv_auto; ec_progress
         stmt_if
-        · ec_auto
-        · ec_auto
-        · ec_auto; ec_progress
+        · ec_progress
+        · equiv_auto
+        · equiv_auto; ec_progress
       · stmt_sp; stmt_if
-        · ec_auto
-        · ec_auto
-        · ec_auto; ec_progress
-    · ec_auto
-  · equiv_proc; ec_auto
-  · equiv_proc; ec_auto
-  · stmt_inline*; ec_auto
+        · ec_progress
+        · equiv_auto
+        · equiv_auto; ec_progress
+    · equiv_auto
+  · equiv_proc; equiv_auto
+  · equiv_proc; equiv_auto
+  · stmt_inline*; equiv_auto
     simp [FMap.mem_empty]
-    auto_close
+    ec_close
 
-module DKK1 using (G1 : RO1.RO_T) {
+module DKK1 using (G1 : RO1.RO_T) : FO_TT.CorrectnessTest {
   proc distinguish = CCAL(G1,RO2.LRO,A).main;
 }
 
-module DKK2 using (G2 : RO2.RO_T) {
+module DKK2 using (G2 : RO2.RO_T) : FO_TT.CorrectnessTest {
   proc distinguish = CCAL(RO1.RO.asRO,G2,A).main;
 }
 
--- Normalize the complete CCA game with the adversary's oracle pair.
-@[fp_bound] theorem fvP_DKK1 : FVP.fvP DKK1.distinguish ≤ FVP.fvP A ⊔
-    (KEMROM.CCA.sk.footprint ⊔ (KEMROM.CCA.cstar.footprint ⊔ RO2.RO.m.footprint)) := by
-  fp_module_mixed (Lens.pair KEMROM.CCA.sk (Lens.pair KEMROM.CCA.cstar RO2.RO.m))
+theorem DKK1.distinguish.globals_subset :
+    globalsOfModule DKK1.distinguish ⊆
+      (by ec_region A, RO2.RO.m, KEMROM.CCA.cstar, KEMROM.CCA.sk) := by fp_disjoint
 
--- Normalize the complete CCA game with the adversary's oracle pair.
-set_option maxHeartbeats 650000 in
-@[fp_bound] theorem fvP_DKK2 : FVP.fvP DKK2.distinguish ≤ FVP.fvP A ⊔
-    (KEMROM.CCA.sk.footprint ⊔ (KEMROM.CCA.cstar.footprint ⊔ RO1.RO.m.footprint)) := by
-  fp_module_mixed (Lens.pair KEMROM.CCA.sk (Lens.pair KEMROM.CCA.cstar RO1.RO.m))
+theorem DKK2.distinguish.globals_subset :
+    globalsOfModule DKK2.distinguish ⊆
+      (by ec_region A, RO1.RO.m, KEMROM.CCA.cstar, KEMROM.CCA.sk) := by fp_disjoint
 
 /-- FO_MLKEM.ec. Apply the two lazy oracle equivalences directly to
 the initialized distinguishers, which already include both init calls. -/
@@ -115,12 +110,12 @@ theorem go_parametric [Countable ciphertext] [Countable randomness] [Countable k
   trans Pr[ CCAL(RO1.RO.asRO,RO2.LRO,A).main () @ &mem : §res ]
   · -- EC: conseq (RO2.FullEager.RO_LRO (DKK2(A)) _) => //.
     -- EC: by move => *;rewrite dkey_ll.
-    have H := RO2.FullEager.RO_LRO_D DKK2.distinguish (fun _ => dkey_ll)
+    have H := RO2.FullEager.RO_LRO_D(DKK2.distinguish) (fun _ => dkey_ll)
     simp only [DKK2.distinguish.apply_simp] at H
     byequiv H
   · -- EC: conseq (RO1.FullEager.RO_LRO (DKK1(A)) _) => //.
     -- EC: by move => *;rewrite randd_ll.
-    have H := RO1.FullEager.RO_LRO_D DKK1.distinguish (fun _ => randd_ll)
+    have H := RO1.FullEager.RO_LRO_D(DKK1.distinguish) (fun _ => randd_ll)
     simp only [DKK1.distinguish.apply_simp] at H
     byequiv H
 

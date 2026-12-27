@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
@@ -45,11 +39,11 @@ theorem G1_G2_dec :
       then c2m §c{2} (§KEMROMx2.CCA.sk{2}).1 else none) ∧
     consistent (§KEMROMx2.CCA.sk{2}).1 §FunRO.f{2} §J.RF.m{1} §RO2.RO.m{1}
       §RO2.RO.m{2} §UU2.lD{2})
-  · stmt_inline*; ec_auto; ec_prep; grind [goodc,c2m,m2c,oc2m]
+  · stmt_inline*; equiv_auto; ec_prep; grind [goodc,c2m,m2c,oc2m]
   stmt_inline*; stmt_if{2} <;> stmt_if{1}
   all_goals try stmt_sp
   all_goals try stmt_if{1}
-  all_goals ec_auto
+  all_goals equiv_auto
   all_goals ec_prep
   -- EC: repeat ciphertext. The table already contains the corresponding value.
   · rename_i h ha he hf

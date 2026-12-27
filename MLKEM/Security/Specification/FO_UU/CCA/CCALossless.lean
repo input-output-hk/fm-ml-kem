@@ -7,20 +7,9 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
-
--- Check the nested oracle applications and the reduction's global writes.
-@[fp_bound] theorem fvP_Counted : FVP.fvP Counted ≤
-    (CountHx2.c_ht.footprint ⊔ CountHx2.c_hu.footprint) := by
-  fp_module (Lens.pair CountHx2.c_ht CountHx2.c_hu)
 
 section
 declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
@@ -37,22 +26,15 @@ declare module V <: T.PKEROM.VA_ORC {-RA}
 -- EC: by move => *;proc;inline *; call(:true);islossless.
 -- The encapsulation calls the first hash through two aliases.
 theorem BUUC_ll (h : islossless H.get)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, RA)) :
     islossless BUUC(H).find := by
   islossless
   all_goals try assumption
-  all_goals try (apply A_ll((_), (_)))
-  all_goals try (solve | islossless <;> assumption)
-  simp only [HT.apply_simp, HT.get.apply_simp, H2B.apply_simp, H2B.get1.apply_simp,
-    KEM_ROM_x2.POracle_x2.get1.mk_simp, KEM_ROM_x2.Oracle_x2.get1.mk_simp]
-  exact h
+  apply A_ll((_), (_))
+  all_goals first | assumption | (islossless <;> assumption)
 
 theorem BUUCI_ll (h : islossless H.get)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, RA)) :
     islossless BUUCI(H).find := by
   islossless
   all_goals try assumption
@@ -60,9 +42,7 @@ theorem BUUCI_ll (h : islossless H.get)
   all_goals first | assumption | (islossless <;> assumption)
 
 theorem BUUOWMod_ll (h : islossless H.get)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, RA)) :
     islossless BUUOWMod(H,V).find := by
   islossless
   apply A_ll((_), (_))

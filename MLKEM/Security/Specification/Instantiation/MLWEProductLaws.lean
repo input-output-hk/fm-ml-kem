@@ -75,7 +75,7 @@ theorem failure_eq (mem : VariableAssignment) : failure mem = algebraicFailure m
   equiv_rnd poly2alg
   equiv_rnd poly2alg
   stmt_wp
-  equiv_rnd; ec_auto
+  equiv_rnd; equiv_auto
   ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =

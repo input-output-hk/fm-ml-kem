@@ -11,13 +11,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
@@ -69,8 +63,8 @@ theorem conclusion (foName : String) (mem : VariableAssignment) (qHK : ℤ)
     (qh : base.qH = base.qHT + base.qHU + 1) (v0 : base.qV = 0) (p0 : base.qP = 0)
     (hc : base.qH + 1 = base.qHC) (small : base.qHC < (Fintype.card plaintext : ℤ) - 1) :
     FO_UU.Applies foName transform pkh qHK fun A RA B =>
-      Footprint.Restricted RA (Coins.kg.footprint ⊔ Coins.enc.footprint ⊔
-        CB.n1.footprint ⊔ CB.n2.footprint) →
+      RestrictedRegion RA ({Lens.globalVarName Coins.kg} ∪ {Lens.globalVarName Coins.enc} ∪
+        {Lens.globalVarName CB.n1} ∪ {Lens.globalVarName CB.n2}) →
       Hybrids B mem k e →
       FO_UU.ccaAdvantage foName transform pkh A mem ≤
         2 * (mlweGaps B.rowlq mem + k + e) + 2 * (mlweGaps B.rind mem + k + e) +

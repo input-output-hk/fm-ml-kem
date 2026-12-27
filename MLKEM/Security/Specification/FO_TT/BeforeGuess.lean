@@ -8,12 +8,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 section
@@ -29,13 +24,8 @@ variable [Countable randomness] [Countable pkey] [Countable skey]
 /-- Combine the spread and correctness bounds. The remaining event
 is a successful decryption whose message is in the adversary's log. -/
 theorem OW_PCVA_before_guess (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_count : PCVACount(A, RA))
+    (A_ll : PCVALossless(A, RA)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW(A)).main () @ &mem : §res ] +
       Pr[ G3(A).main () @ &mem :

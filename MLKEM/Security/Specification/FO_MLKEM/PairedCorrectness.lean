@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -62,13 +56,13 @@ theorem pair_enc (p : pkey) (aux : FMap (plaintext × pkhash) (key × randomness
       ={res} ∧ linked aux (pkh p) §RO1.RO.m{1} §RO2.RO.m{1} §RO.RO.m{2} ] := by
   equiv_proc; stmt_inline*
   equiv_seq 1 1 : (={m,pk} ∧ §pk{1} = p ∧ linked aux (pkh p) §RO1.RO.m{1} §RO2.RO.m{1} §RO.RO.m{2})
-  · ec_auto
+  · equiv_auto
   -- EC: swap {1} 1 1. ... rndsem{1} 0; rnd;auto => />.
   stmt_swap{1} 8 -6
   stmt_swap{1} 9 -5
   stmt_sp; stmt_wp
   equiv_rnd_dprod
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   rename_i inv
   obtain ⟨ok,_,_,get⟩ := linked_step inv m₂ p
   exact ⟨by rw [get]; exact ⟨rfl,rfl⟩,ok⟩
@@ -87,25 +81,25 @@ theorem pair_dec (p : pkey) (aux : FMap (plaintext × pkhash) (key × randomness
     FMap.dom §RO1.RO.m{1} (oget §m'{1}) ∧ FMap.dom §RO2.RO.m{1} (oget §m'{1}) ∧
     §r{2} = oget (FMap.get §RO1.RO.m{1} (oget §m'{1})) ∧
     §ks{2} = oget (FMap.get §RO2.RO.m{1} (oget §m'{1})))
-  · stmt_sp; stmt_wp; equiv_rnd_dprod; ec_auto; ec_prep
+  · stmt_sp; stmt_wp; equiv_rnd_dprod; equiv_auto; ec_prep
     rename_i inv
     obtain ⟨ok,hr,hk,get⟩ := linked_step inv (oget (dec sk₂.1.2 c₂)) p
     exact ⟨⟨rfl,rfl,rfl⟩,ok,hr,hk,congrArg Prod.snd get,congrArg Prod.fst get⟩
   -- EC: case (m'{1} = None).
   stmt_if{1}
   · stmt_sp; stmt_rcondf{1} 2
-    · ec_auto; ec_progress
+    · intro σ; hoare_auto; ec_progress
     have hr := (is_lossless_iff_expected _).mp randd_ll
     have hk := (is_lossless_iff_expected _).mp dkey_ll
     stmt_swap{1} 1 4
     stmt_sp; stmt_if{1}
-    · ec_auto; ec_progress
+    · equiv_auto; ec_progress
     · stmt_sp; stmt_rcondf{1} 2
-      · ec_auto; ec_progress
-      ec_auto; ec_progress
+      · intro σ; hoare_auto; ec_progress
+      equiv_auto; ec_progress
   · stmt_if{1}
-    · ec_auto; ec_progress
-    · ec_auto; ec_progress
+    · equiv_auto; ec_progress
+    · equiv_auto; ec_progress
 
 theorem paired_correctness (mem : VariableAssignment) :
     Pr[ Correctness_L(RO1.RO.asRO,RO2.RO.asRO).main () @ &mem : §res ] =
@@ -116,10 +110,10 @@ theorem paired_correctness (mem : VariableAssignment) :
   -- The message sample stays inside the encapsulation call here.
   equiv_seq 3 2 : (={pk,sk} ∧ (§sk{1}).1.1 = §pk{1} ∧
     linked FMap.empty (pkh §pk{1}) §RO1.RO.m{1} §RO2.RO.m{1} §RO.RO.m{2})
-  · stmt_inline*; ec_auto; ec_prep; simp [linked,otherHashes,FMap.mem_empty]
+  · stmt_inline*; equiv_auto; ec_prep; simp [linked,otherHashes,FMap.mem_empty]
   equiv_ecall (pair_dec §pk{1} FMap.empty)
   equiv_ecall (pair_enc §pk{1} FMap.empty)
-  ec_auto; ec_progress
+  equiv_auto; ec_progress
 
 /-- FO_MLKEM.ec, correctness_fo_k. One product oracle indexed by the
 message and the public key hash gives the UU correctness bound. -/

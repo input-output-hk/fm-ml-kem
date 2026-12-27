@@ -1,3 +1,4 @@
+import GaudisCrypt.Logic.ECProcInv
 import MLKEM.Security.Specification.FO_TT.Reencryption.ReencryptLog
 import MLKEM.Security.Specification.FO_TT.Reencryption.ReencryptBound
 import GaudisCrypt.Logic.ECEcallEquiv
@@ -7,12 +8,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 omit [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey] [Inhabited skey]
   [Inhabited ciphertext] [Fintype plaintext] in
@@ -61,12 +57,14 @@ theorem G2_corr_pco :
   -- EC: by ecall (G2_corr_H m{2}); wp; skip => /> /#.
   equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_wp
   equiv_ecall (G2_corr_H §m{2})
-  ec_auto; intros
+  ec_globs
+  equiv_auto; intros
   constructor
   · grind
   rintro r g u f fg ff ⟨eq,eqs,hget,hInv⟩
   have := inv_G2_corr.mark hInv hget
   grind
+
 theorem G2_corr_get :
     equiv[ CountH(H(RO.RO.asRO)).get (x) ~ CountH(H(RO.RO.asRO)).get (x) :
       ={arg} ∧ ={glob A} ∧ ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
@@ -76,7 +74,8 @@ theorem G2_corr_get :
   -- EC: by proc; wp; ecall (G2_corr_H x{2}).
   equiv_proc; stmt_wp
   equiv_ecall (G2_corr_H §x{2})
-  ec_auto; ec_progress
+  ec_globs
+  equiv_auto; ec_progress
 
 theorem G2_corr_cvo :
     equiv[ CountO(G2_O(RO.RO.asRO)).cvo (c) ~ CountO(G2_O(RO.RO.asRO)).cvo (c) :
@@ -87,30 +86,30 @@ theorem G2_corr_cvo :
   -- EC: inline{1} 1; inline{2} 1. sp 2 2; if => //; 2: by auto.
   equiv_proc; stmt_inline*; stmt_sp 2 2
   stmt_if
-  · ec_auto
+  · ec_progress
   · stmt_sp 3 3; stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_if
-      · ec_auto
-      · ec_auto; ec_prep; split
+      · ec_progress
+      · equiv_auto; ec_prep; split
         · refine inv_G2_corr.match_log (by assumption) (by grind) ?_
           intros; grind [oget,FMap.domE]
         · assumption
       · stmt_if
-        · ec_auto
-        · ec_auto; ec_prep; split
+        · ec_progress
+        · equiv_auto; ec_prep; split
           · refine inv_G2_corr.match_log (by assumption) (by grind) ?_
             intros; grind [oget,FMap.domE]
           · assumption
-        · ec_auto; ec_prep; split
+        · equiv_auto; ec_prep; split
           · refine inv_G2_corr.match_log (by assumption) (by grind) ?_
             intros; grind [oget,FMap.domE]
           · assumption
-    · ec_auto; ec_prep; split
+    · equiv_auto; ec_prep; split
       · refine inv_G2_corr.match_log (by assumption) (by grind) ?_
         intros; grind [oget,FMap.domE]
       · assumption
-  · ec_auto
+  · equiv_auto
 
 end
 end MLKEM.Security.Specification.FO_TT

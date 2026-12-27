@@ -1,3 +1,4 @@
+import MLKEM.Security.Specification.FO_UU.Oracles.Regions
 import MLKEM.Security.Specification.FO_UU.Oracles.EagerGame
 
 set_option ec.strict true
@@ -5,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 theorem overwrite {α β : Type} (x : Lens α VariableAssignment) (y : Lens β VariableAssignment)
     [Lens.Disjoint y x] (g : VariableAssignment) (a b : α) (c : β) :
@@ -31,7 +26,7 @@ theorem Gm1_real (mem : VariableAssignment) :
   equiv_proc; stmt_inline{2} 1
   stmt_inline{1} 1; stmt_inline{2} 2
   equiv_sim
-  stmt_inline*; ec_auto; ec_prep; rw [overwrite]
+  stmt_inline*; equiv_auto; ec_prep; rw [overwrite]
 
 theorem Gm1_eager (mem : VariableAssignment) :
     Pr[ Gm1(RO_x2E,A).main () @ &mem : §res ] =
@@ -45,7 +40,7 @@ theorem Gm1_eager (mem : VariableAssignment) :
   stmt_inline*; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_while (§l{1} = §l0{2} ∧ §m{1} = §m0{2} ∧
     ∀ f, FunRO.f.set f §allGlobals{1} = FunRO.f.set f §allGlobals{2})
-  · ec_auto; ec_progress
+  · equiv_auto; ec_progress
   stmt_wp
   -- EC: apply MUniFinFun.dfun_ll. The extra initialization writes only
   -- a local table during the loop. Its final global write is overwritten.
@@ -58,7 +53,7 @@ theorem Gm1_eager (mem : VariableAssignment) :
     hoare_auto
     rintro t l m ⟨he, hn, rfl⟩ a _
     cases l <;> simp_all
-  ec_auto
+  equiv_auto
   intros
   refine ⟨by assumption, ?_⟩
   intro t _ he _
@@ -68,11 +63,14 @@ theorem Gm1_eager (mem : VariableAssignment) :
   · rintro t₁ t₂ _ _ ⟨_, hm, hs⟩ _ _ a _ b _ c _
     rw [hm, hs]
 
+local instance : Module.Declared DG1 (by ec_region RO1.RO.m, RO1.FRO.m, FunRO.f) :=
+  declared_of_region (by ec_region A, RO2.RO.m, J.RF.m, KEMROMx2.CCA.cstar, KEMROMx2.CCA.sk)
+
 theorem uu_goal_eager [Countable randomness] (mem : VariableAssignment) :
     Pr[ Gm1(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),A).main () @ &mem : §res ] =
     Pr[ Gm1(RO_x2E,A).main () @ &mem : §res ] := by
   rw [← realRO_eq, Gm1_real mem, Gm1_eager mem]
-  exact pr_RO_FunRO_D(cloneName, params, DG1) mem
+  exact pr_RO_FunRO_D(DG1) mem
 
 end
 end MLKEM.Security.Specification.FO_UU

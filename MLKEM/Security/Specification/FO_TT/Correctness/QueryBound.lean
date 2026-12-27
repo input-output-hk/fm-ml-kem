@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
@@ -20,8 +15,7 @@ declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
 the adversary can return different messages, but the prefix of logged
 messages through that position and their oracle values stay identical. -/
 theorem Corr_Adv_queryB (j : ℤ)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
+    (A_count : CorrCount(A, RA))
     (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
     equiv[ A(CO1(RO.RO.asRO)).find (pk,sk) ~ A(CO1(RO.RO.asRO)).find (pk,sk) :
       §CO1.i{2} = j ∧ ={pk,sk} ∧ ={glob A} ∧ ={RO.RO.m, CO1.counter, CO1.pk, CO1.sk, CO1.queried} ∧

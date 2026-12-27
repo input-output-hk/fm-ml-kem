@@ -8,13 +8,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -25,57 +19,52 @@ declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2
   -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
   -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
 
-variable [hu : Footprint.Restricted RA uuState]
-  [ht : Footprint.Restricted RA ttState]
+variable [hu : RestrictedRegion RA uuState]
+  [ht : RestrictedRegion RA ttState]
 
 variable [Countable ciphertext]
--- Each of the following five losslessness proofs unfolds nested oracle calls.
-set_option maxHeartbeats 4800000
-attribute [local ec_random] product_dout_ll
 
-theorem RIND_lossless
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+-- The two module arguments of A_ll carry the oracle restrictions.
+set_option maxHeartbeats 2000000
+
+theorem RIND_lossless (A_ll : CCALossless(A, RA)) :
     islossless RIND.guess := by
   islossless
   apply A_ll((_), (_))
-  all_goals islossless
+  · islossless
+  · apply counted_hash_ll <;> islossless
 
-theorem ROWLq_lossless (hn : 0 < qH + qP)
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+theorem ROWLq_lossless (hn : 0 < qH + qP) (A_ll : CCALossless(A, RA)) :
     islossless ROWLq.guess := by
   have hj := dinter_ll 0 (qH + qP - 1) (by omega)
   islossless
   apply A_ll((_), (_))
-  all_goals islossless
+  · islossless
+  · apply counted_hash_ll <;> islossless
 
-theorem RC_lossless
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+theorem RC_lossless (A_ll : CCALossless(A, RA)) :
     islossless RC.find := by
   have hi := dinter_ll 0 qHC ge0_qHC
   islossless
   apply A_ll((_), (_))
-  all_goals islossless
+  · islossless
+  · apply counted_hash_ll <;> islossless
 
-theorem RCI_lossless
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+theorem RCI_lossless (A_ll : CCALossless(A, RA)) :
     islossless RCI.find := by
   have hi := dinter_ll 0 qHC ge0_qHC
   islossless
   apply A_ll((_), (_))
-  all_goals islossless
+  · islossless
+  · apply counted_hash_ll <;> islossless
 
-theorem RCorr_lossless
-    (A_ll : ∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
-      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
+theorem RCorr_lossless (A_ll : CCALossless(A, RA)) :
     islossless RCorr.find := by
   have hi := dinter_ll 0 qHC ge0_qHC
   islossless
   apply A_ll((_), (_))
-  all_goals islossless
+  · islossless
+  · apply counted_hash_ll <;> islossless
 
 end
 end MLKEM.Security.Specification.FO_UU

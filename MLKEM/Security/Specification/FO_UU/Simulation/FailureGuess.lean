@@ -5,13 +5,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 def failed (b : Bool) (me : Option plaintext) (sk : pkey × skey) (f : plaintext → randomness) :=
   (me ≠ none ↔ b = true) ∧ (b = true → c2m (m2c (oget me) sk f) sk ≠ me)
@@ -46,16 +40,17 @@ theorem failure_guess (s : pkey × skey) :
     KEMROMx2.CCA.cstar,KEMROMx2.CCA.sk,UU2.lD} ∧
     (§KEMROMx2.CCA.sk{2}).1 = s ∧ failed §H1.bad{1} §H2.merr{2} s §FunRO.f{2})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
-    · stmt_inline*; stmt_sp; stmt_if <;> ec_auto
-    · ec_auto
-  · equiv_proc; stmt_inline*; ec_auto; ec_progress
-  · equiv_proc; stmt_inline*; ec_auto
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl, touched_getter_get_ite, ite_self]
+    · ec_progress
+    · stmt_inline*; stmt_sp; stmt_if
+      · ec_progress
+      all_goals equiv_auto
+    · equiv_auto
+  · equiv_proc; stmt_inline*; equiv_auto; ec_progress
+  · equiv_proc; stmt_inline*; equiv_auto
     ec_prep
     apply failed_step
     assumption
-  · ec_auto; ec_progress
+  · equiv_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_UU

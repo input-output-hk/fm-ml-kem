@@ -16,12 +16,12 @@ variable {plaintext randomness pkey skey ciphertext : Type}
   {key K : Type} [Inhabited key] [Inhabited K]
   (cloneName : String) {pkhash : Type} [Inhabited pkhash]
 
-structure AdversaryState (A : KEMROM.CCA_ADV) (RA : Footprint VariableAssignment) : Prop where
+structure AdversaryState (A : KEMROM.CCA_ADV) (RA : Finset VariableName) : Prop where
   declared : Module.Declared A adapterState
   globals : Module.ECGlob A RA
-  restricted : Footprint.Restricted RA adapterState
-  uu : Footprint.Restricted RA uuState
-  tt : Footprint.Restricted RA ttState
+  restricted : RestrictedRegion RA adapterState
+  uu : RestrictedRegion RA uuState
+  tt : RestrictedRegion RA ttState
 
 end MLKEM.Security.Specification.FO_UU
 
@@ -31,7 +31,7 @@ open scoped Classical
 
 variable [Models.Gaudi.Params]
 
-abbrev AdversaryState (A : Games.Adversary) (RA : Footprint VariableAssignment) :=
+abbrev AdversaryState (A : Games.Adversary) (RA : Finset VariableName) :=
   FO_UU.AdversaryState (plaintext := Seed) (randomness := Seed) (pkey := PublicKey)
     (skey := PKVec) (ciphertext := Ciphertext) (key := Seed) (K := Seed)
     (pkhash := Seed) "MLKEM.FO" A RA

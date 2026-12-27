@@ -30,7 +30,7 @@ theorem ideal_noise (mem : VariableAssignment) (good_decode : GoodDecode) :
   stmt_swap{1} 9 -7; stmt_swap{1} [10..11] -3
   -- EC: by call(_: true);auto => />; smt(get_setE sk_encodeK pk_encodeK).
   stmt_wp; equiv_call (_ : True)
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hp : ∀ x, pk_decode (pk_encode x) = x := pk_encodeK
   have hs : ∀ x, sk_decode (sk_encode x) = x := sk_encodeK
   simp only [hp, hs, noise_exp]

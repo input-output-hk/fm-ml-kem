@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 /-! PROM.ec 853–1043, restricted to distinguishers with init and get.
 FunRO samples its finite table in enumeration order, then exposes it
@@ -65,12 +59,12 @@ theorem RO_LFinRO_init :
   equiv_while{2} (True) ((§l{2}).length)
   · while_ll_phoare
     intro σ
-    ec_auto
+    phoare_auto
   · intro σ z
-    ec_auto
+    hoare_auto
     rintro (_|⟨x,l⟩) <;> simp
     omega
-  ec_auto
+  equiv_auto
 
 theorem GFinRO_RO_init :
     equiv[ GenFinRO(RO1.RO.asRO).init ~ FunRO.init :
@@ -80,7 +74,7 @@ theorem GFinRO_RO_init :
   equiv_proc; stmt_inline*; stmt_wp
   equiv_while (={l} ∧ §RO1.RO.m{1} = §m{2} ∧
     ∀ x, FMap.dom §RO1.RO.m{1} x ∨ x ∈ §l{1})
-  · ec_auto; ec_prep
+  · equiv_auto; ec_prep
     refine ⟨rfl, ?_⟩
     cases l₂ with
     | nil => contradiction
@@ -88,7 +82,7 @@ theorem GFinRO_RO_init :
       intro x
       simp only [List.headD, List.tail_cons]
       split <;> grind [FMap.mem_set]
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   constructor
   · simp [enum]
   · rintro s t _ _ ⟨_, hm, h⟩ hl _ x
@@ -102,7 +96,7 @@ theorem GFinRO_RO_get :
       ={res} ∧ (∀ z, FMap.dom §RO1.RO.m{1} z ∧
         oget (FMap.get §RO1.RO.m{1} z) = §FunRO.f{2} z) ] := by
   -- EC: proc; rcondf{1} ^if; auto => />; 1: smt(); move=> ??; apply dout_ll.
-  equiv_proc; stmt_wp; equiv_rnd{1}; ec_auto; ec_prep
+  equiv_proc; stmt_wp; equiv_rnd{1}; equiv_auto; ec_prep
   have := (is_lossless_iff_expected _).mp randd_ll
   grind
 

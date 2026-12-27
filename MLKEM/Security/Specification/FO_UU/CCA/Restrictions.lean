@@ -8,7 +8,7 @@ The lists below use the same elaborator as Gaudi's `declare module`. -/
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_UU
 
--- Reuse Gaudi's translation of a module exclusion list as a footprint.
+-- Reuse Gaudi's translation of a module exclusion list to global names.
 scoped syntax "restrictions " "{" ("-" ident),* "}" : term
 
 open Lean Elab Term in

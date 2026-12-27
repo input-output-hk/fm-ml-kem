@@ -29,9 +29,9 @@ from one half.
 | Which code runs in the game? | [Seed sampling and checks](../Specification/Experiments/Games.lean#L78-L105), [Rust operations](Refinement/Operations.lean#L54-L63), [extracted 768](../../Models/Libcrux/Portable.lean#L9494-L9536) and [1024](../../Models/Libcrux/Portable.lean#L9370-L9412) |
 | Where does the random oracle enter? | [Query construction](Refinement/Queries.lean#L37-L50), [use of the oracle reply](Refinement/Operations.lean#L17-L25) and [replacement of G](Refinement/RustHash.lean#L17-L33) |
 | What state can the adversary access? | [Separation from the games and reductions](../Specification/SecurityContext.lean#L19-L24), [UU and TT globals](../Specification/FO_UU/CCA/Restrictions.lean) and [a stateful example](../Specification/Probe.lean#L48-L86) |
-| How does `A` determine the reductions? | [ROWq](../Specification/Instantiation/Generators/MLWETrialSeparation.lean#L42-L43), [the other six reductions](../Specification/MLWE/Reductions/MLWEAdversaries.lean#L68-L77) and [the CPA and correctness trials](../Specification/Experiments/Generators.lean#L22-L42) |
+| How does `A` determine the reductions? | [ROWq](../Specification/Instantiation/Generators/MLWETrialSeparation.lean#L27-L28), [the other six reductions](../Specification/MLWE/Reductions/MLWEAdversaries.lean#L36-L45) and [the CPA and correctness trials](../Specification/Experiments/Generators.lean#L22-L42) |
 | What are the assumed bounds? | [Noise failure](../Specification/Experiments/Challenges.lean#L89-L100) and [three distinguishing experiments](../Specification/Experiments/Generators.lean#L73-L111) for each of [seven trials](RustSecurity.lean#L94-L96) |
-| What else appears on the right? | [Four hashed-MLWE gaps](../Specification/Experiments/Challenges.lean#L103-L152), the [rejection PRF distinguisher](../Specification/FO_MLKEM/TransformSecurity.lean#L53-L55) and the [query-dependent term](#source-contract) |
+| What else appears on the right? | [Four hashed-MLWE gaps](../Specification/Experiments/Challenges.lean#L103-L152), the [rejection PRF distinguisher](../Specification/FO_MLKEM/TransformSecurity.lean#L53) and the [query-dependent term](#source-contract) |
 
 [The probability equality](RustSecurity.lean#L28-L35) shows exactly what the transfer
 preserves. Lean also recovers the compact statements for [768](RustSecurity.lean#L120-L126)

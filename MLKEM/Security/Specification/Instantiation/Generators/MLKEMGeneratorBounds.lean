@@ -72,65 +72,33 @@ module Trials using (T : Trial) {
   };
 }
 
-@[fp_bound] theorem sampler_prf_fp : FVP.fvP (Sampler(Noise.PRF).vec) ≤ Noise.PRF.k.footprint := by
-  fp_module Noise.PRF.k
-
--- The guard reads the nonce from the unchanged local part of the state.
-macro "within_sampler" : tactic =>
-  `(tactic| (
-    run_tac Lean.Elab.Tactic.liftMetaTactic (stmtPredSplit ``StmtWithHoles.Within ·)
-    all_goals first
-      | (intro g σ h
-         simp_reads
-         rw [decide_eq_decide]
-         simp only [h]
-         exact Iff.rfl)
-      | within_lens))
-
-open Lean Elab Tactic in
-elab "fp_sampler " X:term : tactic => do
-  let close ← `(tactic| exact FVP.fvP_proc_le_of_within (X := $X) _
-    (by within_sampler) (by within_sampler))
-  FpModule.go close (← getMainGoal)
-
-@[fp_bound] theorem sampler_rf_fp : FVP.fvP (Sampler(Noise.RF).vec) ≤ Noise.RF.m.footprint := by
-  fp_sampler Noise.RF.m
-
-@[fp_bound] theorem direct_fp : FVP.fvP Direct.vec ≤ Noise.PRF.k.footprint := by
-  fp_module Noise.PRF.k
-
 theorem sampler_direct (s : Nat) (hs : s ≤ kvec) :
     equiv[ Sampler(Noise.PRF).vec ~ Direct.vec :
       ={arg, Noise.PRF.k} ∧ §arg{1} = s ==> ={res, Noise.PRF.k} ] := by
   intro a b m n h
   exact sampler_real s (Noise.PRF.k.get m) hs a b m n ⟨h.1,h.2,rfl⟩
 
--- Only the trial state needs framing across the first sampler call.
-open Lean Elab Tactic in
-elab "trial_call " T:ident h:term:max : tactic => withMainContext do
-    let g ← HoareSplit.hoareSplit 1 (← Lean.Elab.Tactic.getMainGoal)
-    let ty ← PRHLWp.prhlGoal g "trial_call"
-    let lhs ← ECCallEquiv.lastCallee (ty.getArg! 1)
-    let rhs ← ECCallEquiv.lastCallee (ty.getArg! 2)
-    let t ← Lean.Elab.Term.exprToSyntax lhs
-    let u ← Lean.Elab.Term.exprToSyntax rhs
-    Lean.Elab.Tactic.replaceMainGoal [g]
-    Lean.Elab.Tactic.evalTactic (← `(tactic| refine prhlStmt_seq_call_frame $h
-      (Module.Proc.frame_glob (M := $t) (FVP.fvP $T) (by fp_finite) (by fp_disjoint))
-      (Module.Proc.frame_glob (M := $u) (FVP.fvP $T) (by fp_finite) (by fp_disjoint)) ?_))
-
 declare module T <: Trial {-Noise.RF.m, -Noise.PRF.k}
 
-set_option ec.frameWrites false
+-- The sampler judgment already carries the key, so frame only the trial state.
+theorem trial_vec (s : Nat) (hs : s ≤ kvec) :
+    equiv[ Sampler(Noise.PRF).vec ~ Direct.vec :
+      ={arg, Noise.PRF.k, glob T} ∧ §arg{1} = s ==> ={res, Noise.PRF.k, glob T} ] := by
+  refine prhlProc_conseq_frame (sampler_direct s hs)
+    (Module.Proc.frame_module_glob T (by fp_disjoint))
+    (Module.Proc.frame_module_glob T (by fp_disjoint)) ?_ ?_
+  · ec_progress
+  · ec_progress
+
 theorem hs_real (mem : VariableAssignment) :
     Pr[ HS.IND(HS.PRGr,B_HS_KG(T)).main () @ &mem : §res ] =
     Pr[ Trials(T).real () @ &mem : §res ] := by
   byequiv; equiv_proc
   stmt_inline{1} 0; stmt_inline{1} 0
   stmt_wp; equiv_call (_ : True); equiv_rnd;
-  equiv_call (sampler_direct kvec le_rfl)
-  trial_call T (sampler_direct 0 (Nat.zero_le _))
-  ec_auto; ec_prep
+  equiv_call_frameless (trial_vec T kvec le_rfl)
+  equiv_call_frameless (trial_vec T 0 (Nat.zero_le _))
+  equiv_auto; ec_prep
   have he : HS.prg = gCoinsDS := rfl
   simp only [he]; grind
 
@@ -142,7 +110,8 @@ theorem kg_ideal (mem : VariableAssignment) :
   stmt_wp; equiv_call (_ : True); equiv_rnd;
   equiv_call (sampler_rf kvec le_rfl)
   equiv_call (sampler_rf 0 (Nat.zero_le _))
-  ec_auto; ec_prep
+  ec_globs
+  equiv_auto; ec_prep
   refine ⟨by simp [freshFrom,FMap.mem_empty], ?_⟩
   simp only [Nat.zero_add]
   grind
@@ -153,9 +122,9 @@ theorem hs_ideal (mem : VariableAssignment) :
   byequiv; equiv_proc
   stmt_inline{1} 0; stmt_inline{1} 0
   stmt_wp; equiv_call (_ : True); equiv_rnd;
-  equiv_call (sampler_direct kvec le_rfl)
-  trial_call T (sampler_direct 0 (Nat.zero_le _))
-  stmt_wp; equiv_rnd_dprod; ec_auto; ec_progress
+  equiv_call_frameless (trial_vec T kvec le_rfl)
+  equiv_call_frameless (trial_vec T 0 (Nat.zero_le _))
+  stmt_wp; equiv_rnd_dprod; equiv_auto; ec_progress
 
 omit p [Keccak] in
 theorem dRO_fst : (dRO >>= fun x => pure x.1) = srand := by
@@ -174,23 +143,20 @@ theorem kg_real (mem : VariableAssignment) :
   stmt_inline{1} 0; stmt_inline{1} 0
   stmt_swap{2} 2 -1
   stmt_wp; equiv_call (_ : True); equiv_rnd;
-  equiv_call (sampler_direct kvec le_rfl)
-  trial_call T (sampler_direct 0 (Nat.zero_le _))
-  equiv_rnd Prod.fst; ec_auto; ec_prep
+  equiv_call_frameless (trial_vec T kvec le_rfl)
+  equiv_call_frameless (trial_vec T 0 (Nat.zero_le _))
+  equiv_rnd Prod.fst; equiv_auto; ec_prep
   exact ⟨dRO_fst, by grind⟩
-
-@[fp_bound] theorem rf_oracle_fp : FVP.fvP Noise.RF ≤ Noise.RF.m.footprint := by
-  fp_sampler Noise.RF.m
 
 theorem last_rf :
     equiv[ Noise.RF.f ~ LastBlock.sample :
       §arg{1} = (2*kvec).toUInt8 ∧ freshFrom §Noise.RF.m{1} (kvec+kvec) ==>
       samplePolyCBD 2 §res{1} = §res{2} ] := by
   equiv_proc; stmt_rcondt{1} 1
-  · ec_auto; ec_prep
+  · intro σ; hoare_auto; ec_prep
     rename_i h
     exact h _ (by omega) le_rfl
-  · stmt_wp; equiv_rnd (samplePolyCBD 2); ec_auto; ec_prep
+  · stmt_wp; equiv_rnd (samplePolyCBD 2); equiv_auto; ec_prep
     exact ⟨rfl,fun _ => by simp [oget]⟩
 
 theorem enc_ideal (mem : VariableAssignment) :
@@ -202,7 +168,8 @@ theorem enc_ideal (mem : VariableAssignment) :
   equiv_call last_rf
   equiv_call (sampler_rf kvec le_rfl)
   equiv_call (sampler_rf 0 (Nat.zero_le _))
-  ec_auto; ec_prep
+  ec_globs
+  equiv_auto; ec_prep
   refine ⟨by simp [freshFrom,FMap.mem_empty], ?_⟩
   simp only [Nat.zero_add]
   grind
@@ -213,9 +180,9 @@ theorem enc_real (mem : VariableAssignment) :
   byequiv; equiv_proc
   stmt_inline{1} 0; stmt_inline{1} 0; stmt_inline{1} 2
   stmt_wp; equiv_call (_ : True); equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp
-  trial_call T (sampler_direct kvec le_rfl)
-  trial_call T (sampler_direct 0 (Nat.zero_le _))
-  ec_auto; ec_prep
+  equiv_call_frameless (trial_vec T kvec le_rfl)
+  equiv_call_frameless (trial_vec T 0 (Nat.zero_le _))
+  equiv_auto; ec_prep
   have hn : (2*kvec).toUInt8.toNat = 2*kvec := by
     have := kvec_le4
     simp only [Nat.toUInt8]
@@ -230,7 +197,7 @@ theorem mid_eq (h : EtaVals) (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_swap{1} 8 -7
   equiv_call (_ : True)
-  stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd Prod.fst; ec_auto; ec_prep
+  stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd Prod.fst; equiv_auto; ec_prep
   refine ⟨dRO_fst,?_⟩
   simp only [prgEnc, h.1, h.2]
   grind

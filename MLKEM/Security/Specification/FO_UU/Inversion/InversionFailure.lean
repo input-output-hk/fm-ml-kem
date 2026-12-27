@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 section
 declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
@@ -21,6 +15,7 @@ declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
   -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu}
 
 /- FO_UU.ec 638–673. Find the first incorrect decryption in game 3. -/
+set_option maxHeartbeats 650000 in
 module BUUCI using (H : T.Hash) : (PKE.CORR_ADV (pkey := pkey)
     (skey := pkey × skey) (plaintext := plaintext)) {
   proc find (pk : pkey, sk : pkey × skey) : plaintext {
@@ -56,7 +51,7 @@ attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 -- EC: proc;inline*;wp;rnd{1};wp.
 -- Relate the eager table loop before coupling the five samples.
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 4096 in
 theorem bound_bad2 (mem : VariableAssignment) :
     Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] ≤
@@ -67,14 +62,17 @@ theorem bound_bad2 (mem : VariableAssignment) :
   stmt_wp; equiv_rnd; equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_while (={l,m0} ∧ ={glob A} ∧ ¬ §H1.bad{1} ∧ §H2.merr{1} = none ∧
     ¬ §H2.invert{1} ∧ §J.RF.m{1} = FMap.empty)
-  · ec_auto; ec_progress
-  ec_auto; intros
+  · equiv_auto; ec_progress
+  equiv_auto; intros
   have hb := (is_lossless_iff_expected _).mp dbool_ll
   constructor
   · grind
+  intro _ _ _ _ hinv
   intros
   constructor
-  · grind [failed,c2m,m2c,oget]
+  · obtain ⟨⟨_, hm⟩, hg, hbad, herr, hi, hrf⟩ := hinv
+    simp only [hm, hg, Bool.eq_false_iff.mpr hbad, herr, Bool.eq_false_iff.mpr hi, hrf]
+    split_ifs <;> simp [failed, c2m, m2c, oget_some] <;> grind only
   intro r₁ g₁ r₂ g₂ hf
   refine ⟨hb, ?_⟩
   intro _ _ bad

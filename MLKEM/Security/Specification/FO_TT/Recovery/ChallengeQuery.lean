@@ -7,12 +7,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 omit [DecidableEq plaintext] [Inhabited pkey] [Inhabited skey] [Inhabited ciphertext] [Fintype plaintext] [Inhabited randomness] in
 theorem query_index (ro : FMap plaintext randomness) (m : plaintext)
@@ -54,18 +49,14 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 variable [Countable ciphertext]
 
 theorem count0 (hn : qH + qP = 0)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     hoare[ A(AdvH,AdvV).find :
       §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ∧ §RO.RO.m = FMap.empty ==>
       §RO.RO.m = FMap.empty ] := by
   -- EC: conseq ... (A_count (<:RO.RO) (<:O_AdvOW)) ...
   hoare_proc_to_stmt
   hoare_call (G3_count A_count)
-  ec_auto; ec_prep
+  hoare_auto; ec_prep
   intro r g h
   have he : (FMap.fdom (RO.RO.m.get g)).card = 0 := by have := h.2.2.2; omega
   apply (FMap.fmap_eqP _ _).mp
@@ -74,27 +65,19 @@ theorem count0 (hn : qH + qP = 0)
   simpa [FMap.mem_fdom,FMap.domE] using hh
 
 theorem G3_query_zero (mem : VariableAssignment) (hn : qH + qP = 0)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     Pr[ G3(A).main () @ &mem :
       dec (§PKEROM.OW_PCVA.sk).2 §PKEROM.OW_PCVA.cc = some §Gm.m ∧
       FMap.dom §RO.RO.m §Gm.m ] = 0 := by
   -- EC: byphoare => //; hoare. ... by call count0.
   apply Pr_zero_of_hoare
   hoare_proc; stmt_wp; hoare_call (count0 hn A_count)
-  stmt_inline*; ec_auto; ec_prep; grind [FMap.mem_empty]
+  stmt_inline*; hoare_auto; ec_prep; grind [FMap.mem_empty]
 
 -- Couple the guessed index after inlining the base recovery game.
 set_option maxHeartbeats 600000 in
 theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     Pr[ PAP1.Guess((Logged3 A)).main (()) @ &mem :
       phi3 §allGlobals (§res).2 ∧ (§res).1 = psi3 §allGlobals (§res).2 ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW_query(A)).main () @ &mem : §res ] := by
@@ -115,7 +98,7 @@ theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
   stmt_wp
   unfold phi3 psi3
   equiv_call_framed (G3_Adv_queryA A_count)
-  stmt_inline*; ec_auto; ec_prep
+  stmt_inline*; equiv_auto; ec_prep
   rintro r₁ g₁ r₂ g₂ ⟨sk,m,_⟩ ⟨_,_,sk',_⟩
     ⟨_,_,⟨_,_,ro,_⟩,cc,_,_,_,hc⟩ i _ ⟨⟨hd,hin⟩,rfl⟩
   have hh := query_index _ _ hc hin
@@ -125,11 +108,7 @@ theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
 /-- FO_TT.ec 1902–1952. The count argument alone suffices.
 At zero queries the oracle map stays empty, so no index is sampled. -/
 theorem G3_OW_CPA_query (mem : VariableAssignment)
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, RA)) :
     Pr[ G3(A).main () @ &mem :
       dec (§PKEROM.OW_PCVA.sk).2 §PKEROM.OW_PCVA.cc = some §Gm.m ∧
       FMap.dom §RO.RO.m §Gm.m ] ≤

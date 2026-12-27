@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -27,10 +21,9 @@ variable [Countable ciphertext]
 
 -- EC: byequiv : (H1.bad) => //. proc;inline *;rnd;wp.
 -- Relate the first failed decryption and the final recovery event.
+set_option maxHeartbeats 1300000 in
 theorem invert_event (mem : VariableAssignment)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, RA)) :
     |Pr[ Gm3(H2BOW(FunRO),UU2,A).main () @ &mem :
       recovered (§KEMROMx2.CCA.sk).1 §KEMROMx2.CCA.cstar §FunRO.f §RO2.RO.m ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ]| ≤
@@ -41,26 +34,26 @@ theorem invert_event (mem : VariableAssignment)
   stmt_inline*; stmt_wp; equiv_rnd; equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_while (={l,m} ∧ ={glob A} ∧ ={H1.bad,H2.merr,H2.invert,J.RF.m} ∧
     ¬ §H1.bad{2} ∧ ¬ §H2.invert{2} ∧ §H2.merr{2} = none)
-  · ec_auto; ec_progress
-  ec_auto; intros
+  · equiv_auto; ec_progress
+  equiv_auto; intros
   constructor
   · grind
+  intro _ _ _ _ hinv
   intros
   constructor
-  · simp [seen, candidates, m2c, oget]; grind
+  · obtain ⟨⟨_, hm⟩, hg, ⟨hb, he, hi, _⟩, hbad, hinvert, herr⟩ := hinv
+    simp [hm, hg, hb, he, hi, hbad, hinvert, herr, seen, candidates, m2c, oget_some]
   intro r₁ g₁ r₂ g₂ h _ _
   refine ⟨by rw [h.1], ?_⟩
   intro hn
   have hv := h.2 hn
   have hu := seen_unique hv.2.2.2
-  grind [recovered, m2c, oget]
+  grind only [recovered, m2c, oget_some]
 
 /-- FO_UU.ec 1047–1149. The one-way game and the inversion event agree
 up to a failure of correctness in game 3. -/
 theorem bound_invert (mem : VariableAssignment)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, RA)) :
     |Pr[ T.PKEROM.OW_PCVA(FunRO,T.TT,BUUOW).main () @ &mem : §res ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] := by

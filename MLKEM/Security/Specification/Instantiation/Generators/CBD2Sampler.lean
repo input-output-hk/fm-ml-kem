@@ -27,9 +27,9 @@ theorem sampler_real (s : Nat) (k : Seed) (hs : s ≤ kvec) :
     prefixEq §v{1} (noiseVec 2 k s) §i{1}) (kvec - §i{1})
   · while_ll_phoare
     intro σ
-    ec_auto
+    phoare_auto
   · intro σ z
-    ec_auto; ec_prep
+    hoare_auto; ec_prep
     rename_i pref hi
     refine ⟨⟨by omega, ?_⟩, by omega⟩
     intro j hj hji
@@ -43,7 +43,7 @@ theorem sampler_real (s : Nat) (k : Seed) (hs : s ≤ kvec) :
     · subst j
       simp only [hF, hn, noiseVec, Vector.getElem_ofFn, noise]
     · exact pref j hj (by omega)
-  ec_auto
+  equiv_auto
   rintro _ _ _ _ ⟨⟨rfl,rfl⟩,rfl,rfl⟩
   refine ⟨⟨rfl,rfl, Nat.zero_le _, by simp [prefixEq]⟩, ?_⟩
   rintro τ _ ⟨_,hk,hi,pref⟩ hn

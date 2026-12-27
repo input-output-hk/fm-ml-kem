@@ -4,7 +4,7 @@ import MLKEM.Security.Specification.Instantiation.MLWEFresh
 
 /-! MLKEMSecurity.ec, mlkem_spec_security. All games use the same
 adversary, query budget and initial memory. The internal MLWE slots
-are chosen fresh after fixing the adversary's footprint. -/
+are chosen fresh after fixing the adversary's global variables. -/
 
 set_option ec.strict true
 namespace MLKEM.Security.Specification.Formosa
@@ -21,7 +21,7 @@ open scoped TrialSeparation
 theorem mlkem_spec_security (h : EtaVals) (t : MatrixTotal) : Secure source := by
   intro qHK small A RA ha hg hr hu ht count ll priv mem f hs prf prem
   obtain ⟨cb,b1,b2,b3,b4,b5,b6,b7⟩ := prem
-  obtain ⟨slots,sep⟩ := fresh_slots hr.finite
+  obtain ⟨slots,sep⟩ := fresh_slots RA
   -- EC: have := mlkem_spec_security_pre A &m failprob (hsadv+prfadv) prfadv fp _ _ _ _ _ _ _ _ _ _ _ _ _ _ qHTv qHUv qHv qV0 qP0 qHCub qHClb Aqb All.
   apply mlkem_spec_security_pre slots t qHK small mem f hs prf cb A RA count ll priv sep
   unfold Private at priv

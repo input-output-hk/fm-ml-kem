@@ -30,8 +30,8 @@ private theorem setE {d : DecidableEq Query} : @FMap.set Query Reply d = update 
 
 section
 variable (A : Games.Adversary)
-  [Module.Declared A (fsk.footprint ⊔ fstar.footprint ⊔ fm.footprint ⊔
-    Games.Model.CCA.sk.footprint ⊔ Games.Model.CCA.cstar.footprint ⊔ Games.RO.RO.m.footprint)]
+  [Module.Declared A ({Lens.globalVarName fsk} ∪ {Lens.globalVarName fstar} ∪ {Lens.globalVarName fm} ∪
+    {Lens.globalVarName Games.Model.CCA.sk} ∪ {Lens.globalVarName Games.Model.CCA.cstar} ∪ {Lens.globalVarName Games.RO.RO.m})]
 
 theorem cca_eq (t : MatrixTotal) (qHK : ℕ) (mem : VariableAssignment) :
     Games.advantage source A mem = FO_UU.ccaAdvantage "MLKEM.FO" (parameters qHK) hPk A mem := by
@@ -42,10 +42,10 @@ theorem cca_eq (t : MatrixTotal) (qHK : ℕ) (mem : VariableAssignment) :
   equiv_call (_ : §Games.RO.RO.m{1} = §fm{2} ∧
     §Games.Model.CCA.cstar{1} = §fstar{2} ∧ §Games.Model.CCA.sk{1} = expand §fsk{2})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_inline*; stmt_sp; stmt_rcondt{1} 1
-      · ec_auto; ec_prep; simp [source, expand, checkDk]
-      · ec_auto; ec_prep
+      · intro σ; hoare_auto; ec_prep; simp [source, expand, checkDk]
+      · equiv_auto; ec_prep
         refine ⟨rfl, ?_⟩
         intro a _
         have dq : ∀ sk c, source.decQuery (expand sk) c = (decrypt sk.1.2 c, hPk sk.1.1) :=
@@ -58,8 +58,8 @@ theorem cca_eq (t : MatrixTotal) (qHK : ℕ) (mem : VariableAssignment) :
           reduceCtorEq, true_and, expand, dec_eq t, getE, setE]
         refine ⟨?_, trivial⟩
         split_ifs <;> rfl
-    · ec_auto
-  · equiv_proc; ec_auto; ec_prep
+    · equiv_auto
+  · equiv_proc; equiv_auto; ec_prep
     constructor
     · rfl
     · intros; grind
@@ -68,13 +68,12 @@ theorem cca_eq (t : MatrixTotal) (qHK : ℕ) (mem : VariableAssignment) :
       intros
       exact (keygen_eq t _ _).2.1
     · stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; equiv_rnd; stmt_wp
-      equiv_rnd; equiv_rnd (fun d => kg (prgKG d)); ec_auto; ec_prep
+      equiv_rnd; equiv_rnd (fun d => kg (prgKG d)); equiv_auto; ec_prep
       refine ⟨rfl, fun d => ⟨rfl, fun z => ⟨rfl, fun k b _ => ⟨rfl, fun m => ⟨rfl, fun kr _ => ?_⟩⟩⟩⟩⟩
       have eq : source.encQuery = fun pk m => (m, hPk pk) := rfl
       have e : FO_UU.enc (parameters qHK) = fun r pk m => encrypt pk m (prgEnc r) := rfl
       simp only [eq, e, (keygen_eq t d z).1, enc_eq t, FMap.mem_empty, not_false_eq_true,
         if_true, expand, getE, setE]
-      glob_simp
       simp only [true_and]
       rintro _ _ _ _ ⟨rfl, _⟩
       rfl
@@ -92,7 +91,6 @@ theorem mlkem_spec_security_pre (slots : String) (t : MatrixTotal) (qHK : ℕ)
       Games.advantage source adv mem ≤ bound qHK B mem f hs prf := by
   intro adv RA hA hg hr hu ht count ll priv sep hyb
   unfold Private at priv
-  obtain ⟨_, h⟩ := combineRestrictions hA priv
   rw [cca_eq(adv) t qHK mem]
   exact fo_cca slots qHK small mem f hs prf cb adv RA count ll sep hyb
 

@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 
@@ -58,15 +53,15 @@ theorem G2_corr_H (m : plaintext) :
       inv_G2_corr §Gm.log{2} §RO.RO.m{2} §PKEROM.OW_PCVA.sk{2} §Gm.bad_corr{2} §Gm.m{2} §Gm.r{2} ] := by
   -- EC: proc; if => //; 2: by skip => /> /#.
   equiv_proc; stmt_if
-  · ec_auto
-  · stmt_inline*; ec_auto; ec_prep
+  · ec_progress
+  · stmt_inline*; equiv_auto; ec_prep
     unfold inv_G2_corr incl at *
     split
     · grind [oget,FMap.get_setE,FMap.mem_set,FMap.domE]
     · rename_i h
       have := FMap.get_some RO_m₂ x₂ (not_not.mp h)
       grind [oget,FMap.get_setE,FMap.mem_set,FMap.domE]
-  · ec_auto; ec_prep
+  · equiv_auto; ec_prep
     unfold inv_G2_corr incl at *
     rename_i h fresh
     exact ⟨(h.1 x₂ (not_not.mp fresh)).symm.trans (FMap.get_some _ _ (not_not.mp fresh)), h⟩

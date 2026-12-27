@@ -1,23 +1,25 @@
-import MLKEM.Security.Specification.FO_UU.Simulation.SimulationState
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationStart
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationHash
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationDecrypt
+import MLKEM.Security.Specification.FO_UU.Oracles.EagerBound
 
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
-
+uu_variables
 
 /-! FO_UU.ec 428–504. Sample an independent challenge key and
 leave the challenge message out of the second oracle's table. -/
 
-module Gm3 using (H : KEMROMx2.Oracle_x2, S : KEMROMx2.Scheme, A : KEMROMx2.CCA_ADV) {
+moduletype IndependentExperiment {
+  proc main () -> Bool;
+  proc main_0adv () -> Bool;
+}
+
+set_option maxHeartbeats 700000 in
+module Gm3 using (H : KEMROMx2.Oracle_x2, S : KEMROMx2.Scheme, A : KEMROMx2.CCA_ADV) : IndependentExperiment {
   proc main () : Bool {
     var pk : pkey, k1 : key, k2 : key, b : Bool, b' : Bool, r : randomness, cm : ciphertext, nobias : Bool;
     H1.bad <- false;

@@ -8,13 +8,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -38,15 +32,15 @@ theorem owmod (mem : VariableAssignment) :
     equiv_ecall (owmod_guess §pk1{1})
     stmt_wp; equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
     equiv_while (={l,m0} ∧ ={glob A})
-    · ec_auto; ec_progress
-    ec_auto; intros
+    · equiv_auto; ec_progress
+    equiv_auto; intros
     constructor
     · grind
     intros
     constructor
     · grind [counted_empty]
     ec_progress
-  stmt_inline*; ec_auto; ec_progress
+  stmt_inline*; equiv_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_UU

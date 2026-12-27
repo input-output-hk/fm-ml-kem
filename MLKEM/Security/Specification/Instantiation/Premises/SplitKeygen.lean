@@ -103,7 +103,7 @@ theorem hs_corr_real (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_corr
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem hs_corr_ideal (mem : VariableAssignment) :
@@ -113,7 +113,7 @@ theorem hs_corr_ideal (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_corr
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem kg_corr_real (mem : VariableAssignment) :
@@ -123,7 +123,7 @@ theorem kg_corr_real (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_corr
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem kg_corr_ideal (mem : VariableAssignment) :
@@ -133,7 +133,7 @@ theorem kg_corr_ideal (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_corr
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 end
@@ -148,7 +148,7 @@ theorem hs_cpa_real (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_cpa
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem hs_cpa_ideal (mem : VariableAssignment) :
@@ -158,7 +158,7 @@ theorem hs_cpa_ideal (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_cpa
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem kg_cpa_real (mem : VariableAssignment) :
@@ -168,7 +168,7 @@ theorem kg_cpa_real (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_cpa
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 theorem kg_cpa_ideal (mem : VariableAssignment) :
@@ -178,7 +178,7 @@ theorem kg_cpa_ideal (mem : VariableAssignment) :
   stmt_inline{1} 1; stmt_inline{2} 1
   split_cpa
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   split_normalize
 
 end

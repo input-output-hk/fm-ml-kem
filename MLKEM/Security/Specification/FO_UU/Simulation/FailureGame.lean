@@ -1,22 +1,17 @@
 import MLKEM.Security.Specification.FO_UU.Simulation.SimulationGames
-import MLKEM.Security.Specification.FO_UU.Simulation.SimulationState
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationStart
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationHash
+import MLKEM.Security.Specification.FO_UU.Simulation.SimulationDecrypt
+import MLKEM.Security.Specification.FO_UU.Oracles.EagerBound
 
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
-
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
-
 
 -- EC: include H2(H) [-get1]; proc get1 = H.get.
 module H2B using (H : T.Hash) : KEMROMx2.Oracle_x2 {
@@ -38,6 +33,7 @@ declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
 
 /- FO_UU.ec 390–422. Expose the first incorrectly decrypted message
 to the correctness game. -/
+set_option maxHeartbeats 650000 in
 module BUUC using (H : T.Hash) : (PKE.CORR_ADV (pkey := pkey)
     (skey := pkey × skey) (plaintext := plaintext)) {
   proc find (pk : pkey, sk : pkey × skey) : plaintext {

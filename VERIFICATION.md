@@ -44,14 +44,18 @@ To regenerate the Lean models separately, see the
 After `lake build`, run these commands from the repository root with Python 3 installed.
 
 ```sh
+lake env lean tests/SecurityAdmissibility.lean
 lake env lean tests/Lossless.lean
 python3 tests/keccak.py
 LEAN_NUM_THREADS=2 lake env leanchecker -v MLKEM
 ```
 
-The first command checks nested oracle calls. The second runs 112 Keccak checks
-against Python’s `hashlib`. The last replays the compiled project modules with
-Lean’s kernel. All three commands should exit successfully, as in [CI](.github/workflows/lean.yml).
+The [admissibility test](tests/SecurityAdmissibility.lean) checks six sets of
+reserved variables and four properties of the adversary interface.
+[CI](.github/workflows/lean.yml) runs it separately because `lake build` only
+builds the library and its dependencies. The remaining commands check nested
+oracle calls, compare 112 Keccak results with Python’s `hashlib`, and replay
+the compiled modules with Lean’s kernel.
 
 ### Check the EasyCrypt proof index
 
@@ -76,6 +80,21 @@ files move. Review the report before changing the limits in
 
 This is a source-style check. The [statement review](MLKEM/Security/Specification/README.md#statement-review-for-768-and-1024)
 compares the assumptions and conclusions separately.
+
+## Manual check of the EasyCrypt restrictions
+
+When changing adversary or oracle restrictions, compare the Lean declarations
+with libjade using the pinned checkout above. This step requires `easycrypt`
+on `PATH`. The Lean CI job runs the proof index check without installing EasyCrypt.
+
+```sh
+python3 tests/security_restrictions.py .work/formosa-libjade
+```
+
+The script asks EasyCrypt to typecheck module applications using the original
+and translated exclusion lists in both directions. It also checks the outer
+declarations as source text. See the [security audit](SECURITY_FIDELITY.md#public-exclusions)
+for the scope differences the test expects.
 
 ## Results
 

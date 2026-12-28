@@ -41,6 +41,8 @@ jobs:
             proofs/mlkem/spec/properties
       - name: Check proof fidelity and EasyCrypt links
         run: python3 scripts/check_fidelity.py --formosa .work/formosa-libjade
+      - name: Check adversary admissibility and oracle restrictions
+        run: lake env lean tests/SecurityAdmissibility.lean
       - name: Check nested oracle calls
         run: lake env lean tests/Lossless.lean
       - name: Check Keccak against hashlib

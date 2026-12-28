@@ -171,13 +171,18 @@ absolute rejection PRF gap and 2(2q + 2) / 2²⁵⁶.
 
 ## Reproduce the checks
 
-Run from the built ML-KEM checkout with EasyCrypt on PATH and a Git
-checkout of the pinned libjade revision containing `proofs/mlkem/security`
-and the three specification files above.
+The Lean CI job checks the six sets and four interface properties after
+`lake build`. To run the same check locally, use
 
 ```sh
-LEAN_NUM_THREADS=2 lake env lean -j2 tests/SecurityAdmissibility.lean
-python3 tests/security_restrictions.py /path/to/formosa-libjade
+lake env lean tests/SecurityAdmissibility.lean
+```
+
+The comparison with libjade is a [manual check](VERIFICATION.md#manual-check-of-the-easycrypt-restrictions).
+It requires EasyCrypt on `PATH` and the pinned libjade checkout.
+
+```sh
+python3 tests/security_restrictions.py .work/formosa-libjade
 ```
 
 The Lean check took 24.67 s using cached imports. The six set equalities

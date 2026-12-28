@@ -14,16 +14,15 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- When the challenge fails to decrypt, no query can set the inversion flag.
 set_option maxHeartbeats 1500000 in
 theorem G2_G3_failure
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     equiv[ A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) ~
       A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) :
       ={H1.bad,H2.invert,H2.mtgt,KEMROMx2.CCA.cstar,KEMROMx2.CCA.sk} ∧
@@ -34,8 +33,7 @@ theorem G2_G3_failure
   equiv_proc_to_stmt
   equiv_call (_ : §H1.bad, ={glob A} ∧ False, ={H1.bad,H2.invert,H2.mtgt,KEMROMx2.CCA.cstar,KEMROMx2.CCA.sk} ∧
       §H1.bad{1} ∧ §KEMROMx2.CCA.cstar{2} ≠ none ∧
-      some §H2.mtgt{2} ≠ dec (§KEMROMx2.CCA.sk{2}).1.2 (oget §KEMROMx2.CCA.cstar{2}))
-  case ll => exact A_ll
+      some §H2.mtgt{2} ≠ dec (§KEMROMx2.CCA.sk{2}).1.2 (oget §KEMROMx2.CCA.cstar{2})) (lossless := A_ll)
   case pre => equiv_auto; ec_progress
   case oracle =>
     equiv_proc; stmt_sp; stmt_if

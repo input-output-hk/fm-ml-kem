@@ -1,3 +1,4 @@
+import MLKEM.Security.Specification.FO_UU.CCA.Restrictions
 import MLKEM.Security.Specification.FO_UU.IndependentKey.IndependentBound
 import MLKEM.Security.Specification.FO_UU.IndependentKey.IndependentTransition
 import MLKEM.Security.Specification.FO_UU.Inversion.InversionBound
@@ -25,10 +26,7 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf}
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A uuState]
 
 -- Check the two clones of RO.m through named globals before applying the
 -- finite-oracle comparison. Both correctness reductions use the same state.
@@ -40,7 +38,7 @@ noncomputable def owGlobals : Finset VariableName :=
   corrGlobals ∪ (by ec_region H2BOWMod.crd, H2BOWMod.mf)
 
 -- All three reductions leave the first oracle private.
-theorem eager_region : RestrictedRegion (globalsOfModule A ∪ owGlobals)
+theorem eager_region : Disjoint (globalsOfModule A ∪ owGlobals)
     (by ec_region RO1.RO.m, RO1.FRO.m, FunRO.f) := by fp_disjoint
 
 local instance : Module.Declared BUUC (by ec_region RO1.RO.m, RO1.FRO.m, FunRO.f) :=
@@ -75,17 +73,15 @@ theorem corr_goal_eagerOW [Countable randomness] (mem : VariableAssignment) :
 end
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A uuState]
+variable (Z : Module.Varset) [Module.Declared Z uuState]
 
 variable [Countable ciphertext]
 
 /-- FO_UU.conclusion_cca_pre with both correctness reductions and the
 one-way reduction using the ordinary random oracle. -/
 theorem conclusion_cca_pre [Countable randomness] (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
       |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] -
         Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +
@@ -126,16 +122,15 @@ to eager sampling. They allow weaker state exclusions than the complete
 proof above. Both are checked independently by the security audit. -/
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A counterVars]
+variable (Z : Module.Varset) [Module.Declared Z counterVars]
 
 variable [Countable ciphertext]
 
 /-- First part of FO_UU.conclusion_cca_pre. The last term still needs
 the one-way reduction and the eager oracles still need removal. -/
 theorem cca_to_inversion [Countable randomness] (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
       |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] -
         Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +
@@ -155,17 +150,15 @@ theorem cca_to_inversion [Countable randomness] (mem : VariableAssignment)
 end
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A inversionVars]
+variable (Z : Module.Varset) [Module.Declared Z inversionVars]
 
 variable [Countable ciphertext]
 
 /-- FO_UU.conclusion_cca_pre before removing eager sampling.
 The three reduction games still use FunRO. -/
 theorem cca_to_eager_ow [Countable randomness] (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
       |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] -
         Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +

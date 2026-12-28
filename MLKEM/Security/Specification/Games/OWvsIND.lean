@@ -187,7 +187,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         phoare_hoare
         hoare_call maxsize
         hoare_auto
-        hoare_trivial
+        apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
       byequiv_bad
@@ -203,14 +203,14 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     case post => ec_progress; all_goals simp_all [bad]
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => hoare_trivial
-    case first_notE => phoare_hoare; hoare_trivial
+    case invariant => exact hoareStmt_true _ _
+    case first_notE => phoare_hoare; simp only [not_not]; exact hoareStmt_true _ _
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp
     case second_E =>
       -- EC: by rnd; [auto => /> *; apply boundl => /# | move=> _; rewrite /eps_msg; smt(MFinT.card_gt0)].
-      phoare_rnd_bound
-      exact boundl _ MAX max_ge0
+      phoare_auto; intros; simp only [indicatorE_mul_fold]
+      exact EC.expected_le_of_mu_le (boundl _ MAX max_ge0)
     all_goals try (unfold eps_msg; positivity)
   -- EC: by proc;inline*;wp;call(:true);rnd;wp;call(:true);wp;rnd;rnd;wp;call(:true);auto.
   have right : Pr[ CPA_R(S,Bowl(A)).main () @ &m : §res ∧ ¬ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] =
@@ -236,7 +236,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         phoare_hoare
         hoare_call maxsize
         hoare_auto
-        hoare_trivial
+        apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
       byequiv_bad
@@ -250,14 +250,14 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     stmt_swap 3 4
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => hoare_trivial
-    case first_notE => phoare_hoare; hoare_trivial
+    case invariant => exact hoareStmt_true _ _
+    case first_notE => phoare_hoare; simp only [not_not]; exact hoareStmt_true _ _
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp
     case second_E =>
       -- EC: by rnd; [auto => /> *; apply boundl => /# | move=> _; rewrite /eps_msg; smt(MFinT.card_gt0)].
-      phoare_rnd_bound
-      exact boundl _ MAX max_ge0
+      phoare_auto; intros; simp only [indicatorE_mul_fold]
+      exact EC.expected_le_of_mu_le (boundl _ MAX max_ge0)
     all_goals try (unfold eps_msg; positivity)
   -- EC: last by smt().
   rw [add_sub_add_left_eq_sub]

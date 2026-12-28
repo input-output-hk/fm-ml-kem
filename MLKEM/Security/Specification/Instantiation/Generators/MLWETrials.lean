@@ -1,6 +1,9 @@
 import MLKEM.Security.Specification.Instantiation.Generators.MLWEPackedTrials
 
 /-! Relate the coefficient-domain trials to MLWE_PKE_Hash. -/
+-- The split generator proofs normalize the ring inputs to coefficient vectors.
+register_simp_attr mlkem_trial
+
 set_option ec.strict true
 namespace MLKEM.Security.Specification.Formosa
 open GaudisCrypt GaudisCrypt.EC Security.Specification Security.Specification.Rq Models.Gaudi

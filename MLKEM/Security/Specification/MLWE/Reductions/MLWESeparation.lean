@@ -23,18 +23,13 @@ uu_variables
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
 section
-declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu,
-  -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
-
-variable [hu : RestrictedRegion RA uuState]
-  [ht : RestrictedRegion RA ttState]
+variable (A : KEMROM.CCA_ADV) [Module.Declared A adapterState]
+  [hu : Module.Declared A uuState]
 
 variable (slots : String) {n : ℕ} {R seed : Type} [Inhabited R] [Inhabited seed]
 
-variable [hm : RestrictedRegion RA corrCoins(n, R, seed, slots)]
+variable [hm : Module.Declared A corrCoins(n, R, seed, slots)]
 
-variable [Countable ciphertext]
 attribute [local instance] adapter_declared
 
 include hm
@@ -54,7 +49,7 @@ theorem RCI_declared : Module.Declared RCI corrCoins(n, R, seed, slots) := by
   unfold RCI K_BUUCI
   fp_disjoint
 
-theorem RCorr_declared : Module.Declared RCorr corrCoins(n, R, seed, slots) := by
+theorem RCorr_declared [Module.Declared A ttState] : Module.Declared RCorr corrCoins(n, R, seed, slots) := by
   unfold RCorr K_RecoveryCorr RecoveryCorr RecoveryAdversary
   fp_disjoint
 

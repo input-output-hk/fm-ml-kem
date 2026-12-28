@@ -45,20 +45,24 @@ theorem PBound (G : Game) (phi : VariableAssignment → tres → Prop)
   phoare_proc
   phoare_seq 1 : (phi §allGlobals §o) (Pr[ G.main (x0) @ &m : phi §allGlobals §res ])
     (1 / (card : ℝ)) (Pr[ G.main (x0) @ &m : ¬ phi §allGlobals §res ]) 0 True
-  case invariant => hoare_trivial
+  case invariant => exact hoareStmt_true _ _
   -- EC: call (: (glob G) = (glob G){m} /\ x = x0 ==> phi (glob G) res).
   -- EC: bypr=> &m0 @/p [#] eq_globs ->. byequiv ... by proc true.
   -- With the whole memory fixed both probability expressions coincide.
   case first_E =>
     phoare_call (?spec : phoare[ G.main (x) : §allGlobals = m ∧ §x = x0 ==> phi §allGlobals §res ] =
       (ENNReal.ofReal (Pr[ G.main (x0) @ &m : phi §allGlobals §res ])))
-    · phoare_skip_globals
+    · rw [phoareStmt_skip_iff]
+      intro σ h
+      simp_all [Lens.set_get]
     · bypr; rintro _ _ ⟨rfl, rfl⟩; rfl
   -- Supply the complementary mass explicitly without assuming total mass one.
   case first_notE =>
     phoare_call (?negSpec : phoare[ G.main (x) : §allGlobals = m ∧ §x = x0 ==> ¬ phi §allGlobals §res ] =
       (ENNReal.ofReal (Pr[ G.main (x0) @ &m : ¬ phi §allGlobals §res ])))
-    · phoare_skip_globals
+    · rw [phoareStmt_skip_iff]
+      intro σ h
+      simp_all [Lens.set_get]
     · bypr; rintro _ _ ⟨rfl, rfl⟩; rfl
   -- EC: rnd (pred1 (psi (glob G) o)); skip=> /> &m0 hphi.
   -- EC: by rewrite duniform1E psi_in_indices.

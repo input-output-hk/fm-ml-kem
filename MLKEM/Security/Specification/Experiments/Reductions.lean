@@ -31,16 +31,13 @@ def Applies (qHK : ℤ)
     (P : KEMROM.CCA_ADV → Finset VariableName →
       Security.Specification.Reductions pkey skey plaintext ciphertext → Prop) : Prop :=
   ∀ (A : KEMROM.CCA_ADV) (RA : Finset VariableName)
-    [Module.Declared A adapterState]
-    [Module.ECGlob A RA]
-    [RestrictedRegion RA adapterState]
-    [RestrictedRegion RA uuState]
-    [RestrictedRegion RA ttState],
+    (state : AdversaryState A RA),
   (∀ (H0 <: KHash {-CountH.c_h,-RA}),
       ∀ (D <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountH.c_h,-RA}),
       hoare[ A(CountK(H0),D).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) →
   (∀ (H0 <: KHash {-RA}), ∀ (D <: KDec {-RA}),
       islossless D.dec → islossless H0.get → islossless A(H0,D).guess) →
+  with_adversary state =>
   P A RA {
     rowq := T.Base.BOWp(T.BasePKE,T.AdvOW_query(K_BUUOWMod))
     row := ROW

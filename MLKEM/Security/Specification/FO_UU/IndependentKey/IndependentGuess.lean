@@ -14,16 +14,15 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- Three callbacks on each side preserve the tables away from the challenge.
 set_option maxHeartbeats 3200000 in
 theorem G2_G3_guess
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     equiv[ A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) ~
       A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) :
       ={H2.invert} ∧ (¬ §H2.invert{2} → ={arg} ∧ ={glob A} ∧ ={FunRO.f, KEMROMx2.CCA.sk,KEMROMx2.CCA.cstar,H2.mtgt,H2.invert,H1.bad,H2.merr} ∧
@@ -36,8 +35,7 @@ theorem G2_G3_guess
   equiv_call (_ : §H2.invert, ={glob A} ∧ ={FunRO.f, KEMROMx2.CCA.sk,KEMROMx2.CCA.cstar,H2.mtgt,H2.invert,H1.bad,H2.merr} ∧
       §KEMROMx2.CCA.cstar{2} ≠ none ∧
       some §H2.mtgt{2} = dec (§KEMROMx2.CCA.sk{2}).1.2 (oget §KEMROMx2.CCA.cstar{2}) ∧
-      offTarget §KEMROMx2.CCA.cstar{2} §H2.mtgt{2} §UU2.lD{1} §UU2.lD{2} §RO2.RO.m{1} §RO2.RO.m{2}, ={H2.invert})
-  case ll => exact A_ll
+      offTarget §KEMROMx2.CCA.cstar{2} §H2.mtgt{2} §UU2.lD{1} §UU2.lD{2} §RO2.RO.m{1} §RO2.RO.m{2}, ={H2.invert}) (lossless := A_ll)
   case pre => equiv_auto; ec_progress; grind only
   -- EC: proc;sp;if;1:by auto. inline {1} 1;inline {2} 1.
   case oracle =>

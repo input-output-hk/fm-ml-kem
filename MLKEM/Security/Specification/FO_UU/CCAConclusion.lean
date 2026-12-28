@@ -17,31 +17,28 @@ uu_variables
 
 attribute [local instance] ow_declared
 
-section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf} with glob RA
+-- The two source restrictions together cover the correctness games.
+local instance {M : Type 1} [IsModule M] {B : M}
+    [Module.Declared B uuState] [Module.Declared B ttState] :
+    Module.Declared B corrState := by fp_disjoint
 
-variable [hFull : RestrictedRegion RA ttState]
+section
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A uuState]
+variable (Z : Module.Varset) [Module.Declared Z uuState]
+
+variable [hFull : Module.Declared A ttState] [hz : Module.Declared Z ttState]
 
 variable [Countable ciphertext] [Countable randomness] [Countable pkey] [Countable skey]
 
-include params hFull in
-private theorem correctness_restriction : RestrictedRegion RA
-    restrictions {-T.CO1.pk, -T.CO1.sk, -T.CO1.i, -T.CO1.bad, -T.CO1.queried, -T.CO1.counter,
-      -T.CountO.c_h, -T.CountO.c_cvo, -T.CountO.c_pco, -T.RO.RO.m, -T.RO.FRO.m} := by
-  fp_disjoint
-
-include hFull
+include hFull hz
 
 /-- FO_UU.ec 1451–1512. The first CCA bound retains the base recovery experiment
 for an adversary that selects a query. -/
 theorem conclusion (mem : VariableAssignment)
     (qh : qH = qHT + qHU + 1) (v0 : qV = 0) (p0 : qP = 0)
     (hc : qH + 1 = qHC) (small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : CCAx2Count(A, RA))
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_count : CCAx2Count(A, Z))
+    (A_ll : CCAx2Lossless(A, Z)) :
 
     |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
       |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] - Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +
@@ -56,9 +53,8 @@ theorem conclusion (mem : VariableAssignment)
       ((qHT + qHU + 1 : ℤ) : ℝ) *
         Pr[ T.Base.OW_CPA(T.BasePKE,T.AdvOW_query(BUUOWMod)).main () @ &mem : §res ] +
       2 * T.Base.eps_msg := by
-  haveI hT := correctness_restriction (cloneName := cloneName) (params := params) (RA := RA)
   have concuu := cca_to_base_correctness mem (by omega) small A_count A_ll
-  have owcca := (recovery_buuowmod (hT := hFull) mem qh v0 p0 hc small A_count A_ll).1
+  have owcca := (recovery_buuowmod (hT := hFull) (hZ := hz) mem qh v0 p0 hc small A_count A_ll).1
   linarith only [concuu, owcca]
 
 /-- FO_UU.ec 1516–1573. The two-oracle KEM CCA advantage is bounded by two
@@ -66,8 +62,8 @@ base CPA advantages, four correctness terms, the PRF gap and message guessing. -
 theorem conclusion_cpa (mem : VariableAssignment)
     (qh : qH = qHT + qHU + 1) (v0 : qV = 0) (p0 : qP = 0)
     (hc : qH + 1 = qHC) (small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : CCAx2Count(A, RA))
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_count : CCAx2Count(A, Z))
+    (A_ll : CCAx2Lossless(A, Z)) :
 
     |Pr[ KEMROMx2.CCA(KEMROMx2.RO_x2(RO1.RO.asRO,RO2.RO.asRO),UU,A).main () @ &mem : §res ] - 1/2| ≤
       2 * |Pr[ T.Base.CPA(T.BasePKE,T.Base.OWvsIND.Bowl(T.Base.OWvsIND.BL(T.AdvOW(BUUOWMod)))).main () @ &mem : §res ] - 1/2| +
@@ -81,9 +77,8 @@ theorem conclusion_cpa (mem : VariableAssignment)
       Pr[ T.Base.Correctness_Adv(T.BasePKE,T.Base.BOWp(T.BasePKE,T.AdvOW(BUUOWMod))).main () @ &mem : §res ] +
       |Pr[ J.IND(J.PRF,D).main () @ &mem : §res ] - Pr[ J.IND(J.RF,D).main () @ &mem : §res ]| +
       2 * ((qHT + qHU + 2 : ℤ) : ℝ) * T.Base.eps_msg := by
-  haveI hT := correctness_restriction (cloneName := cloneName) (params := params) (RA := RA)
   have concuu := cca_to_base_correctness mem (by omega) small A_count A_ll
-  have owcca := (recovery_buuowmod (hT := hFull) mem qh v0 p0 hc small A_count A_ll).2
+  have owcca := (recovery_buuowmod (hT := hFull) (hZ := hz) mem qh v0 p0 hc small A_count A_ll).2
   linarith only [concuu, owcca]
 
 end

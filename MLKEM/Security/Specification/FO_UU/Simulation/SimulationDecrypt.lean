@@ -8,6 +8,9 @@ open scoped Classical
 
 uu_variables
 
+noncomputable abbrev simulationVars : Finset VariableName := by
+  ec_region KEMROMx2.CCA.sk, KEMROMx2.CCA.cstar, RO1.RO.m, RO1.FRO.m, RO2.RO.m, J.PRF.k, J.RF.m,
+    FunRO.f, UU2.lD, H1.bad, H2.merr, H2.invert, H2.mtgt
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 

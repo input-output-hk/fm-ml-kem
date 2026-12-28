@@ -8,6 +8,11 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev queryVars : Finset VariableName :=
+  validityVars ∪ (by
+    ec_region O_AdvOW.pk, Base.OW_CPA.pk, Base.OW_CPA.sk, Base.OW_CPA.m, Base.OW_CPA.m',
+      Base.OW_CPA.cc)
+
 theorem RO_count (c : ℤ) :
     equiv[ RO.RO.get (x) ~ RO.RO.get (x) :
       ={x,RO.RO.m} ∧ ((FMap.fdom §RO.RO.m{1}).card : ℤ) = c ==>
@@ -18,15 +23,13 @@ theorem RO_count (c : ℤ) :
   · omega
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A queryVars]
+variable (Z : Module.Varset) [Module.Declared Z queryVars]
 
 variable [Countable ciphertext]
 
 theorem G3_count
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ A(AdvH,AdvV).find :
       §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ∧ §RO.RO.m = FMap.empty ==>
       §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ∧

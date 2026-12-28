@@ -1,4 +1,5 @@
 import MLKEM.Security.Specification.Probability.HybridShift
+import GaudisCrypt.Logic.ECModuleTactics
 import GaudisCrypt.Logic.ECCallFrame
 import GaudisCrypt.Logic.PHoareRnd
 import GaudisCrypt.Logic.PHoareConseqProc
@@ -11,9 +12,12 @@ variable {input output inleaks outleaks outputA : Type}
   [Inhabited input] [Inhabited output] [Inhabited inleaks] [Inhabited outleaks]
   [Inhabited outputA] (cloneName : String) (params : Params)
 
+noncomputable abbrev hybridVars (Ob : Orclb) : Finset VariableName := by
+  ec_region Count.c, HybOrcl.l, HybOrcl.l0, Ob
+
 set_option hygiene false in
-scoped macro "HybridLossless(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (Ob0 <: Orclb {-$region}), ∀ (O <: Orcl {-$region}), islossless O.orcl →
+scoped macro "HybridLossless(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (Ob0 <: Orclb {-$adv,-$extra}), ∀ (O <: Orcl {-$adv,-$extra}), islossless O.orcl →
     islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
     islossless $adv:ident(Ob0,O).main)
 
@@ -21,7 +25,8 @@ variable [Countable input] [Countable inleaks]
 
 section
 declare module Ob <: Orclb {-Count.c, -HybOrcl.l, -HybOrcl.l0}
-declare module A <: AdvOrclb {-Count.c, -HybOrcl.l, -HybOrcl.l0, -Ob} with glob RA
+variable (A : AdvOrclb) [Module.Declared A (hybridVars Ob)]
+variable (Z : Module.Varset) [Module.Declared Z (hybridVars Ob)]
 
 /-- Hybrid.ec, lines 301–341. For Hybrid_restr it suffices to retain the
 agreement when the right run uses at most q calls. Once its counter exceeds
@@ -31,7 +36,7 @@ theorem WRq_GRA_equiv
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : HybridLossless(A, RA)) :
+    (A_ll : HybridLossless(A, Z)) :
     equiv[ HybGameFixed(A,Ob,R(Ob)).work (x) ~ Rn(Ob,A).main () :
       ={glob A, glob Ob} ∧ §x{1} = q - 1 ==>
         (§Count.c{2} ≤ q → ={glob A, glob Ob, res} ∧ §HybOrcl.l{1} = §Count.c{2}) ] := by
@@ -40,8 +45,7 @@ theorem WRq_GRA_equiv
   stmt_inline*{2}
   equiv_call (_ : q < §Count.c,
     ={glob Ob} ∧ §HybOrcl.l0{1} = q - 1 ∧ §HybOrcl.l{1} = §Count.c{2} ∧ 0 ≤ §HybOrcl.l{1},
-    True)
-  case ll => exact A_ll
+    True) (lossless := A_ll)
   case pre => have := q_ge0; equiv_auto; ec_progress
   all_goals try assumption
   case oracle =>
@@ -83,7 +87,7 @@ theorem WRq_GRA (mem : VariableAssignment)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : HybridLossless(A, RA))
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ]) :
     Pr[ HybGameFixed(A,Ob,R(Ob)).work (q-1) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ Rn(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] := by
@@ -96,7 +100,7 @@ theorem Hybrid0 (mem : VariableAssignment)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : HybridLossless(A, RA))
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ])
     (hz : q = 0) :
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] =

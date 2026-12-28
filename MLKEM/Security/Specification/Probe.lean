@@ -25,8 +25,8 @@ theorem probe_instance (impl : Operations) (src : Secure impl) :
       Premises R mem failprob hsadv prfadv →
       Games.advantage impl Probe mem ≤ bound 1 R mem failprob hsadv prfadv := by
   have H := src 1 (by norm_num)
-  unfold FO_UU.Applies FO_UU.adapterState at H
-  have applied := H(Probe, (∅))
+  unfold FO_UU.Applies at H
+  have applied := H Probe ∅ (by constructor <;> fp_disjoint)
   refine ⟨_, applied ?_ ?_ (by unfold Private; fp_disjoint)⟩
   · intro H0 _ D _
     clear applied H src
@@ -55,8 +55,8 @@ theorem stateful_probe_instance (impl : Operations) (src : Secure impl) :
       Premises R mem failprob hsadv prfadv →
       Games.advantage impl StatefulProbe mem ≤ bound 1 R mem failprob hsadv prfadv := by
   have H := src 1 (by norm_num)
-  unfold FO_UU.Applies FO_UU.adapterState at H
-  have applied := H(StatefulProbe, (by ec_region StatefulProbe.parity))
+  unfold FO_UU.Applies at H
+  have applied := H StatefulProbe (by ec_region StatefulProbe.parity) (by constructor <;> fp_disjoint)
   refine ⟨_, applied ?_ ?_ (by unfold Private; fp_disjoint)⟩
   · intro H0 _ D _
     clear applied H src

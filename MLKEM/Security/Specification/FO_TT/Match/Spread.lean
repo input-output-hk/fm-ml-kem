@@ -49,7 +49,7 @@ module Selected : Hybrid0.Orcl {
 }
 
 section
-declare module HA <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RA
+variable (HA : Hybrid0.AdvOrclb) [Module.Declared HA matchVars]
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
 theorem HA_gamma (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(HA(Orclb,Selected)).main () @ &mem :

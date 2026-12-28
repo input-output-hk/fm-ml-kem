@@ -8,11 +8,13 @@ open scoped Classical
 
 tt_variables
 
-section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk} with glob RA
+noncomputable abbrev challengeVars : Finset VariableName :=
+  validityVars ∪ (by
+    ec_region O_AdvOW.pk)
 
+section
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A challengeVars]
+variable (Z : Module.Varset) [Module.Declared Z challengeVars]
 
 variable [Countable ciphertext]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
@@ -20,7 +22,7 @@ attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 -- The up-to-bad coupling generates three sets of oracle obligations.
 set_option maxHeartbeats 1500000 in
 theorem G2_G3 (mem : VariableAssignment)
-    (A_ll : PCVALossless(A, RA)) :
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ G2.main () @ &mem : §res ] ≤
     Pr[ G3(A).main () @ &mem : §res ] +
       Pr[ G3(A).main () @ &mem :
@@ -33,8 +35,7 @@ theorem G2_G3 (mem : VariableAssignment)
     ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk} ∧
         incl §RO.RO.m{2} §RO.RO.m{1} ∧
         covered §Gm.m{2} §RO.RO.m{2} §RO.RO.m{1} ∧
-        (§PKEROM.OW_PCVA.sk{1}).1 = §O_AdvOW.pk{2} ∧ §RO.RO.m{2} = §Gm.log{1}, ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk})
-  case ll => exact A_ll
+        (§PKEROM.OW_PCVA.sk{1}).1 = §O_AdvOW.pk{2} ∧ §RO.RO.m{2} = §Gm.log{1}, ={Gm.m, PKEROM.OW_PCVA.cc, PKEROM.OW_PCVA.sk}) (lossless := A_ll)
   case oracle =>
     equiv_proc; stmt_inline*; equiv_auto; ec_prep; grind
   case oracle =>

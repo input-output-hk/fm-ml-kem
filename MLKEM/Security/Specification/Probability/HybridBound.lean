@@ -20,7 +20,8 @@ clone MLKEM.Security.Specification.Means as M with
 
 section
 declare module Ob <: Orclb {-Count.c, -HybOrcl.l, -HybOrcl.l0}
-declare module A <: AdvOrclb {-Count.c, -HybOrcl.l, -HybOrcl.l0, -Ob} with glob RA
+variable (A : AdvOrclb) [Module.Declared A (hybridVars Ob)]
+variable (Z : Module.Varset) [Module.Declared Z (hybridVars Ob)]
 
 
 /-- The selected index is local to Rand. Swap the two counter writes
@@ -73,7 +74,7 @@ theorem Hybrid_restr (mem : VariableAssignment)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : HybridLossless(A, RA))
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ]) :
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] -
     Pr[ Rn(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] =

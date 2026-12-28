@@ -13,16 +13,15 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- Three callbacks on each side carry the cache relation and failure flag.
 set_option maxHeartbeats 3200000 in
 theorem G1_G2_guess
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     equiv[ A(H1,KEMROMx2.CCA.O(H1,UU1RF)).guess (pk,c,k) ~
       A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) :
       ={H1.bad} ∧ (¬ §H1.bad{2} → ={arg} ∧ ={glob A} ∧ ={FunRO.f, KEMROMx2.CCA.cstar, KEMROMx2.CCA.sk, H1.bad} ∧
@@ -33,8 +32,7 @@ theorem G1_G2_guess
   equiv_proc_to_stmt
   equiv_call (_ : §H1.bad, ={glob A} ∧ ={FunRO.f, KEMROMx2.CCA.cstar, KEMROMx2.CCA.sk, H1.bad} ∧
       consistent (§KEMROMx2.CCA.sk{2}).1 §FunRO.f{2} §J.RF.m{1} §RO2.RO.m{1}
-        §RO2.RO.m{2} §UU2.lD{2}, ={H1.bad})
-  case ll => exact A_ll
+        §RO2.RO.m{2} §UU2.lD{2}, ={H1.bad}) (lossless := A_ll)
   case pre => equiv_auto; ec_progress; grind only
   case oracle =>
     equiv_proc; stmt_sp; stmt_if

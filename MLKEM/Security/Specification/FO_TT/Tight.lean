@@ -8,14 +8,13 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev tightVars : Finset VariableName :=
+  listVars ∪ (by
+    ec_region CO1.pk, CO1.sk, CO1.counter, CO1.i, CO1.queried, CO1.bad)
+
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc, -Orclb1.bad, -H_bad_.c,
-  -Base.OWL_CPA.pk, -Base.OWL_CPA.sk, -Base.OWL_CPA.m, -Base.OWL_CPA.cc, -Base.OWL_CPA.l,
-  -Base.OWvsIND.Bowl.m0, -Base.OWvsIND.Bowl.m1, -Base.OWvsIND.Bowl.pk, -Base.OWvsIND.Bowl.l,
-  -Base.BOWp.m''} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A listVars]
+variable (Z : Module.Varset) [Module.Declared Z listVars]
 
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
@@ -26,8 +25,8 @@ attribute [local ec_random] kg_ll randd_ll
 set_option maxHeartbeats 550000 in
 set_option synthInstance.maxSize 2048 in
 theorem pre_conclusion_cpa (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     2 * |Pr[ Base.CPA(BasePKE,Base.OWvsIND.Bowl(Base.OWvsIND.BL(AdvOW(A)))).main () @ &mem : §res ] - 1/2| +
     2 * |Pr[ Base.CPA(BasePKE,Base.OWvsIND.Bowl(AdvOWL_query(A))).main () @ &mem : §res ] - 1/2| +
@@ -51,13 +50,8 @@ theorem pre_conclusion_cpa (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_
 end
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc, -Orclb1.bad, -H_bad_.c,
-  -Base.OWL_CPA.pk, -Base.OWL_CPA.sk, -Base.OWL_CPA.m, -Base.OWL_CPA.cc, -Base.OWL_CPA.l,
-  -Base.OWvsIND.Bowl.m0, -Base.OWvsIND.Bowl.m1, -Base.OWvsIND.Bowl.pk, -Base.OWvsIND.Bowl.l,
-  -Base.BOWp.m'', -CO1.pk, -CO1.sk, -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A tightVars]
+variable (Z : Module.Varset) [Module.Declared Z tightVars]
 
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
@@ -70,8 +64,8 @@ correctness games, the spread term and uniform-message guessing. -/
 theorem conclusion_cpa (mem : VariableAssignment) (gamma : ℝ)
     (counts : qH + qP + 1 = qHC) (small : qHC < (Fintype.card plaintext : ℤ) - 1)
     (gs : gamma_spread_ok gamma)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     2 * |Pr[ Base.CPA(BasePKE,Base.OWvsIND.Bowl(Base.OWvsIND.BL(AdvOW(A)))).main () @ &mem : §res ] - 1/2| +
     2 * |Pr[ Base.CPA(BasePKE,Base.OWvsIND.Bowl(AdvOWL_query(A))).main () @ &mem : §res ] - 1/2| +

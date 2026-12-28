@@ -25,12 +25,8 @@ end
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
 section
-declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu,
-  -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
-
-variable [hu : RestrictedRegion RA uuState]
-  [ht : RestrictedRegion RA ttState]
+variable (A : KEMROM.CCA_ADV) [Module.Declared A adapterState]
+  [hu : Module.Declared A uuState] [ht : Module.Declared A ttState]
 
 -- EC: reduction modules of Security768.ec and Security1024.ec.
 noncomputable abbrev ROW : T.Base.CORR_ADV :=
@@ -44,6 +40,7 @@ noncomputable abbrev RIND : T.Base.Adversary :=
 noncomputable abbrev ROWLq : T.Base.Adversary :=
   T.Base.OWvsIND.Bowl(T.AdvOWL_query(K_BUUOWMod))
 
+omit ht
 theorem row_ll : islossless ROW.find := by islossless
 theorem rind_choose_ll : islossless RIND.choose := by islossless
 theorem rowl_choose_ll : islossless ROWLq.choose := by islossless

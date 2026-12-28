@@ -1,3 +1,4 @@
+import GaudisCrypt.Logic.ECGoals
 import MLKEM.Security.Specification.Instantiation.Generators.MLWETrials
 
 /-! MLKEMSecurity.ec, B_HS_KG, B_PRF_KG and B_PRF_ENC.
@@ -67,119 +68,87 @@ theorem rf_vec :
   equiv_proc; sim
 
 -- Move the algebraic challenger inputs back to coefficient vectors.
-macro "split_normalize" : tactic => `(tactic| (
-  have he : MLWE_PKE_Hash.prg_enc mlwe = fun r => liftEnc (prgEnc r) := rfl
-  have hp : MLWE_PKE_Hash.pk_encode mlwe = fun v => pkEncode v.1 (alg2poly v.2) := rfl
-  have hsk : MLWE_PKE_Hash.sk_encode mlwe = fun s => skEncode (alg2poly s) := rfl
-  have hc : MLWE_PKE_Hash.c_encode mlwe =
-      fun v => (encodeU (alg2poly v.1), encodeV (polyr2poly v.2)) := rfl
-  have hmsg : MLWE_PKE_Hash.m_encode mlwe = fun m => poly2polyr (decode1 m) := rfl
-  have hh : MLWE_PKE_Hash.H mlwe = fun a => poly2almat (matrix a) := rfl
-  have hk : MLWE_PKE_Hash.pk_decode mlwe =
-      fun pk => (pk.2, poly2alg (invnttv (decode12Vec pk.1))) := rfl
-  have hd : MLWE_PKE_Hash.drand mlwe = srand := rfl
-  simp +contextual only [hd, he, true_and, liftEnc, liftKG, decrypt_eq, hsk, hp, hc, hmsg, hh, hk, encrypt, kg,
-    ← poly2almat_trmx, ← poly2alg_mmul, ← poly2alg_add, ← poly2alg_dot, ← addE, poly2algK, poly2polyrK]
-  grind))
+theorem mlwe_prg_enc : MLWE_PKE_Hash.prg_enc mlwe = fun r => liftEnc (prgEnc r) := rfl
 
-macro "split_corr" : tactic => `(tactic| (
-  stmt_inline{1} 3; stmt_inline{2} 3
-  stmt_inline{1} 3; stmt_inline{1} 3; stmt_inline{1} 4; stmt_inline{1} 4
-  stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; stmt_wp))
+theorem mlwe_pk_encode : MLWE_PKE_Hash.pk_encode mlwe = fun v => pkEncode v.1 (alg2poly v.2) := rfl
 
-macro "split_cpa" : tactic => `(tactic| (
-  stmt_inline{1} 3; stmt_inline{2} 3
-  stmt_inline{1} 3; stmt_inline{1} 3; stmt_inline{1} 4
-  stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
-  stmt_wp; equiv_rnd; stmt_wp))
+theorem mlwe_sk_encode : MLWE_PKE_Hash.sk_encode mlwe = fun s => skEncode (alg2poly s) := rfl
+
+theorem mlwe_c_encode : MLWE_PKE_Hash.c_encode mlwe =
+    fun v => (encodeU (alg2poly v.1), encodeV (polyr2poly v.2)) := rfl
+
+theorem mlwe_m_encode : MLWE_PKE_Hash.m_encode mlwe = fun m => poly2polyr (decode1 m) := rfl
+
+theorem mlwe_H : MLWE_PKE_Hash.H mlwe = fun a => poly2almat (matrix a) := rfl
+
+theorem mlwe_pk_decode : MLWE_PKE_Hash.pk_decode mlwe =
+    fun pk => (pk.2, poly2alg (invnttv (decode12Vec pk.1))) := rfl
+
+theorem mlwe_drand : MLWE_PKE_Hash.drand mlwe = srand := rfl
+
+attribute [mlkem_trial] mlwe_drand mlwe_prg_enc true_and liftEnc liftKG decrypt_eq
+  mlwe_sk_encode mlwe_pk_encode mlwe_c_encode mlwe_m_encode mlwe_H mlwe_pk_decode
+  encrypt kg poly2algK poly2polyrK
+attribute [mlkem_trial ←] poly2almat_trmx poly2alg_mmul poly2alg_add poly2alg_dot addE
 
 section
 variable (slots : String) (A : Corr) [Module.Declared A (coinState slots)] [Module.Declared A noiseState]
 
-theorem hs_corr_real (mem : VariableAssignment) :
+set_option maxHeartbeats 1600000 in
+theorem keygen_corr (mem : VariableAssignment) :
     Pr[ HS.IND(HS.PRGr,B_HS_KG(DC_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ HS.IND(HS.PRGr,Formosa.B_HS_KG(DC(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_corr
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem hs_corr_ideal (mem : VariableAssignment) :
+    Pr[ HS.IND(HS.PRGr,Formosa.B_HS_KG(DC(A))).main () @ &mem : §res ] ∧
     Pr[ HS.IND(HS.PRGi,B_HS_KG(DC_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ HS.IND(HS.PRGi,Formosa.B_HS_KG(DC(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_corr
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem kg_corr_real (mem : VariableAssignment) :
+    Pr[ HS.IND(HS.PRGi,Formosa.B_HS_KG(DC(A))).main () @ &mem : §res ] ∧
     Pr[ PRFGames.IND(Noise.PRF,(B_PRF_KG DC_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_KG DC(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_corr
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem kg_corr_ideal (mem : VariableAssignment) :
+    Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_KG DC(A))).main () @ &mem : §res ] ∧
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_KG DC_KG(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.RF,(Formosa.B_PRF_KG DC(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_corr
-  equiv_call rf_vec; equiv_call rf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    byequiv; equiv_proc
+    stmt_inline{1} 1; stmt_inline{2} 1
+    stmt_inline{1} 3; stmt_inline{2} 3
+    stmt_inline{1} 3; stmt_inline{1} 3; stmt_inline{1} 4; stmt_inline{1} 4
+    stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; stmt_wp
+  -- Only the ideal PRF experiment uses the random function.
+  on_goals 1, 2, 3 => equiv_call prf_vec; equiv_call prf_vec
+  on_goals 4 => equiv_call rf_vec; equiv_call rf_vec
+  all_goals
+    ec_globs; stmt_inline*; equiv_auto; ec_prep
+    simp +contextual only [mlkem_trial]
+    grind
 
 end
 
 section
 variable (slots : String) (A : CPA) [Module.Declared A (coinState slots)] [Module.Declared A noiseState]
 
-theorem hs_cpa_real (mem : VariableAssignment) :
+set_option maxHeartbeats 1600000 in
+theorem keygen_cpa (mem : VariableAssignment) :
     Pr[ HS.IND(HS.PRGr,B_HS_KG(D_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ HS.IND(HS.PRGr,Formosa.B_HS_KG(D(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_cpa
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem hs_cpa_ideal (mem : VariableAssignment) :
+    Pr[ HS.IND(HS.PRGr,Formosa.B_HS_KG(D(A))).main () @ &mem : §res ] ∧
     Pr[ HS.IND(HS.PRGi,B_HS_KG(D_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ HS.IND(HS.PRGi,Formosa.B_HS_KG(D(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_cpa
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem kg_cpa_real (mem : VariableAssignment) :
+    Pr[ HS.IND(HS.PRGi,Formosa.B_HS_KG(D(A))).main () @ &mem : §res ] ∧
     Pr[ PRFGames.IND(Noise.PRF,(B_PRF_KG D_KG(slots,A))).main () @ &mem : §res ] =
-    Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_KG D(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_cpa
-  equiv_call prf_vec; equiv_call prf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
-
-theorem kg_cpa_ideal (mem : VariableAssignment) :
+    Pr[ PRFGames.IND(Noise.PRF,(Formosa.B_PRF_KG D(A))).main () @ &mem : §res ] ∧
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_KG D_KG(slots,A))).main () @ &mem : §res ] =
     Pr[ PRFGames.IND(Noise.RF,(Formosa.B_PRF_KG D(A))).main () @ &mem : §res ] := by
-  byequiv; equiv_proc
-  stmt_inline{1} 1; stmt_inline{2} 1
-  split_cpa
-  equiv_call rf_vec; equiv_call rf_vec
-  ec_globs; stmt_inline*; equiv_auto; ec_prep
-  split_normalize
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    byequiv; equiv_proc
+    stmt_inline{1} 1; stmt_inline{2} 1
+    stmt_inline{1} 3; stmt_inline{2} 3
+    stmt_inline{1} 3; stmt_inline{1} 3; stmt_inline{1} 4
+    stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
+    stmt_wp; equiv_rnd; stmt_wp
+  -- Only the ideal PRF experiment uses the random function.
+  on_goals 1, 2, 3 => equiv_call prf_vec; equiv_call prf_vec
+  on_goals 4 => equiv_call rf_vec; equiv_call rf_vec
+  all_goals
+    ec_globs; stmt_inline*; equiv_auto; ec_prep
+    simp +contextual only [mlkem_trial]
+    grind
 
 end
 

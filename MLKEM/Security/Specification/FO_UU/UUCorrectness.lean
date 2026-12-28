@@ -57,7 +57,7 @@ theorem correctness [Countable randomness] (mem : VariableAssignment)
   -- EC: have := correctness B_UC &m _ _ _; 1: by smt().
   refine (correctness_rel mem).trans ?_
   have hc' : T.qHC = 0 := hc
-  have h := T.correctness(B_UC, (∅)) mem (by change qHC < _; omega)
+  have h := T.correctness(B_UC, (Module.varset ∅)) mem (by change qHC < _; omega)
     (by intro O _; hoare_proc; hoare_auto; ec_prep; omega)
     (by intro H _ _; islossless)
   rw [hc', Int.cast_zero, zero_add, one_mul] at h

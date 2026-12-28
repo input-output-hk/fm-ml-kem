@@ -36,17 +36,4 @@ theorem prhlProc_and_hoare_right {s t : ProcedureSignature}
       (by rw [m₂]; exact hl.satisfies hP)
   exact ⟨μ, m₁, m₂, fun w hw => ⟨sat w hw, hQ w hw⟩⟩
 
-/-- EC's procedure consequence with a Hoare fact on the left or on both sides.
-The explicit target strips Lean annotations before the pinned Gaudi tactic
-inspects the judgment. Gaudi then checks both implications. -/
-macro "equiv_conseq " h:term:max ppSpace colGt l:term:max ppSpace colGt r:term:max : tactic =>
-  `(tactic| (
-    change prhlProc _ _ _ _
-    equiv_conseq (prhlProc_and_hoare_right (prhlProc_and_hoare_left $h $l) $r)))
-
-macro "equiv_conseq " h:term:max ppSpace colGt l:term:max : tactic =>
-  `(tactic| (
-    change prhlProc _ _ _ _
-    equiv_conseq (prhlProc_and_hoare_left $h $l)))
-
 end GaudisCrypt

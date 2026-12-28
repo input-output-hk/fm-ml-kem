@@ -9,18 +9,13 @@ open scoped Classical
 tt_variables
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc, -Orclb1.bad, -H_bad_.c,
-  -Base.OWL_CPA.pk, -Base.OWL_CPA.sk, -Base.OWL_CPA.m, -Base.OWL_CPA.cc, -Base.OWL_CPA.l,
-  -Base.OWvsIND.Bowl.m0, -Base.OWvsIND.Bowl.m1, -Base.OWvsIND.Bowl.pk, -Base.OWvsIND.Bowl.l,
-  -Base.BOWp.m''} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A listVars]
+variable (Z : Module.Varset) [Module.Declared Z listVars]
 
 variable [Countable ciphertext]
 
 theorem AdvOWL_size
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ AdvOWL_query(A).find : True ==> ((§res).length : ℤ) ≤ qH + qP ] := by
   -- EC: proc;inline *;rnd;conseq (:_ ==> card (fdom RO.RO.m) <= qH + qP).
   hoare_proc; stmt_inline 0; stmt_inline 0

@@ -4,7 +4,7 @@ defaultTargets = ["MLKEM"]
 [[require]]
 name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "c8be13da796e46fc2603cde5181aa3cbd9814b19"
+rev = "98ff6bf767f76813659c80beadb215a80d6e876d"
 
 # Override the example-only dependency after Gaudí so Lake uses our MLKEM root.
 [[require]]

@@ -17,7 +17,8 @@ private theorem slot_fresh (R : Finset VariableName) (w : VariableName)
 
 theorem fresh_slots [Models.Gaudi.Params] (RA : Finset VariableName) :
     ∃ slots, Separated slots RA := by
-  refine ⟨freshName RA.toList, ⟨?_⟩⟩
+  refine ⟨freshName RA.toList, ?_⟩
+  unfold Separated
   simp only [Finset.disjoint_union_right, Finset.disjoint_singleton_right]
   repeat' constructor
   all_goals exact slot_fresh RA _ (by simp)

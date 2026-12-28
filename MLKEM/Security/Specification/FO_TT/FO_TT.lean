@@ -201,8 +201,8 @@ scoped macro "tt_variables" : command =>
       (pkey := pkey) (skey := skey) (ciphertext := ciphertext)))
 
 set_option hygiene false in
-scoped macro "CorrCount(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (O <: RO.RO_T {-$region, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
+scoped macro "CorrCount(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: RO.RO_T {-$adv,-$extra, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
     hoare[ $adv:ident(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
 
 end MLKEM.Security.Specification.FO_TT

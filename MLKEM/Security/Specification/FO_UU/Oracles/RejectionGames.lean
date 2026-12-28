@@ -46,16 +46,16 @@ module CountHx2 using (H : KEMROMx2.POracle_x2) : KEMROMx2.POracle_x2 {
 }
 
 set_option hygiene false in
-scoped macro "CCAx2Count(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-$region}),
-    ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-$region}),
+scoped macro "CCAx2Count(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-$adv,-$extra}),
+    ∀ (V <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountHx2.c_ht,-CountHx2.c_hu,-$adv,-$extra}),
     hoare[ $adv:ident(CountHx2(H),V).guess : §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
       §CountHx2.c_ht ≤ qHT ∧ §CountHx2.c_hu ≤ qHU ])
 
 set_option hygiene false in
-scoped macro "CCAx2Lossless(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (H <: KEMROMx2.POracle_x2 {-$region}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-    (key := key)) {-$region}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+scoped macro "CCAx2Lossless(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (H <: KEMROMx2.POracle_x2 {-$adv,-$extra}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+    (key := key)) {-$adv,-$extra}), islossless O.dec → islossless H.get1 → islossless H.get2 →
     islossless $adv:ident(H,O).guess)
 
 module UU1 using (PRFO : J.PRF_Oracles, H : KEMROMx2.POracle_x2) : (KEM.Scheme (pkey := pkey)

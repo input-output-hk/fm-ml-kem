@@ -13,15 +13,9 @@ uu_variables
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
 section
-declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu,
-  -KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar, -KEMROM.CCA.sk, -KEMROM.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.FRO.m, -RO2.RO.m} with glob RA
+variable (A : KEMROM.CCA_ADV) [Module.Declared A adapterState]
+  [hu : Module.Declared A uuState]
 
-variable [hu : RestrictedRegion RA uuState]
-  [ht : RestrictedRegion RA ttState]
-
-variable [hm : RestrictedRegion RA ({Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k})]
-variable [Countable ciphertext]
 attribute [local instance] adapter_declared
 
 noncomputable abbrev ROWq : T.Base.CORR_ADV :=
@@ -30,7 +24,7 @@ noncomputable abbrev ROWq : T.Base.CORR_ADV :=
 section
 variable (slots : String) {n : ℕ} {R seed : Type} [Inhabited R] [Inhabited seed]
 
-variable [hc : RestrictedRegion RA corrCoins(n, R, seed, slots)]
+variable [hc : Module.Declared A corrCoins(n, R, seed, slots)]
 include hc
 theorem ROWq_declared : Module.Declared ROWq corrCoins(n, R, seed, slots) := by
   unfold ROWq K_BUUOWMod
@@ -40,11 +34,14 @@ end
 
 -- The seven reductions share a region disjoint from the noise oracles.
 set_option maxHeartbeats 1600000
-include hm
-local notation "trialGlobals" => (RA ∪ adapterGlobals ∪ owGlobals ∪ ttState)
+local notation "trialGlobals" => (globalsOfModule A ∪ adapterGlobals ∪ owGlobals ∪ ttState)
 local notation "noiseGlobals" => ({Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k})
 
-theorem trial_noise : RestrictedRegion trialGlobals noiseGlobals := by fp_disjoint
+variable [hm : Module.Declared A noiseGlobals]
+include hm
+
+omit [Module.Declared A adapterState] hu in
+theorem trial_noise : Disjoint trialGlobals noiseGlobals := by fp_disjoint
 
 theorem ROWq_noise : Module.Declared ROWq noiseGlobals := by
   unfold ROWq K_BUUOWMod
@@ -66,7 +63,7 @@ theorem RCI_noise : Module.Declared RCI noiseGlobals := by
   unfold RCI K_BUUCI
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RCorr_noise : Module.Declared RCorr noiseGlobals := by
+theorem RCorr_noise [Module.Declared A ttState] : Module.Declared RCorr noiseGlobals := by
   unfold RCorr K_RecoveryCorr RecoveryCorr RecoveryAdversary
   exact declared_of_region trialGlobals (r := trial_noise)
 

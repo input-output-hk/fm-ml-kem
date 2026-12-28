@@ -19,13 +19,16 @@ variable [p : Models.Gaudi.Params]
 open scoped TrialSeparation
 
 theorem mlkem_spec_security (h : EtaVals) (t : MatrixTotal) : Secure source := by
-  intro qHK small A RA ha hg hr hu ht count ll priv mem f hs prf prem
+  intro qHK small A RA state count ll priv mem f hs prf prem
   obtain ⟨cb,b1,b2,b3,b4,b5,b6,b7⟩ := prem
   obtain ⟨slots,sep⟩ := fresh_slots RA
   -- EC: have := mlkem_spec_security_pre A &m failprob (hsadv+prfadv) prfadv fp _ _ _ _ _ _ _ _ _ _ _ _ _ _ qHTv qHUv qHv qV0 qP0 qHCub qHClb Aqb All.
-  apply mlkem_spec_security_pre slots t qHK small mem f hs prf cb A RA count ll priv sep
+  apply mlkem_spec_security_pre slots t qHK small mem f hs prf cb A RA state count ll priv sep
   unfold Private at priv
+  obtain ⟨ha, hu, ht⟩ := state.declarations
+  haveI := state.excludes priv
   unfold Separated at sep
+  haveI := state.excludes sep
   -- MLKEMSecurity.ec 1841–1854 applies kg_prg_bound and then enc_prg_bound.
   -- Each Lean hybrid below combines the two bounds for one reduction.
   refine ⟨?_,?_,?_,?_,?_,?_,?_⟩

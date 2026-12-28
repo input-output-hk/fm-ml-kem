@@ -72,19 +72,23 @@ theorem invert_get :
     (if assoc lD₂ (enc (f₂ m₂) sk₂.1.1 m₂) ≠ none then
       oget (assoc lD₂ (enc (f₂ m₂) sk₂.1.1 m₂)) else a)
 
+noncomputable abbrev counterVars : Finset VariableName :=
+  simulationVars ∪ (by ec_region CountHx2.c_ht) ∪ (by ec_region CountHx2.c_hu)
+
+noncomputable abbrev inversionVars : Finset VariableName :=
+  counterVars ∪ (by ec_region T.PKEROM.OW_PCVA.sk) ∪ (by ec_region T.PKEROM.OW_PCVA.cc)
+
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A inversionVars]
+variable (Z : Module.Varset) [Module.Declared Z inversionVars]
 
 variable [Countable ciphertext]
 
 -- EC: wp;call(:H1.bad, ... , ={H1.bad}).
 -- Couple the three callbacks while no correctness failure has occurred.
 set_option maxHeartbeats 3200000 in
-theorem invert_guess (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
+theorem invert_guess (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-A,-Z}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
+      (key := key)) {-A,-Z}), islossless O.dec → islossless H.get1 → islossless H.get2 →
       islossless A(H,O).guess) :
     equiv[ A(H2BOW(FunRO),KEMROMx2.CCA.O(H2BOW(FunRO),UU2)).guess (pk,c,k) ~
       A(H2(FunRO),KEMROMx2.CCA.O(H2(FunRO),UU2)).guess (pk,c,k) :
@@ -103,8 +107,7 @@ theorem invert_guess (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KE
       §KEMROMx2.CCA.cstar{2} = some (m2c §H2.mtgt{2} (§KEMROMx2.CCA.sk{2}).1 §FunRO.f{2}) ∧
       dec (§KEMROMx2.CCA.sk{2}).1.2 (oget §KEMROMx2.CCA.cstar{2}) = some §H2.mtgt{2} ∧
       seen §H2.mtgt{2} (§KEMROMx2.CCA.sk{2}).1.1 (oget §KEMROMx2.CCA.cstar{2})
-        §FunRO.f{2} §RO2.RO.m{2} §H2.invert{2}, ={H1.bad})
-  case ll => exact A_ll
+        §FunRO.f{2} §RO2.RO.m{2} §H2.invert{2}, ={H1.bad}) (lossless := A_ll)
   case pre => equiv_auto; ec_progress; grind only
   case oracle =>
     equiv_proc; stmt_sp; stmt_if

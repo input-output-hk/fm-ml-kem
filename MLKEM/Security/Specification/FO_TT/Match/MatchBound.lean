@@ -7,8 +7,12 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev matchVars : Finset VariableName := by
+  ec_region RO.RO.m, Orclb1.bad, RO.FRO.m, H_bad_.c
+
 section
-declare module HA <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RA
+variable (HA : Hybrid0.AdvOrclb) [Module.Declared HA matchVars]
+variable (Z : Module.Varset) [Module.Declared Z matchVars]
 variable [Countable randomness] [Countable pkey] [Countable skey] [Countable ciphertext]
 
 attribute [local ec_random] randd_ll dout_ll
@@ -16,7 +20,7 @@ attribute [local ec_random] randd_ll dout_ll
 -- This proof includes both oracle comparisons and the four up-to-bad callbacks.
 set_option maxHeartbeats 900000 in
 theorem HA_bad1 (mem : VariableAssignment)
-    (HA_ll : ∀ (Ob <: Hybrid0.Orclb {-RA}), ∀ (O <: Hybrid0.Orcl {-RA}),
+    (HA_ll : ∀ (Ob <: Hybrid0.Orclb {-HA,-Z}), ∀ (O <: Hybrid0.Orcl {-HA,-Z}),
       islossless O.orcl → islossless Ob.leaks → islossless Ob.orclL → islossless Ob.orclR →
       islossless HA(Ob,O).main) :
     Pr[ HA(Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] ≤
@@ -59,8 +63,7 @@ theorem HA_bad1 (mem : VariableAssignment)
   byequiv
   equiv_proc_to_stmt; stmt_inline{2} 0; stmt_wp
   -- EC: wp; call (: Orclb1.bad, ={glob Orclb}).
-  equiv_call (_ : §Orclb1.bad, ={RO.RO.m}, True)
-  case ll => exact HA_ll
+  equiv_call (_ : §Orclb1.bad, ={RO.RO.m}, True) (lossless := HA_ll)
   case pre => equiv_auto; ec_progress
   case oracle =>
     equiv_proc; stmt_inline*; stmt_wp; equiv_rnd

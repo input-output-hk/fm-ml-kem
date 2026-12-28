@@ -9,9 +9,8 @@ open scoped Classical
 tt_variables
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A validityVars]
+variable (Z : Module.Varset) [Module.Declared Z validityVars]
 
 variable [Countable ciphertext] [Countable pkey] [Countable skey]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
@@ -20,15 +19,15 @@ set_option maxHeartbeats 600000 in
 /-- FO_TT.ec 1265–1306. Gaudi needs a bound on the state of the
 constructed adversary and countable game types for the hybrid theorem. -/
 theorem G0_G1 (mem : VariableAssignment)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ Hybrid0.Ln(Orclb,G0).main () @ &mem : §res ] =
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * (Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] -
         Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.R(Orclb)).main () @ &mem : §res ]) := by
   apply sub_eq_iff_eq_add'.mp
   -- EC: have /= /# := Hybrid_restr Orclb G0 _ _ _ _ _ &m (fun _ _ _ r => r).
-  refine Hybrid0.Hybrid_restr(Orclb, G0, (RA ∪ globalsOfModule G0)) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
+  refine Hybrid0.Hybrid_restr(Orclb, G0, (Module.varset (by ec_region A, Z))) mem (fun _ _ r => r) ?_ ?_ ?_ ?_ ?_
   · -- EC: by islossless.
     islossless
   · islossless
@@ -45,8 +44,8 @@ theorem G0_G1 (mem : VariableAssignment)
 variable [Countable randomness]
 
 theorem OW_PCVA_G1 (mem : VariableAssignment)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * (Pr[ Hybrid0.HybGame(G0,Orclb,Hybrid0.L(Orclb)).main () @ &mem : §res ] -

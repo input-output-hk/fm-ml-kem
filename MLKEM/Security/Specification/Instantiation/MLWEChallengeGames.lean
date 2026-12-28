@@ -90,8 +90,8 @@ theorem fo_cca (slots : String) (qHK : ℕ) (small : 2 * (qHK : ℤ) + 2 < (2 : 
       FO_UU.ccaAdvantage "MLKEM.FO" (parameters qHK) hPk adv mem ≤ bound qHK B mem f hs prf := by
   rw [failure_eq] at cb
   have hh := algebraic_cca slots qHK small mem f (hs + prf) prf cb
-  intro adv RA hA hg hr hu ht count ll sep hyb
-  have hb := hh adv RA count ll sep hyb
+  intro adv RA state count ll sep hyb
+  have hb := hh adv RA state count ll sep hyb
   refine hb.trans (le_of_eq ?_)
   rw [bound, mlweGaps_eq, mlweGaps_eq]
   ring

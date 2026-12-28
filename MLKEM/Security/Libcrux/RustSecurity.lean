@@ -57,7 +57,7 @@ theorem libcrux768_secure_expanded
     (A : Games.Hash ×ₘ DecOracle →ₘ
       (KEM.Adversary (pkey := PublicKey) (key := Seed) (ciphertext := Ciphertext)))
     (RA : Finset VariableName) (state : AdversaryState A RA)
-    (privateState : RestrictedRegion RA ({Lens.globalVarName Games.RO.RO.m} ∪
+    (privateState : Disjoint RA ({Lens.globalVarName Games.RO.RO.m} ∪
       {Lens.globalVarName Games.Model.CCA.sk} ∪ {Lens.globalVarName Games.Model.CCA.cstar} ∪
       {Lens.globalVarName Noise.PRF.k} ∪ {Lens.globalVarName Noise.RF.m}))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
@@ -110,19 +110,18 @@ theorem libcrux768_secure_expanded
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
-  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro small count ll failure k1 k2 k3 k4 k5 k6 k7
   have H := libcrux768_secure qHK small
   unfold FO_UU.Applies at H
-  exact H A RA count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
+  exact H A RA state count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
 
 /-- Recover the compact contract from the probability statement alone. -/
 theorem libcrux768_compact :
     Secure (rust Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params768)) := by
-  intro qHK small A RA ha hg hr hu ht count ll priv m f hs prf prem
+  intro qHK small A RA state count ll priv m f hs prf prem
   obtain ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩ := prem
-  exact libcrux768_secure_expanded A RA ⟨ha, hg, hr, hu, ht⟩ priv qHK m f hs prf
+  exact libcrux768_secure_expanded A RA state priv qHK m f hs prf
     small count ll failure k1 k2 k3 k4 k5 k6 k7
 
 end
@@ -135,7 +134,7 @@ theorem libcrux1024_secure_expanded
     (A : Games.Hash ×ₘ DecOracle →ₘ
       (KEM.Adversary (pkey := PublicKey) (key := Seed) (ciphertext := Ciphertext)))
     (RA : Finset VariableName) (state : AdversaryState A RA)
-    (privateState : RestrictedRegion RA ({Lens.globalVarName Games.RO.RO.m} ∪
+    (privateState : Disjoint RA ({Lens.globalVarName Games.RO.RO.m} ∪
       {Lens.globalVarName Games.Model.CCA.sk} ∪ {Lens.globalVarName Games.Model.CCA.cstar} ∪
       {Lens.globalVarName Noise.PRF.k} ∪ {Lens.globalVarName Noise.RF.m}))
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
@@ -188,19 +187,18 @@ theorem libcrux1024_secure_expanded
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
-  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro small count ll failure k1 k2 k3 k4 k5 k6 k7
   have H := libcrux1024_secure qHK small
   unfold FO_UU.Applies at H
-  exact H A RA count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
+  exact H A RA state count ll privateState m failprob hsadv prfadv ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩
 
 /-- Recover the compact contract from the probability statement alone. -/
 theorem libcrux1024_compact :
     Secure (rust Equivalence.Libcrux.SHA3.hashAgreement (@matrixTotal params1024)) := by
-  intro qHK small A RA ha hg hr hu ht count ll priv m f hs prf prem
+  intro qHK small A RA state count ll priv m f hs prf prem
   obtain ⟨failure, k1, k2, k3, k4, k5, k6, k7⟩ := prem
-  exact libcrux1024_secure_expanded A RA ⟨ha, hg, hr, hu, ht⟩ priv qHK m f hs prf
+  exact libcrux1024_secure_expanded A RA state priv qHK m f hs prf
     small count ll failure k1 k2 k3 k4 k5 k6 k7
 
 end

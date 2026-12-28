@@ -9,10 +9,14 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev validityVars : Finset VariableName := by
+  ec_region RO.RO.m, RO.FRO.m, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, CountO.c_h, CountO.c_cvo,
+    CountO.c_pco, Gm.m, Gm.r, Gm.log, Gm.bad_corr, Hybrid0.Count.c, Hybrid0.HybOrcl.l,
+    Hybrid0.HybOrcl.l0
+
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A validityVars]
+variable (Z : Module.Varset) [Module.Declared Z validityVars]
 
 variable [Countable ciphertext]
 
@@ -20,7 +24,7 @@ set_option maxHeartbeats 500000 in
 /-- Every hybrid call is made inside a ciphertext validity call.
 The other two procedures leave both counters unchanged. -/
 theorem G0_calls
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ Hybrid0.Rn(Orclb,G0).main : True ==> §Hybrid0.Count.c ≤ qV ] := by
   -- EC: proc. inline 2.
   hoare_proc

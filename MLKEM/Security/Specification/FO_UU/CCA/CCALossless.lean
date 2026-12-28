@@ -12,21 +12,20 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf, -T.CO1.pk, -T.CO1.sk, -T.CO1.i, -T.CO1.bad, -T.CO1.queried, -T.CO1.counter,
-  -T.CountO.c_h, -T.CountO.c_cvo, -T.CountO.c_pco} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A countState]
+variable (Z : Module.Varset) [Module.Declared Z countState]
 
 variable [Countable ciphertext]
 
-declare module H <: T.Hash {-RA}
-declare module V <: T.PKEROM.VA_ORC {-RA}
+declare module H <: T.Hash {-A,-Z}
+declare module V <: T.PKEROM.VA_ORC {-A,-Z}
+
+set_option maxHeartbeats 450000
 
 -- EC: by move => *;proc;inline *; call(:true);islossless.
 -- The encapsulation calls the first hash through two aliases.
 theorem BUUC_ll (h : islossless H.get)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     islossless BUUC(H).find := by
   islossless
   all_goals try assumption
@@ -34,7 +33,7 @@ theorem BUUC_ll (h : islossless H.get)
   all_goals first | assumption | (islossless <;> assumption)
 
 theorem BUUCI_ll (h : islossless H.get)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     islossless BUUCI(H).find := by
   islossless
   all_goals try assumption
@@ -42,7 +41,7 @@ theorem BUUCI_ll (h : islossless H.get)
   all_goals first | assumption | (islossless <;> assumption)
 
 theorem BUUOWMod_ll (h : islossless H.get)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     islossless BUUOWMod(H,V).find := by
   islossless
   apply A_ll((_), (_))

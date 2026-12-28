@@ -17,11 +17,6 @@ variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 
 abbrev KDec := KEM.CCA_ORC (ciphertext := ciphertext) (key := key)
 
-set_option hygiene false in
-scoped macro "CCALossless(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (H0 <: KHash {-$region}), ∀ (D <: KDec {-$region}),
-    islossless D.dec → islossless H0.get → islossless $adv:ident(H0,D).guess)
-
 theorem product_dout_ll {x : plaintext × pkhash} : is_lossless (RO.dout x) :=
   dprod_ll dkey_ll randd_ll
 
@@ -37,16 +32,22 @@ theorem counted_hash_ll {H : KEMROMx2.POracle_x2}
     · islossless <;> assumption
   phoare_proc; stmt_wp; phoare_call bh; phoare_auto
 
-variable [Countable ciphertext] [Countable pkhash]
+noncomputable abbrev combinedVars : Finset VariableName := by
+  ec_region B1x2.hash, CountH.c_h, RO.RO.m, CountHx2.c_ht, CountHx2.c_hu
+
+variable [Countable ciphertext]
+
 section
-declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu} with glob RA
-declare module H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-CountH.c_h,-RA}
+variable [Countable pkhash]
+variable (A : KEMROM.CCA_ADV) [Module.Declared A combinedVars]
+variable (Z : Module.Varset) [Module.Declared Z combinedVars]
+declare module H <: KEMROMx2.POracle_x2 {-CountHx2.c_ht,-CountHx2.c_hu,-CountH.c_h,-A,-Z}
 declare module O <: KDec
-  {-CountHx2.c_ht,-CountHx2.c_hu,-CountH.c_h,-RA}
+  {-CountHx2.c_ht,-CountHx2.c_hu,-CountH.c_h,-A,-Z}
 
 theorem countB1x2 (qHK : ℤ) (qt : qHT = qHK) (qu : qHU = qHK)
-    (A_count : ∀ (H0 <: KHash {-CountH.c_h,-RA}),
-      ∀ (D <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountH.c_h,-RA}),
+    (A_count : ∀ (H0 <: KHash {-CountH.c_h,-A,-Z}),
+      ∀ (D <: (KEM.CCA_ORC (ciphertext := ciphertext) (key := key)) {-CountH.c_h,-A,-Z}),
       hoare[ A(CountK(H0),D).guess : §CountH.c_h = 0 ==> §CountH.c_h ≤ qHK ]) :
     hoare[ B1x2(CountHx2(H),O).guess :
         §CountHx2.c_ht = 0 ∧ §CountHx2.c_hu = 0 ==>
@@ -79,12 +80,14 @@ theorem countB1x2 (qHK : ℤ) (qt : qHT = qHK) (qu : qHU = qHK)
 end
 
 section
-declare module A <: KEMROM.CCA_ADV {-B1x2.hash, -CountH.c_h, -RO.RO.m, -CountHx2.c_ht, -CountHx2.c_hu} with glob RA
-declare module H <: KEMROMx2.POracle_x2 {-RA}
-declare module O <: KDec {-RA}
+variable (A : KEMROM.CCA_ADV) [Module.Declared A combinedVars]
+variable (Z : Module.Varset) [Module.Declared Z combinedVars]
+declare module H <: KEMROMx2.POracle_x2 {-A,-Z}
+declare module O <: KDec {-A,-Z}
 
 theorem B1x2_ll (od : islossless O.dec) (h1 : islossless H.get1) (h2 : islossless H.get2)
-    (A_ll : CCALossless(A, RA)) :
+    (A_ll : ∀ (H0 <: KHash {-A,-Z}), ∀ (D <: KDec {-A,-Z}),
+      islossless D.dec → islossless H0.get → islossless A(H0,D).guess) :
     islossless B1x2(H,O).guess := by
   -- EC: proc;call(:true).
   islossless

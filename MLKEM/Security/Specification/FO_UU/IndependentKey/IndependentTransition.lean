@@ -10,16 +10,15 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- Couple the eager table loop and the challenge, then split on initial correctness.
 set_option maxHeartbeats 600000 in
 theorem G2_G3 (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ Gm2(H2(FunRO),UU2,A).main () @ &mem : §res ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §res ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ] := by

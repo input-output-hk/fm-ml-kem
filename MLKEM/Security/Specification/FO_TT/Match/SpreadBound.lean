@@ -8,6 +8,10 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev spreadVars : Finset VariableName :=
+  validityVars ∪ (by
+    ec_region Orclb1.bad, H_bad_.c)
+
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
@@ -55,11 +59,8 @@ theorem H_bad_Orclb1' (mem : VariableAssignment) :
 end
 
 section
--- A declared module inherits the exclusions on its own globals.
-attribute [local instance] RestrictedRegion.glob_declared
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -Orclb1.bad, -H_bad_.c} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A spreadVars]
+variable (Z : Module.Varset) [Module.Declared Z spreadVars]
 
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
@@ -67,8 +68,8 @@ variable [Countable randomness] [Countable pkey] [Countable skey]
 /-- FO_TT.ec 1517–1536. Cost of replacing validity on unknown plaintexts
 by rejection, under the base encryption spread bound. -/
 theorem OW_PCVA_gamma (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] +
       (qV : ℝ) * gamma := by

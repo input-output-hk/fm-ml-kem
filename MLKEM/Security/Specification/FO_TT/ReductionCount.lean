@@ -10,20 +10,22 @@ open scoped Classical
 
 tt_variables
 
-section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+noncomputable abbrev reductionVars : Finset VariableName :=
+  validityVars ∪ (by
+    ec_region CO1.pk, CO1.sk, CO1.counter, CO1.i, CO1.queried, CO1.bad)
 
--- EC: lemma corr_red_count (RO <: RO.RO {-CountO, -RA, -CO1, -Gm, -OW_PCVA}).
-declare module O <: RO.RO_T {-CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -RA, -CO1.counter,
+section
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A reductionVars]
+variable (Z : Module.Varset) [Module.Declared Z reductionVars]
+
+-- EC: lemma corr_red_count (RO <: RO.RO {-CountO, -A,-Z, -CO1, -Gm, -OW_PCVA}).
+declare module O <: RO.RO_T {-CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -A,-Z, -CO1.counter,
   -CO1.pk, -CO1.sk, -CO1.i, -CO1.queried, -CO1.bad, -Gm.log, -Gm.m, -Gm.r, -Gm.bad_corr,
   -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc}
 
 variable [Countable ciphertext]
 theorem corr_red_count
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ A(CountH(H(CO1(O))),CountO(G2_O(CO1(O)))).find :
       §CO1.counter = 1 ∧ §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
       §CO1.counter ≤ 1 + qH + qP ] := by
@@ -58,7 +60,7 @@ theorem corr_red_count
 attribute [local ec_random] dplaintext_ll
 
 theorem AdvCorr_count (counts : qH + qP + 1 = qHC)
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ AdvCorr(CO1(O)).find :
       §CO1.counter = 0 ==> §CO1.counter ≤ qHC ] := by
   -- EC: call (corr_red_count RO). inline *;wp;conseq />.

@@ -89,9 +89,11 @@ theorem mlkem_spec_security_pre (slots : String) (t : MatrixTotal) (qHK : ℕ)
       Private RA → Separated slots RA →
       MLWE_PKE_Hash.Hybrids slots mlwe B mem (hs + prf) prf →
       Games.advantage source adv mem ≤ bound qHK B mem f hs prf := by
-  intro adv RA hA hg hr hu ht count ll priv sep hyb
+  intro adv RA state count ll priv sep hyb
   unfold Private at priv
+  haveI := state.declared
+  haveI := state.excludes priv
   rw [cca_eq(adv) t qHK mem]
-  exact fo_cca slots qHK small mem f hs prf cb adv RA count ll sep hyb
+  exact fo_cca slots qHK small mem f hs prf cb adv RA state count ll sep hyb
 
 end MLKEM.Security.Specification.Formosa

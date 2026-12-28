@@ -8,11 +8,11 @@ open scoped Classical
 tt_variables
 
 section
-declare module B <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c} with glob RB
+variable (B : Hybrid0.AdvOrclb) [Module.Declared B matchVars]
 
 variable [Countable pkey] [Countable skey] [Countable ciphertext]
 set_option maxHeartbeats 600000 in
-theorem hyb_gamma [_hB : RestrictedRegion RB (by ec_region Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0)]
+theorem hyb_gamma [_hB : Module.Declared B (by ec_region Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0)]
     (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(B,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
@@ -22,8 +22,6 @@ theorem hyb_gamma [_hB : RestrictedRegion RB (by ec_region Hybrid0.HybOrcl.l, Hy
 end
 
 section
--- A declared module inherits the exclusions on its own globals.
-attribute [local instance] RestrictedRegion.glob_declared
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
   -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
   -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0}
@@ -31,13 +29,13 @@ declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -P
 variable [Countable ciphertext] [Countable pkey] [Countable skey]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 
-variable [hA : RestrictedRegion (globalsOfModule A) (by ec_region RO.RO.m, Orclb1.bad, RO.FRO.m, H_bad_.c)]
+variable [hA : Module.Declared A matchVars]
 
 set_option maxHeartbeats 600000 in
 theorem H_bad_gamma_spread (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma) :
     Pr[ H_bad_(Hybrid0.HybGame(G0,Orclb,Selected)).main () @ &mem :
       §Orclb1.bad ∧ §H_bad_.c ≤ 1 ] ≤ gamma := by
-  exact hyb_gamma(G0, (globalsOfModule A ∪ globalsOfModule G0)) mem gamma gs
+  exact hyb_gamma(G0) mem gamma gs
 
 end
 end MLKEM.Security.Specification.FO_TT

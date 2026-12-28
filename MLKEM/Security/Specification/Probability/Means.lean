@@ -45,7 +45,9 @@ theorem prCond (A : Worker) (m : VariableAssignment) (v : input)
   case second_E =>
     phoare_call (?spec : phoare[ A.work (x) : §allGlobals = m ∧ §x = v ==> ev v §allGlobals §res ] =
       (ENNReal.ofReal (Pr[ A.work (v) @ &m : ev v §allGlobals §res ])))
-    · phoare_skip_globals
+    · rw [phoareStmt_skip_iff]
+      intro σ h
+      simp_all [Lens.set_get, Lens.get_of_disjoint_set]
     · bypr; rintro _ _ ⟨rfl,rfl⟩; rfl
   -- EC: by hoare => /=; call (: true); auto=> /#.
   case second_notE =>

@@ -1,11 +1,184 @@
 # Port to Gaudí glob-definition2
 
+## Update to Gaudí main
+
+The current pin is [`98ff6bf`](https://github.com/dominique-unruh/gaudis-crypt/commit/98ff6bf767f76813659c80beadb215a80d6e876d).
+The original port and its timings below refer to `c8be13d`. The update
+keeps Lean 4.31.0, libjade `519f154` and the local SymCrypt override.
+
+Gaudí removed `with glob R`. The 54 uses in this development now use
+ordinary module declarations with explicit exclusions. An intermediate
+reduction takes an additional `Z : Module.Varset` where its oracle must
+avoid state inherited from the caller. For instance, the ciphertext
+hybrid passes `G0` and `Module.varset (by ec_region A, Z)`. This protects
+the caller even when the wrapper ignores its argument.
+
+The public [adversary contract](MLKEM/Security/Specification/FO_MLKEM/TransformSecurity.lean)
+keeps the original upper bound `RA`, including regions larger than the
+actual globals of the adversary. Its five fields spell out the same
+declaration, inclusion and three disjointness conditions. The query
+and losslessness premises still quantify over oracles avoiding `RA`.
+The [security audit](SECURITY_FIDELITY.md) checks the direct EasyCrypt
+specialization and compares the sets of reserved names.
+
+### Checks against the original port
+
+* All 361 declarations in the [assumption audit](#verification-method)
+  have identical axiom sets at `67cadeb`, `a9f8277` and this update.
+  The six concrete and expanded specification results checked in
+  [SecurityAdmissibility](tests/SecurityAdmissibility.lean) depend only
+  on `propext`, `Classical.choice` and `Quot.sound`. The Libcrux results
+  retain the existing Aeneas dependency on `Aeneas.Std.core.fmt.Formatter`.
+* Compared with `a9f8277`, 282 printed types match exactly. Of the 79
+  changes, 35 are in TT, 37 in UU and the adapter, and four in Hybrid.
+  These reflect the new restriction interface. Three also lose unused
+  countability assumptions, as detailed in the [cleanup](#proof-cleanup-on-gaudí-main).
+  The MLWE conclusion and
+  the two expanded Libcrux results differ only by replacing
+  `RestrictedRegion` with its [single field, `Disjoint`](https://github.com/dominique-unruh/gaudis-crypt/blob/c8be13da796e46fc2603cde5181aa3cbd9814b19/GaudisCrypt/Logic/Restriction.lean#L48-L57).
+  The expanded specification results for both parameter sets print identically.
+* A separate Lean comparison proved set equality for all 21 distinct lists
+  from the 54 declarations. The repository test covers the six sets used in
+  the [EasyCrypt comparison](tests/security_restrictions.py) and the
+  full public contract for arbitrary `RA`. The caller can recover the
+  old excluded set by supplying `Module.varset RA`. Conversely, for any
+  `Z`, take `RA = globalsOfModule A ∪ globalsOfModule Z`. The two
+  declarations imply disjointness of that union from the game state.
+* A source comparison of the changed Lean files against `a9f8277` found
+  all 461 `Pr`, 28 `hoare`, 5 `phoare` and 16 `equiv` expressions unchanged
+  after stripping comments. The shared counter lemma adds one `hoare`
+  expression. The fidelity checker reported 123 direct proofs,
+  12 related links, 91/91 clean judgments and 108 auxiliary theorems.
+  The Gaudí tactic checker passed.
+
+### Initial migration timings on Gaudí main
+
+These are incremental runs. Lake reused previously built modules.
+The final successful build and verification ran with
+`LEAN_NUM_THREADS=2` and CPU affinity limited to two CPUs. During an
+earlier attempt a Lean process exceeded two cores despite the environment
+setting. Subsequent runs used CPU affinity as well. Memory and pressure
+were sampled every four seconds, with a stop threshold of 5 GiB available.
+At least 25.1 GiB remained available during the successful build.
+
+| Check | Seconds |
+| --- | ---: |
+| `lake update gaudis-crypt` | 10.83 |
+| Cumulative compilation including failed attempts | 2271.51 |
+| Final successful `lake build` (3,359 jobs, included above) | 414.03 |
+| Cached `lake build` | 0.97 |
+| Comparison of all 21 sets | 25.32 |
+| Public interface and six set equalities | 25.27 |
+| EasyCrypt comparison | 9.67 |
+| 361-declaration audit | 3.53 |
+| `tests/Lossless.lean` | 2.42 |
+| `tests/keccak.py` (112 checks) | 7.13 |
+| `lake env leanchecker -v MLKEM` (334 modules) | 319.85 |
+
+The kernel replay passed with at least 18.81 GiB available. Swap use
+held at 2.46 GiB throughout the replay. Lean still reports unused
+section variables and the two earlier optional global-set equality
+warnings for `AdvCorr` and `BUUOWMod`. Their checked upper bounds
+suffice for the restrictions.
+
+## Proof cleanup on Gaudí main
+
+The cleanup leaves the expanded security statements and the five fields
+of `AdversaryState` unchanged. The proofs use `state.declarations` to
+recover the adapter, UU and TT declarations together. For a separate
+private region, `state.excludes` uses the caller's inclusion proof.
+
+* [CCA recovery](MLKEM/Security/Specification/FO_UU/CCA/CCARecovery.lean)
+  now uses `T.AdvCorr(B)` and the ordinary `T.correctness` application
+  at both clone sites. Each application supplies its checked region.
+* The [counter lemma](MLKEM/Security/Specification/FO_UU/CCA/CCACounter.lean)
+  converts the decryption oracle's two views once. The correctness and
+  recovery proofs use this lemma with different hash modules. Gaudí's
+  `hoare_auto` handles the weakest precondition up to the call.
+* [Key generation](MLKEM/Security/Specification/Instantiation/Premises/SplitKeygen.lean)
+  groups the four identical proof prefixes for each adversary type.
+  The random-function case still uses its own oracle proof. The
+  encryption proofs use the same named simplification set `mlkem_trial`.
+* [MLWE losslessness](MLKEM/Security/Specification/MLWE/Reductions/MLWELossless.lean)
+  uses the existing TT recovery and UU losslessness lemmas. The proof
+  transfers the adversary premise through `B1x2` once for all five
+  reductions. The positive query count is required only for `ROWLq`.
+
+### Local tactic review
+
+The number of tactic definitions under `Security/Specification` fell
+from 13 to 3. The table records the remaining uses and the checks made
+against the pinned Gaudí revision. No Gaudí files were changed.
+
+| Helper | Reason to retain it |
+| --- | --- |
+| [`upto_left_oracles`](MLKEM/Security/Specification/Gaudi/UptoLeft.lean) | In five up-to-bad proofs the left oracle must preserve state after bad. Gaudí closes constant conditions automatically and leaves the other cases quantified over oracle procedures. This helper splits the goal using Gaudí's own procedure decomposition. |
+| [`byequiv_bad`](MLKEM/Security/Specification/Gaudi/Events.lean) | Gaudí's `byequiv` accepts a one-sided probability inequality. The EasyCrypt games use an absolute difference. Applying the probability rule directly triggered the fidelity check in two mapped hops. |
+| [Two-premise `hoare_conseq`](MLKEM/Security/Specification/Gaudi/HoareAnd.lean) | Six proofs split the counter invariant from the adversary bound. Applying the conjunction rule by hand triggered the fidelity check in two mapped proofs. |
+
+Both TT proofs that needed `equiv_call_framed` now invoke
+`equiv_call (_ : _ ==> _)` and supply a proof in the `callee` case. This asks for a checked frame
+even when an abstract adversary receives a concrete oracle.
+
+In `Corr_Adv_queryA` and `Corr_Adv_queryB`, `change prhlProc _ _ _ _`
+exposes the annotated procedure judgment before Gaudí's `equiv_conseq`.
+Without this step `Corr_Adv_queryA` reports “not a relational judgment”. For exact calls
+with fixed globals, the probability lemmas simplify updates in the
+original memory using `phoareStmt_skip_iff`. Generalizing the reads with
+`phoare_skip` can separate two occurrences of that memory.
+
+### Verification after cleanup
+
+The comparison with the initial Gaudí main port found identical axiom
+sets for all 361 audited declarations. Of the 361 printed types, 358
+are unchanged. The only other differences, apart from binder numbering,
+are the following removals.
+
+| Declaration | Removed assumptions |
+| --- | --- |
+| `FO_TT.AdvCorr_correctness` | `Countable pkey` and `Countable skey` |
+| `FO_UU.G3adv_half` | `Countable ciphertext` |
+| `FO_UU.B1x2_ll` | `Countable pkhash` |
+
+Both expanded security statements print identically to the initial
+port. The six concrete and expanded specification theorems and the
+four interface tests use only `propext`, `Classical.choice` and `Quot.sound`.
+The [EasyCrypt comparison](SECURITY_FIDELITY.md#differences-that-matter-when-reading-the-declarations)
+still records the ten exclusions omitted by the standalone non-tight TT
+helper. Both the combined application and the final statements retain them.
+
+The following incremental runs used two CPUs and sampled memory every
+four seconds. The build attempts include four restarts to incorporate
+changes before recompiling dependent modules. At least 23.89 GiB
+remained available during compilation.
+
+| Check | Seconds |
+| --- | ---: |
+| Cumulative `lake build` runs including retries and restarts | 2211.61 |
+| Final successful `lake build` (3,358 jobs, included above) | 66.38 |
+| Cached build | 1.07 |
+| 361-declaration audit | 3.48 |
+| Public interface and six set equalities | 24.67 |
+| Comparison of all 21 sets | 24.72 |
+| EasyCrypt comparison | 9.42 |
+| `tests/Lossless.lean` | 2.37 |
+| `tests/keccak.py` (112 checks) | 6.98 |
+| `lake env leanchecker -v MLKEM` (332 modules) | 313.32 |
+
+Kernel replay passed with at least 18.83 GiB available. The optional
+global-set equality warnings for `AdvCorr` and `BUUOWMod` remain. Both
+modules have checked upper bounds on their globals.
+
+## Original port at `a9f8277`
+
 The comparison starts at ML-KEM `67cadeb` with Gaudí `459de65`. The target is
 Gaudí `c8be13da796e46fc2603cde5181aa3cbd9814b19` on Lean 4.31.0. The EasyCrypt
 reference remains libjade `519f154039dbc3af58d638c812843b274cce4552`.
 
 The [boilerplate map](BOILERPLATE.md) compares repeated declarations,
 remaining restriction proofs and measured elaboration costs.
+The [security audit](SECURITY_FIDELITY.md) traces
+adversary restrictions and oracle access through the IND-CCA reductions.
 
 ## Dependency scope
 

@@ -1,5 +1,36 @@
 # Where the ML-KEM security proofs repeat themselves
 
+## Update for Gaudí main
+
+The survey below records the earlier branch at `a9f8277`. Its advice
+about `with glob` and the region classes is historical. See the [updated
+port report](GAUDI_PORT.md#update-to-gaudí-main) for the current interface.
+Repeated restriction lists now share named sets. The extra argument
+`Z : Module.Varset` records inherited exclusions at wrapper applications.
+The [security audit](SECURITY_FIDELITY.md) checks the grouped sets against
+their original contents.
+
+The specification now has 16,382 lines and 30 explicit `fp_disjoint`
+calls. The 54 former declarations used 21 distinct exclusion lists.
+Grouping the lists and using `T.tightVars` across the clone boundary
+removed the local `restrictions` elaborator.
+
+### Proof cleanup
+
+The cleanup removed 72 lines overall across 31 Lean files. Of the 13
+local tactic definitions, three remain. The [tactic review](GAUDI_PORT.md#local-tactic-review)
+explains where Gaudí still needs help with one-sided oracle preservation,
+an absolute probability difference and two Hoare postconditions.
+
+| Repetition | Current proof |
+| --- | --- |
+| Five independent losslessness proofs for the MLWE reductions | [Three shared steps](MLKEM/Security/Specification/MLWE/Reductions/MLWELossless.lean) transfer the same premise through the recovery adversary, the two-oracle game and the adapter. The module took 28 s on two CPUs, down from 241 s. Its local heartbeat limit fell from 3.2 million to 1.5 million. |
+| Repeated oracle normalization | [One bound](MLKEM/Security/Specification/FO_UU/CCA/CCACounter.lean) supplies the count to both correctness and recovery. |
+| Repeated declaration setup | [AdversaryState.declarations](MLKEM/Security/Specification/FO_MLKEM/TransformSecurity.lean) supplies three declarations. Additional restrictions use the same inclusion proof. |
+| Eight key-generation proof scripts | [Two grouped proofs](MLKEM/Security/Specification/Instantiation/Premises/SplitKeygen.lean) choose the PRF or random-function lemma with `on_goals`. They share the `mlkem_trial` simplification set with encryption. |
+
+## Original survey
+
 This map covers the 187 Lean files under
 [Security/Specification](MLKEM/Security/Specification) on
 `port/gaudi-glob-definition2` with Gaudí `c8be13d`.
@@ -24,19 +55,20 @@ while invalid state restrictions still fail.
 
 ## How to read the shared premises
 
-Each name expands to the original quantified judgment. The first argument
-is the adversary, the second is the excluded module or region. In particular
+On Gaudí main the first argument is the adversary and the second
+supplies additional exclusions. In particular
 `CorrCount(A, A)` in [QueryA](MLKEM/Security/Specification/FO_TT/Correctness/QueryA.lean#L56-L59)
-keeps the original module exclusion. Elsewhere `CorrCount(A, RA)` uses the
-region supplied by `with glob RA`.
+excludes A alone in addition to the counters, since repeating a set in
+a union leaves it unchanged. Elsewhere `CorrCount(A, Z)` passes the
+inherited exclusions separately.
 
 | Premise | Uses | Definition |
 | --- | ---: | --- |
 | `CorrCount` | 6 | [FO_TT](MLKEM/Security/Specification/FO_TT/FO_TT.lean#L203-L206) |
 | `PCVACount`, `PCVALossless` | 22, 16 | [ValidityGames](MLKEM/Security/Specification/FO_TT/Validity/ValidityGames.lean#L55-L66) |
 | `CCAx2Count`, `CCAx2Lossless` | 11, 21 | [RejectionGames](MLKEM/Security/Specification/FO_UU/Oracles/RejectionGames.lean#L48-L59) |
-| `CCALossless` | 7 | [CombinedCount](MLKEM/Security/Specification/FO_MLKEM/CombinedCount.lean#L20-L23) |
-| `HybridLossless` | 4 | [HybridRight](MLKEM/Security/Specification/Probability/HybridRight.lean#L14-L18) |
+| `CCALossless` | 6 | [CombinedCount](MLKEM/Security/Specification/FO_MLKEM/CombinedCount.lean#L20-L23) |
+| `HybridLossless` | 4 | [HybridRight](MLKEM/Security/Specification/Probability/HybridRight.lean#L18-L22) |
 
 The macros use `set_option hygiene false in` only at their definitions
 so section names, oracle projections and counters resolve as written in
@@ -113,10 +145,9 @@ Of the 141 module declarations, 54 use `with glob`. Among declarations of
 
 A union of the exclusions would rule out previously admissible adversaries.
 Even the last row has forms with and without a named region. Keep
-[`uuState` and `ttState`](MLKEM/Security/Specification/FO_UU/CCA/Restrictions.lean#L19-L38) separate.
+[`uuState` and `ttState`](MLKEM/Security/Specification/FO_UU/CCA/Restrictions.lean#L14-L17) separate.
 Compare a candidate's resolved names with the original list in each clone.
-Use `with glob RA` where later premises refer to that region. Only one line
-of complete module declarations repeats within a file.
+The earlier port used `with glob RA` when later premises referred to that region.
 
 ## What remains of the restriction work?
 
@@ -132,7 +163,7 @@ which combines a module inclusion and a region separation. Gaudí also
 | [CCARecovery](MLKEM/Security/Specification/FO_UU/CCA/CCARecovery.lean#L184-L197) | 10 / 6 | Apply the TT clone, transfer count restrictions and share the copy region across three reductions. |
 | [CCAPre](MLKEM/Security/Specification/FO_UU/CCAPre.lean#L42-L54), [EagerBound](MLKEM/Security/Specification/FO_UU/Oracles/EagerBound.lean#L67), [CCAConclusion](MLKEM/Security/Specification/FO_UU/CCAConclusion.lean#L34), Regions | 4 / 4 | Eager oracle comparisons, projection and the two defaults. |
 | [ParametricCCA](MLKEM/Security/Specification/FO_MLKEM/ParametricCCA.lean#L94-L100), [TransformSecurity](MLKEM/Security/Specification/FO_MLKEM/TransformSecurity.lean#L35-L47), [SameScheme](MLKEM/Security/Specification/FO_MLKEM/SameScheme.lean) | 5 / 2 | Bound two distinguisher aliases and transport the adapter's state. |
-| [MLWESeparation](MLKEM/Security/Specification/MLWE/Reductions/MLWESeparation.lean#L41-L63) | 6 / 0 | Check six reductions against their CPA or correctness coins. |
+| [MLWESeparation](MLKEM/Security/Specification/MLWE/Reductions/MLWESeparation.lean#L36-L58) | 6 / 0 | Check six reductions against their CPA or correctness coins. |
 | [MLWETrialSeparation](MLKEM/Security/Specification/Instantiation/Generators/MLWETrialSeparation.lean#L47-L75) | 3 / 7 | Share one noise separation proof across seven trials. |
 | [MLWETrials](MLKEM/Security/Specification/Instantiation/Generators/MLWETrials.lean), [MLKEMGeneratorBounds](MLKEM/Security/Specification/Instantiation/Generators/MLKEMGeneratorBounds.lean#L83-L91) | 4 / 0 | Trial state and the sampler frame. |
 | [MLKEMCorrectness](MLKEM/Security/Specification/MLKEMCorrectness.lean), [Probe](MLKEM/Security/Specification/Probe.lean) | 4 / 0 | Concrete clients of the security statements. |
@@ -271,7 +302,7 @@ unindented command and compare the text after the first `:= by`.
 These are textual estimates. They miss renamed or partially shared proofs.
 
 To reproduce the timing split, use a scratch copy inside the repository
-and run `LEAN_NUM_THREADS=6 lake env lean <copy>.lean`. Insert
+and run `LEAN_NUM_THREADS=2 lake env lean -j2 <copy>.lean`. Insert
 `run_tac Lean.logInfo m!"{← IO.getNumHeartbeats}"` at each boundary in
 one proof. Divide consecutive differences by 1,000 for Lean's
 `maxHeartbeats` units. For the restriction diagnostic only, replace the

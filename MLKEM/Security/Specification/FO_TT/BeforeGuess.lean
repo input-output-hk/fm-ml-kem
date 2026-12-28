@@ -10,13 +10,14 @@ open scoped Classical
 
 tt_variables
 
+noncomputable abbrev recoveryVars : Finset VariableName :=
+  validityVars ∪ (by
+    ec_region O_AdvOW.pk, Base.OW_CPA.pk, Base.OW_CPA.sk, Base.OW_CPA.m, Base.OW_CPA.m',
+      Base.OW_CPA.cc, Orclb1.bad, H_bad_.c)
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc, -Orclb1.bad, -H_bad_.c} with glob RA
-
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A recoveryVars]
+variable (Z : Module.Varset) [Module.Declared Z recoveryVars]
 
 variable [Countable ciphertext]
 variable [Countable randomness] [Countable pkey] [Countable skey]
@@ -24,8 +25,8 @@ variable [Countable randomness] [Countable pkey] [Countable skey]
 /-- Combine the spread and correctness bounds. The remaining event
 is a successful decryption whose message is in the adversary's log. -/
 theorem OW_PCVA_before_guess (mem : VariableAssignment) (gamma : ℝ) (gs : gamma_spread_ok gamma)
-    (A_count : PCVACount(A, RA))
-    (A_ll : PCVALossless(A, RA)) :
+    (A_count : PCVACount(A, Z))
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ PKEROM.OW_PCVA(RO.LRO,TT,A).main () @ &mem : §res ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW(A)).main () @ &mem : §res ] +
       Pr[ G3(A).main () @ &mem :

@@ -29,9 +29,8 @@ theorem logged_find (log : FMap plaintext randomness) (pk : pkey)
     simp [hget, oget, of_decide_eq_true henc]
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A validityVars]
+variable (Z : Module.Varset) [Module.Declared Z validityVars]
 
 variable [Countable ciphertext]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
@@ -39,7 +38,7 @@ attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 -- The up-to-bad coupling generates three sets of oracle obligations.
 set_option maxHeartbeats 1500000 in
 theorem G1_G2 (mem : VariableAssignment)
-    (A_ll : PCVALossless(A, RA)) :
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] ≤
     Pr[ G2.main () @ &mem : §res ] + Pr[ G2.main () @ &mem : §Gm.bad_corr ≠ none ] := by
   -- EC: byequiv => //; proc. inline{1} 2; wp.
@@ -47,8 +46,7 @@ theorem G1_G2 (mem : VariableAssignment)
   equiv_proc; stmt_inline{1} 1; stmt_wp
   equiv_call (_ : §Gm.bad_corr ≠ none,
     ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m, Gm.log, Gm.m, Gm.r} ∧
-      §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} (§PKEROM.OW_PCVA.sk{2}).1 §Gm.m{2}, True)
-  case ll => exact A_ll
+      §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} (§PKEROM.OW_PCVA.sk{2}).1 §Gm.m{2}, True) (lossless := A_ll)
   case oracle =>
     -- EC: inline{1} 1; inline{2} 1; sp 2 2.
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_sp 2 2

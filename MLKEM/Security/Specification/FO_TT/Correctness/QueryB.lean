@@ -11,15 +11,15 @@ open scoped Classical
 tt_variables
 
 section
-declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.CORR_ADV) [Module.Declared A correctnessVars]
+variable (Z : Module.Varset) [Module.Declared Z correctnessVars]
 
 -- Split the abstract call into the coupled query and both one-sided preservation proofs.
 set_option maxHeartbeats 600000 in
 /-- Before the guess both executions agree. Once the selected index is
 reached, they may differ but the first i+1 messages and their replies agree. -/
 theorem queryB_inv (j : ℤ)
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     equiv[ A(CO1(RO.RO.asRO)).find (pk,sk) ~ A(CO1(RO.RO.asRO)).find (pk,sk) :
       ={pk,sk} ∧ ={glob A} ∧ ¬ §CO1.bad{2} ∧ ={RO.RO.m, CO1.counter, CO1.pk, CO1.sk, CO1.queried} ∧
       §CO1.i{1} = -1 ∧ §CO1.i{2} = j ∧ Before §RO.RO.m{1} §CO1.queried{1} §CO1.counter{1} §CO1.i{2} qHC ==>
@@ -34,8 +34,7 @@ theorem queryB_inv (j : ℤ)
       §CO1.i{1} = -1 ∧ §CO1.i{2} = j ∧ Before §RO.RO.m{1} §CO1.queried{1} §CO1.counter{1} §CO1.i{2} qHC,
     ={CO1.pk, CO1.sk} ∧ §CO1.i{1} = -1 ∧ §CO1.i{2} = j ∧
       After §RO.RO.m{1} §RO.RO.m{2} §CO1.queried{1} §CO1.queried{2}
-        §CO1.counter{1} §CO1.counter{2} §CO1.i{2} qHC)
-  case ll => exact A_ll
+        §CO1.counter{1} §CO1.counter{2} §CO1.i{2} qHC) (lossless := A_ll)
   all_goals try exact CO1_lossless
   case pre => equiv_auto; ec_progress
   -- EC: (* The not bad equiv, all in synch *)

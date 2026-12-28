@@ -62,10 +62,8 @@ theorem G3_guess (A : PKEROM.PCVA_ADV) (mem : VariableAssignment) (hn : 0 < qH +
     unfold psi3; dsimp only; split <;> omega
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A queryVars]
+variable (Z : Module.Varset) [Module.Declared Z queryVars]
 
 variable [Countable ciphertext]
 
@@ -91,7 +89,7 @@ theorem G3_find :
   equiv_auto
 
 theorem G3_Adv_queryA
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     equiv[ A(AdvH,AdvV).find (pk,c) ~ A(AdvH,AdvV).find (pk,c) :
       ={arg} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.cc, O_AdvOW.pk, RO.RO.m, CountO.c_h,
         CountO.c_cvo, CountO.c_pco} ∧
@@ -104,7 +102,7 @@ theorem G3_Adv_queryA
         (§CountO.c_h{1} ≤ qH ∧ §CountO.c_cvo{1} ≤ qV ∧ §CountO.c_pco{1} ≤ qP ∧
           ((FMap.fdom §RO.RO.m{1}).card : ℤ) ≤ qH + qP) ] := by
   -- EC: conseq ... (A_count (<:RO.RO) (<:O_AdvOW)) => />.
-  equiv_conseq G3_find (G3_count A_count)
+  equiv_conseq (prhlProc_and_hoare_left G3_find (G3_count A_count))
   · rintro _ _ _ _ ⟨⟨eq,a,b,cc⟩,h⟩; exact ⟨eq,a,b,cc,h⟩
 
 end

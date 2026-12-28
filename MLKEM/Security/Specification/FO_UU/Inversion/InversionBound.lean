@@ -12,10 +12,8 @@ uu_variables
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt, -CountHx2.c_ht, -CountHx2.c_hu,
-  -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A inversionVars]
+variable (Z : Module.Varset) [Module.Declared Z inversionVars]
 
 variable [Countable ciphertext]
 
@@ -23,7 +21,7 @@ variable [Countable ciphertext]
 -- Relate the first failed decryption and the final recovery event.
 set_option maxHeartbeats 1300000 in
 theorem invert_event (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ Gm3(H2BOW(FunRO),UU2,A).main () @ &mem :
       recovered (§KEMROMx2.CCA.sk).1 §KEMROMx2.CCA.cstar §FunRO.f §RO2.RO.m ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ]| ≤
@@ -53,7 +51,7 @@ theorem invert_event (mem : VariableAssignment)
 /-- FO_UU.ec 1047–1149. The one-way game and the inversion event agree
 up to a failure of correctness in game 3. -/
 theorem bound_invert (mem : VariableAssignment)
-    (A_ll : CCAx2Lossless(A, RA)) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ T.PKEROM.OW_PCVA(FunRO,T.TT,BUUOW).main () @ &mem : §res ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] := by

@@ -53,16 +53,16 @@ module CountH using (H : Hash) : Hash {
 }
 
 set_option hygiene false in
-scoped macro "PCVACount(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$region}),
-    ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$region}),
+scoped macro "PCVACount(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$adv,-$extra}),
+    ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$adv,-$extra}),
     hoare[ $adv:ident(CountH(O),CountO(V)).find :
       §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
       §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
 
 set_option hygiene false in
-scoped macro "PCVALossless(" adv:ident ", " region:ident ")" : term =>
-  `(∀ (O <: Hash {-$region}), ∀ (V <: PKEROM.VA_ORC {-$region}), islossless V.cvo →
+scoped macro "PCVALossless(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: Hash {-$adv,-$extra}), ∀ (V <: PKEROM.VA_ORC {-$adv,-$extra}), islossless V.cvo →
     islossless V.pco → islossless O.get → islossless $adv:ident(O,V).find)
 
 module_var Gm.m : plaintext

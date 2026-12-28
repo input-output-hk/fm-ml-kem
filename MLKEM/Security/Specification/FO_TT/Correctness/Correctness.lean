@@ -50,16 +50,16 @@ theorem Aligned.first_failure {α β : Type} [Inhabited α] [DecidableEq α]
   exact ⟨ok, nav ▸ at_i, (h.2.2.2.2.1.2.2 _).mp (List.mem_of_mem_take hm), h.2.2.2.2.2 _ hm⟩
 
 section
-declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.CORR_ADV) [Module.Declared A correctnessVars]
+variable (Z : Module.Varset) [Module.Declared Z correctnessVars]
 
 /-- FO_TT.ec, corr_preparepnp. The guessed index crosses key generation
 on the left. This aligns the samplings without moving a global write
 on the right. Gaudi assigns the two keys together and inlines a unit
 adapter, so the first split is at 11/11. -/
 theorem corr_preparepnp (mem : VariableAssignment)
-    (A_count : CorrCount(A, RA))
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ PAPC.Guess((Logged A)).main (()) @ &mem :
       phi §allGlobals (§res).2 ∧ (§res).1 = psi §allGlobals (§res).2 ] ≤
     Pr[ (Module.app DC1 RO.RO.asRO) () @ &mem : §res ] := by
@@ -126,8 +126,8 @@ variable [Countable randomness]
 the cardinality calculation are factored into guess_log. -/
 theorem corr_pnp (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : CorrCount(A, RA))
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ Correctness_Adv1(RO.RO.asRO,A).main () @ &mem : phi §allGlobals §res ] ≤
       ((qHC : ℝ) + 1) * Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: rewrite /phi /psi /= => ->. rewrite -(corr_movetob ...). by apply corr_preparepnp.
@@ -140,8 +140,8 @@ the TT failure probability is at most qHC + 1 times that of B in the base
 game. Countability is used by Gaudi's eager-to-lazy oracle equivalence. -/
 theorem correctness (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : CorrCount(A, RA))
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ PKEROM.Correctness_Adv(RO.RO.asRO,TT,A).main () @ &mem : §res ] ≤
       ((qHC : ℝ) + 1) * Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: have := corr_pnp &m qHC_small A_count A_ll. have := corr_generalize &m.

@@ -1,6 +1,5 @@
 import MLKEM.Security.Specification.FO_TT.Correctness.QueryA
-
-import MLKEM.Security.Specification.Gaudi.FramedCall
+import GaudisCrypt.Logic.ECCallEquiv
 
 /-! FO_TT.ec, lines 424–490. Move from B to the base correctness game. -/
 
@@ -10,6 +9,9 @@ open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
 tt_variables
+
+noncomputable abbrev correctnessVars : Finset VariableName := by
+  ec_region RO.RO.m, RO.FRO.m, CO1.pk, CO1.sk, CO1.counter, CO1.i, CO1.queried, CO1.bad
 
 /-- EC's count/filter argument for the fallback message. If the list
 covered the universe, its length would be at least the cardinality. -/
@@ -34,17 +36,18 @@ theorem fresh_head {α : Type} [Inhabited α] [DecidableEq α] [Fintype α]
 
 variable [Countable randomness]
 section
-declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.CORR_ADV) [Module.Declared A correctnessVars]
+variable (Z : Module.Varset) [Module.Declared Z correctnessVars]
 
+set_option maxHeartbeats 300000 in
 /-- Use the stronger QueryInv throughout, including the last CO1.get.
 The first call uses the invariant and count premises of Corr_Adv_queryA
 before weakening its postcondition. The conditional's two cases use the
 same fresh randomness as encryption in the base scheme. -/
 theorem corr_movetob (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : CorrCount(A, RA))
-    (_A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (_A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ (Module.app DC1 RO.RO.asRO) () @ &mem : §res ] =
     Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: rewrite corr_movetob_ro corr_movetopke_ro. byequiv => //. proc.
@@ -69,8 +72,9 @@ theorem corr_movetob (mem : VariableAssignment)
       QueryInv §RO.RO.m{1} §CO1.queried{1} §CO1.i{1} §CO1.counter{1} ∧ §CO1.counter{1} ≤ qHC)
     · -- EC: by inline *;wp;call (Corr_Adv_queryA);auto => />.
       stmt_inline*; stmt_wp
-      have H := A_count(RO.LRO)
-      equiv_call_framed (prhlProc_and_hoare_left queryA_inv H)
+      have query := prhlProc_and_hoare_left queryA_inv (A_count(RO.LRO))
+      equiv_call (_ : _ ==> _)
+      case callee => exact query
       equiv_auto; ec_prep
       refine ⟨QueryInv.init _, ?_⟩
       grind

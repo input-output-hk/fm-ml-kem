@@ -1,4 +1,3 @@
-import MLKEM.Security.Specification.Gaudi.SkipGlobals
 import GaudisCrypt.Lib.EC.AdvAbsVal
 import GaudisCrypt.Logic.PHoareExactTactics
 import GaudisCrypt.Logic.PHoareRnd
@@ -66,7 +65,9 @@ theorem pr_AdvLR_AdvRndLR (L R : A) (m : VariableAssignment)
       · hoare_auto
       phoare_call (?leftSpec : phoare[ L () : §allGlobals = m ==> §res ] =
         (ENNReal.ofReal (Pr[ L () @ &m : §res ])))
-      · phoare_skip_globals
+      · rw [phoareStmt_skip_iff]
+        intro σ h
+        simp_all [Lens.set_get, Lens.get_of_disjoint_set]
       · bypr
         rintro ⟨⟩ g rfl
         rfl
@@ -77,7 +78,9 @@ theorem pr_AdvLR_AdvRndLR (L R : A) (m : VariableAssignment)
       · hoare_auto
       phoare_call (?rightSpec : phoare[ R () : §allGlobals = m ==> ¬ §res ] =
         (ENNReal.ofReal (Pr[ R () @ &m : ¬ §res ])))
-      · phoare_skip_globals
+      · rw [phoareStmt_skip_iff]
+        intro σ h
+        simp_all [Lens.set_get, Lens.get_of_disjoint_set]
       · bypr
         rintro ⟨⟩ g rfl
         rfl

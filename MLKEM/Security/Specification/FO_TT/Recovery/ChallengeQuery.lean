@@ -1,4 +1,4 @@
-import MLKEM.Security.Specification.Gaudi.FramedCall
+import GaudisCrypt.Logic.ECCallEquiv
 import GaudisCrypt.Lib.EC.ListFind
 import MLKEM.Security.Specification.FO_TT.Recovery.ChallengeGuess
 
@@ -8,6 +8,12 @@ open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
 tt_variables
+
+noncomputable abbrev listVars : Finset VariableName :=
+  queryVars ∪ (by
+    ec_region Orclb1.bad, H_bad_.c, Base.OWL_CPA.pk, Base.OWL_CPA.sk, Base.OWL_CPA.m, Base.OWL_CPA.cc,
+      Base.OWL_CPA.l, Base.OWvsIND.Bowl.m0, Base.OWvsIND.Bowl.m1, Base.OWvsIND.Bowl.pk,
+      Base.OWvsIND.Bowl.l, Base.BOWp.m'')
 
 omit [DecidableEq plaintext] [Inhabited pkey] [Inhabited skey] [Inhabited ciphertext] [Fintype plaintext] [Inhabited randomness] in
 theorem query_index (ro : FMap plaintext randomness) (m : plaintext)
@@ -41,15 +47,13 @@ theorem Pr_zero_of_hoare {sig : ProcedureSignature} {p : Procedure sig}
   simpa using congrArg ENNReal.toReal H
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A queryVars]
+variable (Z : Module.Varset) [Module.Declared Z queryVars]
 
 variable [Countable ciphertext]
 
 theorem count0 (hn : qH + qP = 0)
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     hoare[ A(AdvH,AdvV).find :
       §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ∧ §RO.RO.m = FMap.empty ==>
       §RO.RO.m = FMap.empty ] := by
@@ -65,7 +69,7 @@ theorem count0 (hn : qH + qP = 0)
   simpa [FMap.mem_fdom,FMap.domE] using hh
 
 theorem G3_query_zero (mem : VariableAssignment) (hn : qH + qP = 0)
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     Pr[ G3(A).main () @ &mem :
       dec (§PKEROM.OW_PCVA.sk).2 §PKEROM.OW_PCVA.cc = some §Gm.m ∧
       FMap.dom §RO.RO.m §Gm.m ] = 0 := by
@@ -77,7 +81,7 @@ theorem G3_query_zero (mem : VariableAssignment) (hn : qH + qP = 0)
 -- Couple the guessed index after inlining the base recovery game.
 set_option maxHeartbeats 600000 in
 theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     Pr[ PAP1.Guess((Logged3 A)).main (()) @ &mem :
       phi3 §allGlobals (§res).2 ∧ (§res).1 = psi3 §allGlobals (§res).2 ] ≤
     Pr[ Base.OW_CPA(BasePKE,AdvOW_query(A)).main () @ &mem : §res ] := by
@@ -97,7 +101,8 @@ theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
   stmt_inline{2} 2
   stmt_wp
   unfold phi3 psi3
-  equiv_call_framed (G3_Adv_queryA A_count)
+  equiv_call (_ : _ ==> _)
+  case callee => exact G3_Adv_queryA A_count
   stmt_inline*; equiv_auto; ec_prep
   rintro r₁ g₁ r₂ g₂ ⟨sk,m,_⟩ ⟨_,_,sk',_⟩
     ⟨_,_,⟨_,_,ro,_⟩,cc,_,_,_,hc⟩ i _ ⟨⟨hd,hin⟩,rfl⟩
@@ -108,7 +113,7 @@ theorem G3_query_guess (mem : VariableAssignment) (hn : 0 < qH + qP)
 /-- FO_TT.ec 1902–1952. The count argument alone suffices.
 At zero queries the oracle map stays empty, so no index is sampled. -/
 theorem G3_OW_CPA_query (mem : VariableAssignment)
-    (A_count : PCVACount(A, RA)) :
+    (A_count : PCVACount(A, Z)) :
     Pr[ G3(A).main () @ &mem :
       dec (§PKEROM.OW_PCVA.sk).2 §PKEROM.OW_PCVA.cc = some §Gm.m ∧
       FMap.dom §RO.RO.m §Gm.m ] ≤

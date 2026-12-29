@@ -12,4 +12,7 @@ name = "symcrust"
 path = "lake/symcrust"
 
 [[lean_lib]]
+name = "FIPS203"
+
+[[lean_lib]]
 name = "MLKEM"

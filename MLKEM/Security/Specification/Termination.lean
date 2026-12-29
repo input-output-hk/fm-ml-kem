@@ -33,7 +33,7 @@ private theorem positive (s : State) (h : (block s).getD 36 0 = 0 ∧
 
 private theorem more {s : State} {xs : List Coeff} (h : fillPoly s xs = none) :
     xs.length < 256 ∧ fillPoly (step s) (xs ++ accepted (block s)) = none := by
-  rw [fillPoly.eq_1] at h
+  rw [FIPS203.fillPoly.eq_1] at h
   split at h
   · contradiction
   · exact ⟨by omega, h⟩

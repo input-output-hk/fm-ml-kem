@@ -15,12 +15,12 @@ use the same pure functions on both sides. -/
 structure GaudiToPure [Params] [Keccak] : Prop where
   keygen : ∀ d z : Seed,
     procedureDenotation (Module.Proc.procedure MLKEM.keygen_internal) (d, z) =
-      gaudiResult (Models.Functional.keygen d z)
+      gaudiResult (FIPS203.keygen d z)
   encapsulate : ∀ (pk : PublicKey) (m : Seed),
     procedureDenotation (Module.Proc.procedure MLKEM.encaps_internal) (pk, m) =
-      gaudiResult (Models.Functional.encapsulate pk m)
+      gaudiResult (FIPS203.encapsulate pk m)
   decapsulate : ∀ (sk : SecretKey) (ct : Ciphertext),
     procedureDenotation (Module.Proc.procedure MLKEM.decaps_internal) (ct, sk) =
-      gaudiResult (Models.Functional.decapsulate sk ct)
+      gaudiResult (FIPS203.decapsulate sk ct)
 
 end MLKEM.Equivalence

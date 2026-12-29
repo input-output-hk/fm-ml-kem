@@ -17,7 +17,7 @@ variable [Keccak]
 private theorem squeeze (s : State) (acc : List Coeff) (h : acc.length < 256) :
     fillPoly s acc =
       fillPoly (Keccak.shake128Squeeze s).1 (acc ++ accepted (Keccak.shake128Squeeze s).2) := by
-  rw [fillPoly.eq_1, dif_neg (Nat.not_le.mpr h)]
+  rw [FIPS203.fillPoly.eq_1, dif_neg (Nat.not_le.mpr h)]
 
 theorem firstThreeBlocks (s : State) :
     fillPoly s [] =

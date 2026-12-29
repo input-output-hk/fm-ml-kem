@@ -8,11 +8,13 @@ agreement proof for the executable FIPS 202 instance.
 ## How the proofs fit together
 
 [Composition.lean](Composition.lean) relates Gaudi and the portable Rust
-extraction through the same [pure specification](../Models/Functional/MLKEM.lean).
+extraction through the same [pure specification](../../FIPS203/MLKEM.lean).
 [GaudiKEM.lean](Gaudi/GaudiKEM.lean) proves the Gaudi side.
 [RustToPure.lean](Libcrux/RustToPure.lean) states the Rust side,
 [Arithmetic.lean](Libcrux/Arithmetic.lean) breaks it into smaller obligations,
 and `rustToPure` in [Complete.lean](Complete.lean) assembles the proof.
+[Libcrux/FIPS203.lean](Libcrux/FIPS203.lean) lifts it to the [byte interface](../../FIPS203/Bytes.lean).
+The theorem `rustFIPS203` in [Concrete.lean](Concrete.lean) supplies the hash proof.
 
 | Folder | What to look for |
 | --- | --- |

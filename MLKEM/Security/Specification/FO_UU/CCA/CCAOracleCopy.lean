@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
@@ -30,9 +24,9 @@ theorem oracle_copy [Countable randomness] (mem : VariableAssignment) :
   byequiv
   equiv_proc
   equiv_call (_ : §RO1.RO.m{1} = §T.RO.RO.m{2})
-  · equiv_proc; ec_auto
-  · equiv_proc; equiv_sim; equiv_rnd; ec_auto
-  · stmt_inline*; ec_auto
+  · equiv_proc; equiv_auto
+  · equiv_proc; equiv_sim; equiv_rnd; equiv_auto
+  · stmt_inline*; equiv_auto
 
 theorem lazy_copy [Countable randomness] (mem : VariableAssignment) :
     Pr[ FinMain(RO1.RO.asRO,E).main () @ &mem : §res ] =
@@ -40,9 +34,9 @@ theorem lazy_copy [Countable randomness] (mem : VariableAssignment) :
   byequiv
   equiv_proc
   equiv_call (_ : §RO1.RO.m{1} = §T.RO.RO.m{2})
-  · equiv_proc; ec_auto
-  · equiv_proc; equiv_sim; equiv_rnd; ec_auto
-  · stmt_inline*; ec_auto
+  · equiv_proc; equiv_auto
+  · equiv_proc; equiv_sim; equiv_rnd; equiv_auto
+  · stmt_inline*; equiv_auto
 
 end
 
@@ -54,7 +48,7 @@ theorem corr_copy [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.Correctness_Adv(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.Correctness_Adv(T.RO.RO.asRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [corr_test RO1.RO.asRO mem, corr_test T.RO.RO.asRO mem]
-  exact oracle_copy(cloneName, params, CorrTest) mem
+  exact oracle_copy(CorrTest) mem
 
 end
 
@@ -66,7 +60,7 @@ theorem ow_copy [Countable randomness] (mem : VariableAssignment) :
     Pr[ T.PKEROM.OW_PCVA(RO1.RO.asRO,T.TT,Adv).main () @ &mem : §res ] =
     Pr[ T.PKEROM.OW_PCVA(T.RO.LRO,T.TT,Adv).main () @ &mem : §res ] := by
   rw [ow_test RO1.RO.asRO mem, ow_test T.RO.LRO mem]
-  exact lazy_copy(cloneName, params, OWTest) mem
+  exact lazy_copy(OWTest) mem
 
 end
 end MLKEM.Security.Specification.FO_UU

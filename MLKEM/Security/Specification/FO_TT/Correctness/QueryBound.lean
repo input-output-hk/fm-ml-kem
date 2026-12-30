@@ -5,24 +5,18 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
-declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.CORR_ADV) [Module.Declared A correctnessVars]
+variable (Z : Module.Varset) [Module.Declared Z correctnessVars]
 
 /-- FO_TT.ec, lines 494–631. After the guessed position is reached
 the adversary can return different messages, but the prefix of logged
 messages through that position and their oracle values stay identical. -/
 theorem Corr_Adv_queryB (j : ℤ)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     equiv[ A(CO1(RO.RO.asRO)).find (pk,sk) ~ A(CO1(RO.RO.asRO)).find (pk,sk) :
       §CO1.i{2} = j ∧ ={pk,sk} ∧ ={glob A} ∧ ={RO.RO.m, CO1.counter, CO1.pk, CO1.sk, CO1.queried} ∧
         (0 ≤ §CO1.i{2} ∧ §CO1.i{2} ≤ qHC) ∧ §CO1.bad{2} = false ∧
@@ -40,7 +34,8 @@ theorem Corr_Adv_queryB (j : ℤ)
         (((§CO1.queried{2}).length : ℤ) ≤ §CO1.i{2} → ={res}) ] := by
   -- EC: conseq (: ... ==> ...) (A_count (<:RO.RO)) (A_count (<:RO.RO));1,2: smt(mem_empty).
   have H := A_count(RO.RO.asRO)
-  equiv_conseq (queryB_inv j A_ll) H H
+  change prhlProc _ _ _ _
+  equiv_conseq (prhlProc_and_hoare_right (prhlProc_and_hoare_left (queryB_inv j A_ll) H) H)
   · rintro a g b f ⟨hj,hab,hA,he,⟨lo,hi⟩,good,idx,hl,hm,hc⟩
     refine ⟨⟨⟨hab,hA,by simp [good],he,idx,hj,?_⟩,hc⟩,he.2.1.symm.trans hc⟩
     -- EC: smt(mem_empty).

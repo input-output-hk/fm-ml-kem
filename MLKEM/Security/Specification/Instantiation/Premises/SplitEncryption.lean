@@ -54,7 +54,7 @@ theorem packing_real (mem : VariableAssignment) :
     try (equiv_rnd)
     stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
     equiv_call prf_vec; equiv_call prf_vec
-    stmt_inline*; ec_auto; ec_prep; grind
+    ec_globs; stmt_inline*; equiv_auto; ec_prep; grind
 
 theorem packing_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(PackedEnc T)).main () @ &mem : §res ] =
@@ -68,7 +68,7 @@ theorem packing_ideal (mem : VariableAssignment) :
     equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
     · equiv_proc; sim
     equiv_call rf_vec; equiv_call rf_vec
-    stmt_inline*; ec_auto; ec_prep; grind
+    ec_globs; stmt_inline*; equiv_auto; ec_prep; grind
 
 end
 
@@ -88,9 +88,10 @@ theorem enc_corr_real (mem : VariableAssignment) :
   equiv_rnd liftKG; stmt_wp
   stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
-  split_normalize
+  simp +contextual only [mlkem_trial]
+  grind
 
 theorem enc_corr_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_ENC DC_ENC(slots,A))).main () @ &mem : §res ] =
@@ -106,9 +107,10 @@ theorem enc_corr_ideal (mem : VariableAssignment) :
   equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
   · equiv_proc; sim
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
-  split_normalize
+  simp +contextual only [mlkem_trial]
+  grind
 
 end
 
@@ -128,9 +130,10 @@ theorem enc_cpa_real (mem : VariableAssignment) :
   equiv_rnd liftKG; stmt_wp
   stmt_inline{1} 3; stmt_inline{2} 3; stmt_wp
   equiv_call prf_vec; equiv_call prf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
-  split_normalize
+  simp +contextual only [mlkem_trial]
+  grind
 
 theorem enc_cpa_ideal (mem : VariableAssignment) :
     Pr[ PRFGames.IND(Noise.RF,(B_PRF_ENC D_ENC(slots,A))).main () @ &mem : §res ] =
@@ -146,9 +149,10 @@ theorem enc_cpa_ideal (mem : VariableAssignment) :
   equiv_call (_ : ={arg, Noise.RF.m} ==> ={res, Noise.RF.m})
   · equiv_proc; sim
   equiv_call rf_vec; equiv_call rf_vec
-  stmt_inline*; ec_auto; ec_prep
+  ec_globs; stmt_inline*; equiv_auto; ec_prep
   simp only [← kg_law]
-  split_normalize
+  simp +contextual only [mlkem_trial]
+  grind
 
 end
 
@@ -166,13 +170,15 @@ theorem corr_iff (slots : String) (A : Corr) [Module.Declared A (coinState slots
     bounds (DC_KG(slots,A)) (DC_ENC(slots,A)) mem hs prf ↔
       generatorBounds (DC(A)) mem hs prf := by
   unfold bounds generatorBounds
-  rw [hs_corr_real, hs_corr_ideal, kg_corr_real, kg_corr_ideal, enc_corr_real, enc_corr_ideal]
+  obtain ⟨hr, hi, kr, ki⟩ := keygen_corr slots A mem
+  rw [hr, hi, kr, ki, enc_corr_real, enc_corr_ideal]
 
 theorem cpa_iff (slots : String) (A : CPA) [Module.Declared A (coinState slots)]
     [Module.Declared A noiseState] (mem : VariableAssignment) (hs prf : ℝ) :
     bounds (D_KG(slots,A)) (D_ENC(slots,A)) mem hs prf ↔
       generatorBounds (D(A)) mem hs prf := by
   unfold bounds generatorBounds
-  rw [hs_cpa_real, hs_cpa_ideal, kg_cpa_real, kg_cpa_ideal, enc_cpa_real, enc_cpa_ideal]
+  obtain ⟨hr, hi, kr, ki⟩ := keygen_cpa slots A mem
+  rw [hr, hi, kr, ki, enc_cpa_real, enc_cpa_ideal]
 
 end MLKEM.Security.Specification.Formosa.Split

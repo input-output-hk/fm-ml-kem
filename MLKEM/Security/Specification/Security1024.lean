@@ -13,12 +13,12 @@ attribute [local instance] params1024 FIPS202.keccak
 
 theorem mlkem1024_secure
     -- EC 20–34. The adversary cannot access the games' private state.
-    (A : Games.Adversary) (RA : Footprint VariableAssignment)
+    (A : Games.Adversary) (RA : Finset VariableName)
     (state : AdversaryState A RA) (privateState : Private RA)
     (qHK : ℕ) (m : VariableAssignment) (failprob hsadv prfadv : ℝ) :
     with_adversary state =>
     -- EC 36–52. Each FO reduction applies the B1x2 adapter to A internally.
-    let slots := Classical.choose (fresh_slots state.restricted.finite)
+    let slots := Classical.choose (fresh_slots RA)
     let p := parameters qHK
     let ROWq := FO_UU.ROWq "MLKEM.FO" p hPk A
     let ROW := FO_UU.ROW "MLKEM.FO" p hPk A
@@ -30,7 +30,7 @@ theorem mlkem1024_secure
     let JD := FO_UU.K_D "MLKEM.FO" p hPk A
     let JPRF := FO_UU.J.PRF "MLKEM.FO" p
     let JRF := FO_UU.J.RF "MLKEM.FO" p
-    let counter := CountH.c_h.footprint
+    let counter : Finset VariableName := {CountH.c_h.globalVarName}
     -- EC 54–56. Decryption failure.
     Pr[ CorrectnessBound.main () @ &m : §res ] ≤ failprob →
     -- EC 57–91. Key generation.
@@ -120,7 +120,6 @@ theorem mlkem1024_secure
       |Pr[ J.IND(JPRF,JD).main () @ &m : §res ] -
        Pr[ J.IND(JRF,JD).main () @ &m : §res ]| +
       2 * (2 * (qHK : ℝ) + 2) * (1 / (2 : ℝ)^256) := by
-  obtain ⟨ha, hg, hr, hu, ht⟩ := state
   dsimp only
   intro cb k1h k1p k2h k2p k3h k3p k4h k4p k5h k5p k6h k6p k7h k7p
     e1 e2 e3 e4 e5 e6 e7 _ _ _ _ _ _ small count ll
@@ -128,9 +127,9 @@ theorem mlkem1024_secure
   unfold FO_UU.Applies at H
   have E := Split.premises_iff qHK
   unfold FO_UU.Applies at E
-  have eqv := E A RA count ll privateState _
-    (Classical.choose_spec (fresh_slots hr.finite)) m failprob hsadv prfadv
-  apply H A RA count ll privateState m failprob hsadv prfadv
+  have eqv := E A RA state count ll privateState _
+    (Classical.choose_spec (fresh_slots RA)) m failprob hsadv prfadv
+  apply H A RA state count ll privateState m failprob hsadv prfadv
   exact eqv.mp ⟨cb, ⟨k1h,k1p,e1⟩, ⟨k2h,k2p,e2⟩, ⟨k3h,k3p,e3⟩, ⟨k4h,k4p,e4⟩,
       ⟨k5h,k5p,e5⟩, ⟨k6h,k6p,e6⟩, ⟨k7h,k7p,e7⟩⟩
 
@@ -138,11 +137,11 @@ theorem mlkem1024_secure
 This checks the converse direction, including the state restrictions
 and the six query equalities that are automatic in the shared proof. -/
 theorem compact : Secure source := by
-  intro qHK small A RA ha hg hr hu ht count ll priv m f hs prf prem
-  have eqv := Split.premises_iff qHK A RA count ll priv _
-    (Classical.choose_spec (fresh_slots hr.finite)) m f hs prf
+  intro qHK small A RA state count ll priv m f hs prf prem
+  have eqv := Split.premises_iff qHK A RA state count ll priv _
+    (Classical.choose_spec (fresh_slots RA)) m f hs prf
   obtain ⟨cb,b1,b2,b3,b4,b5,b6,b7⟩ := eqv.mpr prem
-  refine mlkem1024_secure A RA ⟨ha,hg,hr,hu,ht⟩ priv qHK m f hs prf cb
+  refine mlkem1024_secure A RA state priv qHK m f hs prf cb
     b1.1 b1.2.1 b2.1 b2.2.1 b3.1 b3.2.1 b4.1 b4.2.1 b5.1 b5.2.1 b6.1 b6.2.1 b7.1 b7.2.1
     b1.2.2 b2.2.2 b3.2.2 b4.2.2 b5.2.2 b6.2.2 b7.2.2
     rfl rfl ?_ rfl rfl ?_ small count ll

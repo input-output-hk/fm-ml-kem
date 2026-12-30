@@ -74,9 +74,9 @@ noncomputable def bound (qHK : ℕ) (R : Concrete) (mem : VariableAssignment)
 
 /-- State private to the specification game and the two noise oracles.
 DC, D and CorrectnessBound use locals for their temporary values. -/
-def Private (RA : Footprint VariableAssignment) : Prop :=
-  Footprint.Restricted RA (Games.RO.RO.m.footprint ⊔ Games.Model.CCA.sk.footprint ⊔
-    Games.Model.CCA.cstar.footprint ⊔ Noise.PRF.k.footprint ⊔ Noise.RF.m.footprint)
+def Private (RA : Finset VariableName) : Prop :=
+  Disjoint RA ({Lens.globalVarName Games.RO.RO.m} ∪ {Lens.globalVarName Games.Model.CCA.sk} ∪
+    {Lens.globalVarName Games.Model.CCA.cstar} ∪ {Lens.globalVarName Noise.PRF.k} ∪ {Lens.globalVarName Noise.RF.m})
 
 /-- IND-CCA in the ROM. Applies quantifies over the adversary and its
 state and includes the count and losslessness obligations. The adversary,

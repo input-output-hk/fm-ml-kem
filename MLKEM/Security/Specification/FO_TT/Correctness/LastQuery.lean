@@ -91,12 +91,7 @@ theorem Aligned.extend_to (h : Aligned m m' l l' i limit) (x x' : α) (r : β)
 end
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 -- EC: sp;if{1};if{1};if{2};if{2}; inline*;auto => /> *;do split ...
 -- Factor the map and list calculations shared by all branches into
@@ -111,7 +106,7 @@ theorem last_query (j : ℤ) :
   equiv_proc
   stmt_inline*; stmt_sp; stmt_wp
   stmt_if{1} <;> stmt_if{1} <;> stmt_if{2} <;> stmt_if{2}
-  all_goals ec_auto; ec_prep
+  all_goals equiv_auto; ec_prep
   all_goals try ((try unfold GaudisCrypt.EC.find at *); omega)
   all_goals try (refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩; intro a _)
   all_goals

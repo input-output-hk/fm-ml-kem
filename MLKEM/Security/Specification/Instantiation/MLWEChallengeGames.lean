@@ -25,7 +25,7 @@ theorem challenge1_eq (mem : VariableAssignment) (b : Bool) :
   equiv_rnd; equiv_call (_ : True); stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2polyr
   equiv_rnd poly2alg; equiv_rnd poly2alg; stmt_wp
-  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; ec_auto; ec_prep
+  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl
@@ -56,7 +56,7 @@ theorem challenge2_eq (mem : VariableAssignment) (b : Bool) :
   equiv_rnd; equiv_call (_ : True); stmt_wp
   equiv_rnd poly2polyr; stmt_wp; equiv_rnd poly2polyr
   equiv_rnd poly2alg; equiv_rnd poly2alg; stmt_wp
-  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; ec_auto; ec_prep
+  equiv_rnd poly2alg; equiv_rnd poly2alg; equiv_rnd; equiv_auto; ec_prep
   have hs : MLWE_PKE_Hash.dseed mlwe = srand := rfl
   have hd : MLWE_PKE_Hash.dshort_R mlwe =
       (shortPoly >>= fun x => pure (poly2polyr x)) := rfl
@@ -90,8 +90,8 @@ theorem fo_cca (slots : String) (qHK : ℕ) (small : 2 * (qHK : ℤ) + 2 < (2 : 
       FO_UU.ccaAdvantage "MLKEM.FO" (parameters qHK) hPk adv mem ≤ bound qHK B mem f hs prf := by
   rw [failure_eq] at cb
   have hh := algebraic_cca slots qHK small mem f (hs + prf) prf cb
-  intro adv RA hA hg hr hu ht count ll sep hyb
-  have hb := hh adv RA count ll sep hyb
+  intro adv RA state count ll sep hyb
+  have hb := hh adv RA state count ll sep hyb
   refine hb.trans (le_of_eq ?_)
   rw [bound, mlweGaps_eq, mlweGaps_eq]
   ring

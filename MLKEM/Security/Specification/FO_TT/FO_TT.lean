@@ -1,5 +1,7 @@
 import MLKEM.Security.Specification.FO_TT.QueryLog
 import GaudisCrypt.Logic.PHoareRnd
+import GaudisCrypt.Logic.ECModuleTactics
+import GaudisCrypt.Logic.ECModuleAgreement
 import MLKEM.Security.Specification.Games.OneWay
 import MLKEM.Security.Specification.Games.PKEOracle
 import GaudisCrypt.Lib.EC.DInterval
@@ -187,5 +189,20 @@ module B using (A : PKEROM.CORR_ADV, O : RO.RO_T) : Base.CORR_ADV {
     return decide ($m' ≠ some $m)
   };
 }
+
+-- Resume this theory in a new file. Gaudí matches section variables by name.
+set_option hygiene false in
+scoped macro "tt_variables" : command =>
+  `(variable {plaintext randomness pkey skey ciphertext : Type}
+    [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
+    [Inhabited skey] [Inhabited ciphertext]
+    [DecidableEq plaintext] [Fintype plaintext]
+    (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
+      (pkey := pkey) (skey := skey) (ciphertext := ciphertext)))
+
+set_option hygiene false in
+scoped macro "CorrCount(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: RO.RO_T {-$adv,-$extra, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
+    hoare[ $adv:ident(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
 
 end MLKEM.Security.Specification.FO_TT

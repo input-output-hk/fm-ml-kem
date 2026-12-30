@@ -107,21 +107,21 @@ theorem pr_CPA_LR (m : VariableAssignment)
   -- EC: have -> : Pr[CPA(S, A).main() @ &m : res] =
   -- EC:           Pr[RandomLR(CPA_R(S,A), CPA_L(S,A)).main() @ &m : res].
   have eq : Pr[ CPA(S,A).main () @ &m : §res ] =
-      Pr[ RandomLR(CPA_R(S,A), CPA_L(S,A)).main () @ &m : §res ] := by
+      Pr[ RandomLR((CPA_R(S,A).main), (CPA_L(S,A).main)).main () @ &m : §res ] := by
     -- EC: byequiv (_ : ={glob S, glob A} ==> ={res})=> //.
     byequiv (_ : ={glob S} ∧ ={glob A} ==> ={res})
     equiv_proc
     -- EC: swap{1} 3-2; seq 1 1 : (={glob S, glob A, b}); first by rnd.
     stmt_swap{1} 3 -2
     equiv_seq 1 1 : (={glob S} ∧ ={glob A} ∧ ={b})
-    · ec_auto
+    · equiv_auto
     -- EC: if{2}; inline *; wp; do 4! call (_: true); auto => /> /#.
     stmt_if{2}
     all_goals
       stmt_inline*
       stmt_wp
       iterate 4 equiv_call (_ : True)
-      ec_auto
+      equiv_auto
   -- EC: rewrite -(pr_AdvLR_AdvRndLR (CPA_R(S,A)) (CPA_L(S,A)) &m) 2:/#.
   rw [eq, ← pr_AdvLR_AdvRndLR, abs_sub_comm]
   -- EC: byphoare => //; proc. by call guess_ll; call enc_ll; call choose_ll; call kg_ll.

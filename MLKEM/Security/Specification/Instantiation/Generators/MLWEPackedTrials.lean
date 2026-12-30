@@ -45,15 +45,15 @@ theorem packed_mid (mem : VariableAssignment) :
   · byequiv; equiv_proc; stmt_inline*
     stmt_swap{1} 8 -7
     equiv_call (_ : True); stmt_wp
-    equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd Prod.fst; ec_auto; ec_prep
+    equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd Prod.fst; equiv_auto; ec_prep
     exact ⟨dRO_fst, by grind⟩
   trans Pr[ Packed(T).pair () @ &mem : §res ]
   · byequiv; equiv_proc
     equiv_call (_ : True)
-    equiv_rnd_dprod; ec_auto; ec_progress
+    equiv_rnd_dprod; equiv_auto; ec_progress
   · byequiv; equiv_proc
     equiv_call (_ : True)
-    equiv_rnd_dprod; ec_auto; ec_progress
+    equiv_rnd_dprod; equiv_auto; ec_progress
 
 def liftKG (x : KGOut) := (x.1, poly2alg x.2.1, poly2alg x.2.2)
 

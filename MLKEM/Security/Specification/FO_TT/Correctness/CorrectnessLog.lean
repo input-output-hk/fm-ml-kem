@@ -8,19 +8,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
-
-@[fp_bound] theorem fvP_CO1 : FVP.fvP CO1 ≤
-    CO1.i.footprint ⊔ CO1.counter.footprint ⊔ CO1.queried.footprint ⊔ CO1.bad.footprint := by
-  fp_module (Lens.pair (Lens.pair (Lens.pair CO1.i CO1.counter) CO1.queried) CO1.bad)
-
-@[fp_bound] theorem fvP_asRO : FVP.fvP RO.RO.asRO ≤ RO.RO.m.footprint := by
-  fp_module RO.RO.m
+tt_variables
 
 section
 declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
@@ -43,11 +31,10 @@ theorem corr_oracle :
   stmt_if{2}
   · -- EC: rcondf{2} 1; 1: by auto;smt(size_ge0).
     stmt_rcondf{2} 1
-    · intro σ; ec_auto; ec_progress
+    · intro σ; hoare_auto; ec_progress
     stmt_sp
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_progress
+    equiv_auto; ec_progress
     · rename_i hperm fresh present
       exact False.elim (fresh (hperm.mem_iff.mpr (by
         simpa [FSet.elems, FMap.mem_fdom] using present)))
@@ -55,11 +42,10 @@ theorem corr_oracle :
       apply perm_eq_set <;> assumption
   · -- EC: rcondt{2} 1; 1: by auto;smt(find_ge0).
     stmt_rcondt{2} 1
-    · intro σ; ec_auto; ec_progress
+    · intro σ; hoare_auto; ec_progress
     stmt_sp
     stmt_wp; equiv_rnd
-    simp (disch := fp_disjoint) only [RO.RO.m, touched_set_of_le_compl]
-    ec_auto; ec_progress
+    equiv_auto; ec_progress
     rename_i hperm seen absent
     apply False.elim
     apply absent
@@ -86,12 +72,12 @@ theorem corr_generalize (mem : VariableAssignment) :
     (§CO1.queried{2}).Perm (FSet.elems (FMap.fdom §RO.RO.m{2})))
   · -- EC: wp;call(_: ={RO.RO.m} /\ CO1.i{2} = -1 /\ perm_eq ...).
     stmt_wp
-    equiv_call (_ : ={RO.RO.m} ∧ §CO1.i{2} = -1 ∧
+    equiv_call (_ : ={glob A} ∧ ={RO.RO.m} ∧ §CO1.i{2} = -1 ∧
       (§CO1.queried{2}).Perm (FSet.elems (FMap.fdom §RO.RO.m{2})))
     · simp only [POracle.get.mk_simp]
       exact corr_oracle
     stmt_inline*
-    ec_auto; ec_progress
+    equiv_auto; ec_progress
     all_goals try simp [FSet.elems]
   -- EC: seq 1 1 : (#pre /\ m{1} \in RO.RO.m{1} /\ c{1} = enc ...).
   equiv_seq 1 1 : (={RO.RO.m} ∧ ={m} ∧
@@ -102,16 +88,16 @@ theorem corr_generalize (mem : VariableAssignment) :
   · -- EC: inline *;sp. if{2}; last first.
     stmt_inline*; stmt_sp; stmt_if{2}
     · stmt_rcondf{2} 1
-      · intro σ; ec_auto; ec_progress
-      stmt_sp; ec_auto; ec_progress
+      · intro σ; hoare_auto; ec_progress
+      stmt_sp; equiv_auto; ec_progress
       · rename_i hperm fresh _ present
         exact False.elim (fresh (hperm.mem_iff.mpr (by
           simpa [FSet.elems, FMap.mem_fdom] using present)))
       · apply perm_eq_set <;> assumption
       · simp [FMap.mem_set]
     · stmt_rcondt{2} 1
-      · intro σ; ec_auto; ec_progress
-      stmt_sp; ec_auto; ec_progress
+      · intro σ; hoare_auto; ec_progress
+      stmt_sp; equiv_auto; ec_progress
       · rename_i hperm seen _ absent
         apply False.elim
         apply absent
@@ -119,7 +105,7 @@ theorem corr_generalize (mem : VariableAssignment) :
       · simp [FMap.mem_set]
   -- EC: inline *; wp; conseq />. sp; case(m'0{1} = None).
   stmt_inline*; stmt_wp; stmt_sp
-  stmt_if{1} <;> ec_auto <;> ec_progress
+  stmt_if{1} <;> equiv_auto <;> ec_progress
   · exact (is_lossless_iff_expected _).mp randd_ll
   · -- EC: rewrite hasP; exists m{2} => /=; ...
     rename_i hperm hdom _ _ hfail

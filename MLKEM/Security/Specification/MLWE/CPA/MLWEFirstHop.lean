@@ -99,12 +99,12 @@ theorem hop1_left (mem : VariableAssignment) :
   equiv_proc; stmt_inline*
   -- EC: wp; call(:true); auto => /=. call (:true); wp.
   stmt_wp; equiv_call (_ : True)
-  ec_auto
+  equiv_auto
   equiv_call (_ : True)
   stmt_wp
   -- EC: by rnd{2}; wp; do 3! rnd{2}; auto; smt(duni_ll).
   equiv_rnd{2}; stmt_wp; iterate 3 equiv_rnd{2}
-  ec_auto
+  equiv_auto
   ec_prep
   have hu := (is_lossless_iff_expected _).mp L.duni_ll
   have hs := (is_lossless_iff_expected _).mp L.dshort_ll
@@ -119,13 +119,13 @@ theorem hop1_right (mem : VariableAssignment) :
   byequiv
   equiv_proc; stmt_inline*
   stmt_wp; equiv_call (_ : True)
-  ec_auto
+  equiv_auto
   equiv_call (_ : True)
   stmt_wp
   -- EC: rnd{1}; wp; do 2! rnd{1}. by rnd; wp; rnd{1}; auto; smt(duni_ll dshort_ll).
   equiv_rnd{1}; stmt_wp; iterate 2 equiv_rnd{1}
   equiv_rnd; stmt_wp; equiv_rnd{1}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hu := (is_lossless_iff_expected _).mp L.duni_ll
   have hs := (is_lossless_iff_expected _).mp L.dshort_ll
   have hr := (is_lossless_iff_expected _).mp duni_R_ll

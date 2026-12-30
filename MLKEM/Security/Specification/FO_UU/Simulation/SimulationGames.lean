@@ -5,13 +5,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 /-! FO_UU.ec 260–388. Replace decapsulation by a consistent table
@@ -89,7 +83,13 @@ module H2 using (O1 : T.Hash) : KEMROMx2.Oracle_x2 {
   };
 }
 
-module Gm2 using (H : KEMROMx2.Oracle_x2, S : KEMROMx2.Scheme, A : KEMROMx2.CCA_ADV) {
+moduletype SimulationExperiment {
+  proc main2 () -> Bool;
+  proc main () -> Bool;
+}
+
+set_option maxHeartbeats 700000 in
+module Gm2 using (H : KEMROMx2.Oracle_x2, S : KEMROMx2.Scheme, A : KEMROMx2.CCA_ADV) : SimulationExperiment {
   proc main2 () : Bool {
     var pk : pkey, k1 : key, ck0 : ciphertext × key, b : Bool, b' : Bool;
     H1.bad <- false;

@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 omit [Inhabited plaintext] [Inhabited pkey] [Inhabited skey] [Inhabited ciphertext]
   [Fintype plaintext] in
@@ -33,16 +28,9 @@ theorem logged_find (log : FMap plaintext randomness) (pk : pkey)
     subst a
     simp [hget, oget, of_decide_eq_true henc]
 
-@[fp_bound] theorem fvP_G2_O : FVP.fvP G2_O ≤
-    PKEROM.OW_PCVA.sk.footprint ⊔ (PKEROM.OW_PCVA.cc.footprint ⊔
-      (Gm.m.footprint ⊔ (Gm.log.footprint ⊔ Gm.bad_corr.footprint))) := by
-  fp_module (Lens.pair PKEROM.OW_PCVA.sk (Lens.pair PKEROM.OW_PCVA.cc
-    (Lens.pair Gm.m (Lens.pair Gm.log Gm.bad_corr))))
-
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A validityVars]
+variable (Z : Module.Varset) [Module.Declared Z validityVars]
 
 variable [Countable ciphertext]
 attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
@@ -50,8 +38,7 @@ attribute [local ec_random] kg_ll dplaintext_ll randd_ll dout_ll
 -- The up-to-bad coupling generates three sets of oracle obligations.
 set_option maxHeartbeats 1500000 in
 theorem G1_G2 (mem : VariableAssignment)
-    (A_ll : ∀ (O <: Hash {-RA}), ∀ (V <: PKEROM.VA_ORC {-RA}), islossless V.cvo →
-      islossless V.pco → islossless O.get → islossless A(O,V).find) :
+    (A_ll : PCVALossless(A, Z)) :
     Pr[ Hybrid0.Rn(Orclb,G0).main () @ &mem : §res ] ≤
     Pr[ G2.main () @ &mem : §res ] + Pr[ G2.main () @ &mem : §Gm.bad_corr ≠ none ] := by
   -- EC: byequiv => //; proc. inline{1} 2; wp.
@@ -59,19 +46,18 @@ theorem G1_G2 (mem : VariableAssignment)
   equiv_proc; stmt_inline{1} 1; stmt_wp
   equiv_call (_ : §Gm.bad_corr ≠ none,
     ={PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc, RO.RO.m, Gm.log, Gm.m, Gm.r} ∧
-      §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} (§PKEROM.OW_PCVA.sk{2}).1 §Gm.m{2}, True)
-  case ll => exact A_ll
+      §PKEROM.OW_PCVA.cc{2} = enc §Gm.r{2} (§PKEROM.OW_PCVA.sk{2}).1 §Gm.m{2}, True) (lossless := A_ll)
   case oracle =>
     -- EC: inline{1} 1; inline{2} 1; sp 2 2.
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0; stmt_sp 2 2
     stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_sp 1 3; stmt_if
-      · ec_auto
+      · ec_progress
       · stmt_if
-        · ec_auto
+        · ec_progress
         · -- EC: by auto => />; smt(findP_Some findP_None).
-          ec_auto; ec_prep
+          equiv_auto; ec_prep
           split
           · trivial
           rename_i h
@@ -80,9 +66,9 @@ theorem G1_G2 (mem : VariableAssignment)
           intros
           grind [oget]
         · stmt_if
-          · ec_auto
+          · ec_progress
           · -- EC: case ((find P Gm.log{2} <> None)) ... smt(findP_Some).
-            ec_auto; ec_prep
+            equiv_auto; ec_prep
             split
             · trivial
             rename_i hdom hne h
@@ -91,28 +77,28 @@ theorem G1_G2 (mem : VariableAssignment)
             obtain ⟨⟨a,b⟩,hab⟩ := Option.ne_none_iff_exists'.mp hf
             have := (findP_Some _ _ _ _ hab).1
             grind [oget,FMap.domE]
-          · stmt_inline*; ec_auto; ec_progress
-      · ec_auto; ec_progress
-    · ec_auto
+          · stmt_inline*; equiv_auto; ec_progress
+      · equiv_auto; ec_progress
+    · equiv_auto
   case oracle =>
     -- EC: by sp; wp; call G1_G2_H; skip => /> /#.
     equiv_proc; stmt_inline{1} 0; stmt_inline{2} 0
-    stmt_sp; stmt_wp; equiv_call G1_G2_H; ec_auto; intros; simp only [ite_self]; grind
+    stmt_sp; stmt_wp; equiv_call G1_G2_H; equiv_auto; intros; simp only [ite_self]; grind
   case oracle =>
-    equiv_proc; stmt_wp; equiv_call G1_G2_H; ec_auto
+    equiv_proc; stmt_wp; equiv_call G1_G2_H; equiv_auto
   case pre =>
     -- EC: call G1_G2_RO; inline *. by rcondt{1} ^if; auto => /> /#.
     stmt_inline*
     stmt_rcondt{1} 3
-    · intro σ; ec_auto
+    · intro σ; hoare_auto
     stmt_rcondf{1} 11
-    · intro σ; ec_auto
+    · intro σ; hoare_auto
     stmt_wp; equiv_rnd
-    ec_auto; auto_prep; simp [oget]; grind
+    equiv_auto; ec_prep; simp [oget]; grind
   -- EC: by move=> *; islossless.
   all_goals try (solve | islossless)
   all_goals phoare_conseq (by islossless) (by
-    hoare_proc; stmt_inline*; ec_auto <;> intros <;> grind)
+    hoare_proc; stmt_inline*; hoare_auto <;> intros <;> grind)
 
 end
 end MLKEM.Security.Specification.FO_TT

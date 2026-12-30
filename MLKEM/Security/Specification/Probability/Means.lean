@@ -45,7 +45,9 @@ theorem prCond (A : Worker) (m : VariableAssignment) (v : input)
   case second_E =>
     phoare_call (?spec : phoare[ A.work (x) : §allGlobals = m ∧ §x = v ==> ev v §allGlobals §res ] =
       (ENNReal.ofReal (Pr[ A.work (v) @ &m : ev v §allGlobals §res ])))
-    · phoare_skip_globals
+    · rw [phoareStmt_skip_iff]
+      intro σ h
+      simp_all [Lens.set_get, Lens.get_of_disjoint_set]
     · bypr; rintro _ _ ⟨rfl,rfl⟩; rfl
   -- EC: by hoare => /=; call (: true); auto=> /#.
   case second_notE =>
@@ -63,7 +65,7 @@ theorem introOrs (A : Worker) (m : VariableAssignment) (ev : input → VariableA
   byequiv
   equiv_proc
   equiv_call
-  ec_auto; ec_prep; grind
+  equiv_auto; ec_prep; grind
 
 theorem Mean (A : Worker) (m : VariableAssignment) (ev : input → VariableAssignment → output → Prop)
     (s : Finset input) (hs : ∀ x ∈ d.support, x ∈ s) :
@@ -88,9 +90,9 @@ theorem Mean (A : Worker) (m : VariableAssignment) (ev : input → VariableAssig
     rw [Pr_mu_split (sig := procsig () → (input × output)) _ _ _ _ (fun r _ => v = r.1)]
     congr 1
     · byequiv
-      equiv_proc; equiv_call; ec_auto; ec_prep; grind
+      equiv_proc; equiv_call; equiv_auto; ec_prep; grind
     · byequiv
-      equiv_proc; equiv_call; ec_auto; ec_prep; grind
+      equiv_proc; equiv_call; equiv_auto; ec_prep; grind
 
 theorem Mean_uni (A : Worker) (m : VariableAssignment) (ev : input → VariableAssignment → output → Prop)
     (s : Finset input) (hs : ∀ x ∈ d.support, x ∈ s) (r : ℝ) (hr : ∀ x ∈ s, mu1 d x = r) :

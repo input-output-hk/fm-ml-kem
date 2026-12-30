@@ -20,13 +20,14 @@ clone MLKEM.Security.Specification.Means as M with
 
 section
 declare module Ob <: Orclb {-Count.c, -HybOrcl.l, -HybOrcl.l0}
-declare module A <: AdvOrclb {-Count.c, -HybOrcl.l, -HybOrcl.l0, -Ob} with glob RA
+variable (A : AdvOrclb) [Module.Declared A (hybridVars Ob)]
+variable (Z : Module.Varset) [Module.Declared Z (hybridVars Ob)]
 
 
 /-- The selected index is local to Rand. Swap the two counter writes
 to obtain exactly the initial state used by HybGame. -/
 theorem game_mean (O : Orcl) (mem : VariableAssignment)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop) (pos : 0 < q) :
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop) (pos : 0 < q) :
     Pr[ HybGame(A,Ob,O).main () @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     (1 / (q : ℝ)) * ∑ i ∈ Finset.range q.toNat,
       Pr[ HybGameFixed(A,Ob,O).work ((i : ℤ)) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] := by
@@ -53,13 +54,15 @@ theorem game_mean (O : Orcl) (mem : VariableAssignment)
   byequiv
   equiv_proc
   have e : M.Worker.work (HybGameFixed(A,Ob,O)) =
-      Module.app (Module.app (Module.app HybGameFixed.work A) Ob) O := HybGameFixed.apply_simp A Ob O
-  simp only [e,HybGameFixed.work.apply_simp]
+      Module.app (Module.app (Module.app HybGameFixed.work A) Ob) O := by
+    exact (congrArg HybGameFixed.ModuleType.work (HybGameFixed.apply_simp A Ob O)).trans
+      (HybGameFixed.ModuleType.work.mk_simp _)
+  simp only [e, HybGameFixed.work.apply_simp]
   stmt_inline{2} 0
   stmt_swap{2} 4 -1
   stmt_wp
   equiv_call
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
 
 variable [Countable input] [Countable inleaks]
 
@@ -67,13 +70,11 @@ variable [Countable input] [Countable inleaks]
 Applying it directly in WRq_GRA avoids both extra wrappers for counting
 and the intermediate unrestricted theorem. -/
 theorem Hybrid_restr (mem : VariableAssignment)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop)
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : ∀ (Ob0 <: Orclb {-RA}), ∀ (O <: Orcl {-RA}), islossless O.orcl →
-      islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
-      islossless A(Ob0,O).main)
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ]) :
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] -
     Pr[ Rn(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] =

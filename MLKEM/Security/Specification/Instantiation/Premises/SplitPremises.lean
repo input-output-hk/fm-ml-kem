@@ -28,9 +28,12 @@ theorem premises_iff (qHK : ℕ) :
     FO_UU.Applies "MLKEM.FO" (parameters qHK) hPk qHK fun _ RA R =>
       Private RA → ∀ (slots : String), Separated slots RA →
         ∀ mem f hs prf, premises slots R mem f hs prf ↔ Premises R mem f hs prf := by
-  intro A RA ha hg hr hu ht _ _ priv slots sep mem f hs prf
+  intro A RA state _ _ priv slots sep mem f hs prf
   unfold Private at priv
+  obtain ⟨ha, hu, ht⟩ := state.declarations
+  haveI := state.excludes priv
   unfold Separated at sep
+  haveI := state.excludes sep
   unfold premises Premises
   exact and_congr Iff.rfl (and_congr (corr_iff slots _ mem hs prf)
     (and_congr (corr_iff slots _ mem hs prf) (and_congr (corr_iff slots _ mem hs prf)

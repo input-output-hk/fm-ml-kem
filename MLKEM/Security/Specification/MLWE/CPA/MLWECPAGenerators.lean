@@ -26,7 +26,7 @@ theorem cpa_real (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   stmt_swap{1} 7 -5
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
-  ec_auto; ec_prep; grind [kg, enc]
+  equiv_auto; ec_prep; grind [kg, enc]
 
 theorem cpa_ideal (mem : VariableAssignment) :
     Pr[ PKE.CPA(Paired,A).main () @ &mem : §res ] =
@@ -36,7 +36,7 @@ theorem cpa_ideal (mem : VariableAssignment) :
   stmt_swap{1} [9..10] -6; stmt_swap{2} 6 -3
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
   stmt_wp; equiv_rnd_dprod; stmt_wp; equiv_rnd_dprod; stmt_wp; equiv_rnd{2}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd := (is_lossless_iff_expected _).mp drand_ll
   grind
 
@@ -48,7 +48,7 @@ theorem cpa_middle (mem : VariableAssignment) :
   stmt_swap{2} 6 -5
   stmt_wp; equiv_call (_ : True); stmt_wp; equiv_rnd; equiv_call (_ : True)
   stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd{1}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hd := (is_lossless_iff_expected _).mp drand_ll
   grind
 
@@ -58,7 +58,7 @@ theorem cpa_pair (mem : VariableAssignment) :
   byequiv; equiv_proc; stmt_inline*
   equiv_call (_ : True); stmt_wp; equiv_rnd_dprod; equiv_rnd
   stmt_wp; equiv_rnd; equiv_call (_ : True)
-  stmt_wp; equiv_rnd_dprod; ec_auto; ec_progress
+  stmt_wp; equiv_rnd_dprod; equiv_auto; ec_progress
 
 -- EC: last by ring.
 theorem cpa_proc (mem : VariableAssignment) :

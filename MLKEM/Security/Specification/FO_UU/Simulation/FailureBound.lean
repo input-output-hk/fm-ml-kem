@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 section
 declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
@@ -36,18 +30,21 @@ theorem bound_bad (mem : VariableAssignment) :
   stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_while (={l,m0} ∧ ={glob A} ∧ ¬ §H1.bad{1} ∧ §H2.merr{1} = none ∧
     ¬ §H2.invert{1} ∧ §J.RF.m{1} = FMap.empty)
-  · ec_auto; ec_progress
-  ec_auto; intros
+  · equiv_auto; ec_progress
+  equiv_auto; intros
   have hb := (is_lossless_iff_expected _).mp dbool_ll
   constructor
   · glob_simp
     grind
+  intro _ _ _ _ hinv
   intros
   constructor
   · simp only [decide_eq_true_eq, assoc, FMap.mem_empty, ne_eq, not_true_eq_false,
       not_false_eq_true, if_true, if_false, ite_self]
     glob_simp
-    grind [failed,c2m,m2c,oget]
+    obtain ⟨⟨_, hm⟩, hg, hbad, herr, hi, hrf⟩ := hinv
+    simp only [hm, hg, Bool.eq_false_iff.mpr hbad, herr, Bool.eq_false_iff.mpr hi, hrf]
+    split_ifs <;> simp [failed, c2m, m2c, oget_some] <;> grind only
   simp only [ite_self]
   intro r₁ g₁ r₂ g₂ hf
   refine ⟨hb, ?_⟩

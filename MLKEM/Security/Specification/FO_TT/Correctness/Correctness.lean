@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 /-- The first failing entry in the complete log is also a failure in the
 second execution if its index was guessed correctly (FO_TT.ec, lines 632–743). -/
@@ -55,17 +50,16 @@ theorem Aligned.first_failure {α β : Type} [Inhabited α] [DecidableEq α]
   exact ⟨ok, nav ▸ at_i, (h.2.2.2.2.1.2.2 _).mp (List.mem_of_mem_take hm), h.2.2.2.2.2 _ hm⟩
 
 section
-declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
-  -CO1.counter, -CO1.i, -CO1.queried, -CO1.bad} with glob RA
+variable (A : PKEROM.CORR_ADV) [Module.Declared A correctnessVars]
+variable (Z : Module.Varset) [Module.Declared Z correctnessVars]
 
 /-- FO_TT.ec, corr_preparepnp. The guessed index crosses key generation
 on the left. This aligns the samplings without moving a global write
 on the right. Gaudi assigns the two keys together and inlines a unit
 adapter, so the first split is at 11/11. -/
 theorem corr_preparepnp (mem : VariableAssignment)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ PAPC.Guess((Logged A)).main (()) @ &mem :
       phi §allGlobals (§res).2 ∧ (§res).1 = psi §allGlobals (§res).2 ] ≤
     Pr[ (Module.app DC1 RO.RO.asRO) () @ &mem : §res ] := by
@@ -88,7 +82,7 @@ theorem corr_preparepnp (mem : VariableAssignment)
     §CO1.i{1} = -1 ∧ §CO1.queried{1} = [] ∧ §RO.RO.m{1} = FMap.empty ∧
     §CO1.counter{1} = 0 ∧ §i{1} = §CO1.i{2})
   · -- EC: by inline ;auto;smt(supp_drange).
-    stmt_inline*; ec_auto; ec_prep
+    stmt_inline*; equiv_auto; ec_prep
     exact ⟨rfl, fun a ha => (supp_dinter _ _ _).mp ha⟩
   -- EC: seq 1 1 : (={CO1.pk,CO1.sk} /\ i{1} = CO1.i{2} /\ ...).
   equiv_seq 1 1 : (={CO1.pk,CO1.sk} ∧ §i{1} = §CO1.i{2} ∧ §CO1.i{1} = -1 ∧
@@ -114,10 +108,10 @@ theorem corr_preparepnp (mem : VariableAssignment)
   · equiv_exists* §i{1}
     intro j
     equiv_call (last_query j)
-    ec_auto
+    equiv_auto
   stmt_inline*
   simp only [phi, psi, failure]
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩
   rename_i h
   rintro a _ ⟨⟨msg, hin, he⟩, eq⟩
@@ -132,9 +126,8 @@ variable [Countable randomness]
 the cardinality calculation are factored into guess_log. -/
 theorem corr_pnp (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ Correctness_Adv1(RO.RO.asRO,A).main () @ &mem : phi §allGlobals §res ] ≤
       ((qHC : ℝ) + 1) * Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: rewrite /phi /psi /= => ->. rewrite -(corr_movetob ...). by apply corr_preparepnp.
@@ -147,9 +140,8 @@ the TT failure probability is at most qHC + 1 times that of B in the base
 game. Countability is used by Gaudi's eager-to-lazy oracle equivalence. -/
 theorem correctness (mem : VariableAssignment)
     (qHC_small : qHC < (Fintype.card plaintext : ℤ) - 1)
-    (A_count : ∀ (O <: RO.RO_T {-RA, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
-    (A_ll : ∀ (H0 <: Hash {-RA}), islossless H0.get → islossless A(H0).find) :
+    (A_count : CorrCount(A, Z))
+    (A_ll : ∀ (H0 <: Hash {-A,-Z}), islossless H0.get → islossless A(H0).find) :
     Pr[ PKEROM.Correctness_Adv(RO.RO.asRO,TT,A).main () @ &mem : §res ] ≤
       ((qHC : ℝ) + 1) * Pr[ Base.Correctness_Adv(BasePKE,B(A,RO.RO.asRO)).main () @ &mem : §res ] := by
   -- EC: have := corr_pnp &m qHC_small A_count A_ll. have := corr_generalize &m.

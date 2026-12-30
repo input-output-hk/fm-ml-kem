@@ -1,4 +1,5 @@
 import MLKEM.Security.Specification.Probability.HybridShift
+import GaudisCrypt.Logic.ECModuleTactics
 import GaudisCrypt.Logic.ECCallFrame
 import GaudisCrypt.Logic.PHoareRnd
 import GaudisCrypt.Logic.PHoareConseqProc
@@ -11,18 +12,21 @@ variable {input output inleaks outleaks outputA : Type}
   [Inhabited input] [Inhabited output] [Inhabited inleaks] [Inhabited outleaks]
   [Inhabited outputA] (cloneName : String) (params : Params)
 
-@[fp_bound] theorem fvP_HybOrcl : FVP.fvP HybOrcl ≤
-    (HybOrcl.l.footprint ⊔ HybOrcl.l0.footprint) := by
-  fp_module (Lens.pair HybOrcl.l HybOrcl.l0)
+noncomputable abbrev hybridVars (Ob : Orclb) : Finset VariableName := by
+  ec_region Count.c, HybOrcl.l, HybOrcl.l0, Ob
 
-@[fp_bound] theorem fvP_OrclCount : FVP.fvP OrclCount ≤ Count.c.footprint := by
-  fp_module Count.c
+set_option hygiene false in
+scoped macro "HybridLossless(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (Ob0 <: Orclb {-$adv,-$extra}), ∀ (O <: Orcl {-$adv,-$extra}), islossless O.orcl →
+    islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
+    islossless $adv:ident(Ob0,O).main)
 
 variable [Countable input] [Countable inleaks]
 
 section
 declare module Ob <: Orclb {-Count.c, -HybOrcl.l, -HybOrcl.l0}
-declare module A <: AdvOrclb {-Count.c, -HybOrcl.l, -HybOrcl.l0, -Ob} with glob RA
+variable (A : AdvOrclb) [Module.Declared A (hybridVars Ob)]
+variable (Z : Module.Varset) [Module.Declared Z (hybridVars Ob)]
 
 /-- Hybrid.ec, lines 301–341. For Hybrid_restr it suffices to retain the
 agreement when the right run uses at most q calls. Once its counter exceeds
@@ -32,9 +36,7 @@ theorem WRq_GRA_equiv
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : ∀ (Ob0 <: Orclb {-RA}), ∀ (O <: Orcl {-RA}), islossless O.orcl →
-      islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
-      islossless A(Ob0,O).main) :
+    (A_ll : HybridLossless(A, Z)) :
     equiv[ HybGameFixed(A,Ob,R(Ob)).work (x) ~ Rn(Ob,A).main () :
       ={glob A, glob Ob} ∧ §x{1} = q - 1 ==>
         (§Count.c{2} ≤ q → ={glob A, glob Ob, res} ∧ §HybOrcl.l{1} = §Count.c{2}) ] := by
@@ -43,52 +45,49 @@ theorem WRq_GRA_equiv
   stmt_inline*{2}
   equiv_call (_ : q < §Count.c,
     ={glob Ob} ∧ §HybOrcl.l0{1} = q - 1 ∧ §HybOrcl.l{1} = §Count.c{2} ∧ 0 ≤ §HybOrcl.l{1},
-    True)
-  case ll => exact A_ll
-  case pre => have := q_ge0; ec_auto; ec_progress
+    True) (lossless := A_ll)
+  case pre => have := q_ge0; equiv_auto; ec_progress
   all_goals try assumption
   case oracle =>
     -- EC: proc; inline {2} Count.incr; wp. if{1}.
     equiv_proc; stmt_inline*; stmt_wp; stmt_if{1}
     · -- EC: by call {1} losslessOb1; call {2} losslessOb2; auto=> /#.
       equiv_call{1} left_ll; equiv_call{2} right_ll / Count.c
-      ec_auto; ec_progress
-    · stmt_if{1} <;> equiv_call (_ : ={glob A, glob Ob}) <;> ec_auto <;> ec_prep <;> grind
+      equiv_auto; ec_progress
+    · stmt_if{1} <;> equiv_call (_ : ={glob A, glob Ob}) <;> equiv_auto <;> ec_prep <;> grind
   -- Gaudi requires unconditional losslessness for each oracle.
   case left => islossless <;> assumption
   case right_ll => islossless; assumption
   case right =>
     phoare_conseq (by islossless; assumption) (by
       hoare_proc; stmt_inline*; stmt_wp; hoare_call (: True ==> True) / Count.c
-      ec_auto; ec_progress)
+      hoare_auto; ec_progress)
   -- EC: by conseq Obleaks. by move=> &1; conseq losslessL.
   -- The same rule handles both direct oracle calls.
   case oracle =>
-    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
+    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
   case right =>
     phoare_conseq leak_ll (by
-      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; hoare_auto)
   case oracle =>
-    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
+    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
   case right =>
     phoare_conseq left_ll (by
-      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; hoare_auto)
   case oracle =>
-    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); ec_auto; ec_progress
+    equiv_proc_to_stmt; equiv_call (_ : ={glob A, glob Ob}); equiv_auto; ec_progress
   case right =>
     phoare_conseq right_ll (by
-      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; ec_auto)
+      hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; hoare_auto)
 
 /-- Apply the right-game call bound here, moving this consequence step
 from Hybrid_restr (lines 594–614) to the endpoint comparison. -/
 theorem WRq_GRA (mem : VariableAssignment)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop)
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : ∀ (Ob0 <: Orclb {-RA}), ∀ (O <: Orcl {-RA}), islossless O.orcl →
-      islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
-      islossless A(Ob0,O).main)
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ]) :
     Pr[ HybGameFixed(A,Ob,R(Ob)).work (q-1) @ &mem : p (view.get §allGlobals) §HybOrcl.l §res ] =
     Pr[ Rn(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] := by
@@ -97,13 +96,11 @@ theorem WRq_GRA (mem : VariableAssignment)
 /-- With zero calls allowed, both endpoints coincide by WLR_shift at
 index zero. This uses the Rn bound of Hybrid_restr. -/
 theorem Hybrid0 (mem : VariableAssignment)
-    (p : Quotient (FVP.fvP A ⊔ FVP.fvP Ob)ᶜ.orbit_setoid → ℤ → outputA → Prop)
+    (p : Module.Glob A × Module.Glob Ob → ℤ → outputA → Prop)
     (leak_ll : islossless Ob.leaks)
     (left_ll : islossless Ob.orclL)
     (right_ll : islossless Ob.orclR)
-    (A_ll : ∀ (Ob0 <: Orclb {-RA}), ∀ (O <: Orcl {-RA}), islossless O.orcl →
-      islossless Ob0.leaks → islossless Ob0.orclL → islossless Ob0.orclR →
-      islossless A(Ob0,O).main)
+    (A_ll : HybridLossless(A, Z))
     (bound : hoare[ Rn(Ob,A).main : True ==> §Count.c ≤ q ])
     (hz : q = 0) :
     Pr[ Ln(Ob,A).main () @ &mem : p (view.get §allGlobals) §Count.c §res ] =

@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -33,27 +27,29 @@ theorem Gm1_main2 (mem : VariableAssignment) :
   equiv_proc; stmt_inline{1} 1; stmt_wp
   equiv_call (_ : ={J.RF.m, FunRO.f, RO2.RO.m, KEMROMx2.CCA.cstar, KEMROMx2.CCA.sk})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
+    · ec_progress
     · stmt_inline{1} 0; stmt_inline{2} 0; stmt_sp
-      equiv_seq 1 1 : (={glob A} ∧ ={J.RF.m, FunRO.f, RO2.RO.m, KEMROMx2.CCA.cstar,
+      equiv_seq 1 1 : (={J.RF.m, FunRO.f, RO2.RO.m, KEMROMx2.CCA.cstar,
         KEMROMx2.CCA.sk, c0, m'})
-      · stmt_inline*; ec_auto; ec_progress
+      · stmt_inline*; equiv_auto; ec_progress
       stmt_if
-      · ec_auto
-      · stmt_inline*; stmt_sp; stmt_if <;> ec_auto
-      · stmt_inline*; ec_auto; ec_prep
-    · ec_auto; ec_prep
-  · equiv_proc; ec_auto; ec_prep
-  · equiv_proc; ec_auto; ec_prep
+      · ec_progress
+      · stmt_inline*; stmt_sp; stmt_if
+        · ec_progress
+        all_goals equiv_auto
+      · stmt_inline*; equiv_auto; ec_prep
+    · equiv_auto; ec_prep
+  · equiv_proc; equiv_auto; ec_prep
+  · equiv_proc; equiv_auto; ec_prep
   -- EC: by conseq />;[by smt() | by sim].
   stmt_wp
   equiv_call (_ : ={glob A} ∧ ={J.RF.m, FunRO.f, RO2.RO.m, KEMROMx2.CCA.cstar,
     KEMROMx2.CCA.sk})
-  · equiv_proc; stmt_inline*; ec_auto; ec_prep
+  · equiv_proc; stmt_inline*; equiv_auto; ec_prep
   stmt_inline*; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
   equiv_while (={l,m} ∧ ={glob A} ∧ ={J.RF.m})
-  · ec_auto; ec_prep
-  ec_auto; ec_progress
+  · equiv_auto; ec_prep
+  equiv_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_UU

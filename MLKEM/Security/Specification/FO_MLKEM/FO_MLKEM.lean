@@ -5,13 +5,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -118,21 +112,21 @@ theorem go_parametric_corr_lro (mem : VariableAssignment) :
   · stmt_inline*; equiv_sim
   -- EC: seq 1 1 : (#pre /\ ={pk,sk}); 1: by sim.
   equiv_seq 1 1 : (={RO1.RO.m,RO2.RO.m,pk,sk})
-  · stmt_inline*; ec_auto
+  · stmt_inline*; equiv_auto
   -- EC: seq 1 1 : (#pre /\ ={c,k}); 1: by sim.
   equiv_seq 1 1 : (={RO1.RO.m,RO2.RO.m,sk,c,k})
-  · stmt_inline*; ec_auto
+  · stmt_inline*; equiv_auto
   stmt_inline*; stmt_sp; stmt_if
-  · ec_auto
+  · ec_progress
   · equiv_seq 7 6 : (={RO2.RO.m,k,sk0,c0} ∧ §m'{1} = §rv{2} ∧
         (§rv{2} ≠ none → §m'{1} = §m'{2}))
-    · ec_auto; ec_progress
+    · equiv_auto; ec_progress
     stmt_if
-    · ec_auto
-    · ec_auto
-    · ec_auto; ec_progress
+    · ec_progress
+    · equiv_auto
+    · equiv_auto; ec_progress
   · stmt_sp; stmt_if
-    · ec_auto
-    · ec_auto
-    · ec_auto; ec_progress
+    · ec_progress
+    · equiv_auto
+    · equiv_auto; ec_progress
 end MLKEM.Security.Specification.FO_UU

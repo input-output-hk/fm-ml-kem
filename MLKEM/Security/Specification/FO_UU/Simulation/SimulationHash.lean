@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
@@ -29,7 +23,7 @@ theorem G1_G2_get :
         consistent (§KEMROMx2.CCA.sk{2}).1 §FunRO.f{2} §J.RF.m{1} §RO2.RO.m{1}
           §RO2.RO.m{2} §UU2.lD{2}) ] := by
   -- EC: proc;inline *. swap {1} 3 -2; swap {2} 8 -7;seq 1 1 : (#pre /\ ={k}).
-  equiv_proc; stmt_inline*; ec_auto; ec_prep
+  equiv_proc; stmt_inline*; equiv_auto; ec_prep
   rename_i h₁ h₂ h
   have b₁ : bad₁ = false := by simp_all
   have b₂ : bad₂ = false := by simp_all

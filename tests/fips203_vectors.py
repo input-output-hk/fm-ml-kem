@@ -98,8 +98,8 @@ def cases(root, smoke):
                 raise ValueError(f"Expected positive and negative cases for ML-KEM-{param} {op}")
 
 
-def run(batch):
-    result = subprocess.run(["lake", "env", "lean", "--run", str(RUNNER)],
+def run(batch, command):
+    result = subprocess.run(command,
                             input="".join(batch), text=True, stdout=subprocess.PIPE, check=True)
     if result.stdout.strip() != str(len(batch)):
         raise ValueError(f"Expected {len(batch)} results, got {result.stdout!r}")
@@ -111,13 +111,17 @@ def main():
     parser.add_argument("--smoke", action="store_true",
                         help="run one case per operation, parameter set and outcome")
     parser.add_argument("--jobs", type=int, default=1, help="number of parallel Lean processes")
+    parser.add_argument("--native", action="store_true",
+                        help="use the executable built by lake build fips203-vectors")
     args = parser.parse_args()
+    command = ([str(RUNNER.parents[1] / ".lake/build/bin/fips203-vectors")] if args.native else
+               ["lake", "env", "lean", "--run", str(RUNNER)])
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     tests = list(cases(args.fixtures, args.smoke))
     jobs = min(args.jobs, len(tests))
     with ThreadPoolExecutor(jobs) as pool:
-        list(pool.map(run, [tests[i::jobs] for i in range(jobs)]))
+        list(pool.map(lambda batch: run(batch, command), [tests[i::jobs] for i in range(jobs)]))
     print(f"Passed {len(tests)} FIPS 203 ACVP cases across ML-KEM-512, 768 and 1024.")
 
 

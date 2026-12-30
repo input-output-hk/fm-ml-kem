@@ -11,12 +11,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 clone MLKEM.Security.Specification.Hybrid as Hybrid0 with

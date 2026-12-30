@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dK_ll dkey_ll dplaintext_ll randd_ll
 
@@ -23,12 +17,6 @@ theorem B_UC_find_ll : islossless T.B(B_UC,T.RO.RO.asRO).find := by
   islossless
 
 noncomputable abbrev CorrReduction : T.Base.CORR_ADV := T.B(B_UC,T.RO.RO.asRO)
-
--- Check the nested oracle applications and the reduction's global writes.
-set_option maxHeartbeats 600000 in
-@[fp_bound] theorem fvP_CorrReduction : FVP.fvP CorrReduction ≤
-    (T.CO1.i.footprint ⊔ (T.CO1.counter.footprint ⊔ (T.CO1.pk.footprint ⊔ (T.CO1.sk.footprint ⊔ (T.CO1.queried.footprint ⊔ (T.CO1.bad.footprint ⊔ T.RO.RO.m.footprint)))))) := by
-  fp_module (Lens.pair T.CO1.i (Lens.pair T.CO1.counter (Lens.pair T.CO1.pk (Lens.pair T.CO1.sk (Lens.pair T.CO1.queried (Lens.pair T.CO1.bad T.RO.RO.m))))))
 
 variable {pkhash : Type} [Inhabited pkhash] (pkh : pkey → pkhash)
 noncomputable abbrev KGame := KEMROM.Correctness(RO.RO.asRO,FO_K)
@@ -62,7 +50,7 @@ theorem correctness [Countable randomness] [Countable key] (mem : VariableAssign
     (noise_commutes : NoiseCommutes) (cv_bound_valid : CVBoundValid)
     (fail_prob : ℝ) (cb : Pr[ CorrectnessBound.main () @ &mem : §res ] ≤ fail_prob)
     (qHC0 : base.qHC = 0) (msp2 : 1 < (Fintype.card plaintext : ℤ)) :
-    Pr[ KGame () @ &mem : §res ] ≤ fail_prob +
+    Pr[ KGame.main () @ &mem : §res ] ≤ fail_prob +
     |Pr[ PRG_KG.IND(PRG_KG.PRGr,DC_KG(CorrAdv)).main () @ &mem : §res ] -
       Pr[ PRG_KG.IND(PRG_KG.PRGi,DC_KG(CorrAdv)).main () @ &mem : §res ]| +
     |Pr[ PRG_ENC.IND(PRG_ENC.PRGr,DC_ENC(CorrAdv)).main () @ &mem : §res ] -
@@ -70,9 +58,9 @@ theorem correctness [Countable randomness] [Countable key] (mem : VariableAssign
   -- EC: have := (correctness_fo_k &m qHC0 msp2).
   refine (FO_UU.correctness_fo_k cloneName transform pkh mem qHC0 msp2).trans ?_
   -- EC: have := correctness_theorem (TT.B(B_UC, RO.RO)) &m _.
-  have hh := correctness_theorem(cloneName, params, N, CorrAdv) mem
+  have hh := correctness_theorem(CorrAdv) mem
     encode_noise good_decode noise_commutes cv_bound_valid (FO_UU.B_UC_find_ll cloneName transform)
-  rw [corr_same(params, base, CorrAdv)]
+  rw [corr_same(CorrAdv)]
   exact hh.trans (add_le_add_left (add_le_add_left cb _) _)
 
 end MLKEM.Security.Specification.MLWE_PKE_Hash

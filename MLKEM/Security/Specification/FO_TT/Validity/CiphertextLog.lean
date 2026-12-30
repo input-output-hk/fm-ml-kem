@@ -9,13 +9,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
-
+tt_variables
 
 def incl {α β : Type} [DecidableEq α] (m1 m2 : FMap α β) : Prop :=
   ∀ x, FMap.dom m1 x → FMap.get m1 x = FMap.get m2 x
@@ -27,7 +21,7 @@ theorem RO_get :
       ={res, RO.RO.m} ∧ incl §Gm.log{2} §RO.RO.m{2} ∧
         FMap.get §RO.RO.m{2} §Gm.m{2} = some §Gm.r{2} ] := by
   -- EC: proc; inline *; auto => />; smt (get_setE).
-  equiv_proc; ec_auto; ec_prep
+  equiv_proc; equiv_auto; ec_prep
   unfold incl at *
   grind [FMap.get_setE, FMap.domE]
 
@@ -40,8 +34,8 @@ theorem RO_RO0_get :
   -- EC: proc; inline *; rcondf{2} 2; auto => />; smt (get_setE).
   equiv_proc; stmt_inline*
   stmt_rcondf{2} 2
-  · intro σ; ec_auto
-  ec_auto; ec_prep
+  · intro σ; hoare_auto
+  equiv_auto; ec_prep
   unfold incl at *
   grind [oget,FMap.get_setE, FMap.domE]
 
@@ -56,8 +50,8 @@ theorem RO_H_get :
   equiv_proc; stmt_inline*
   stmt_if{2}
   · stmt_rcondf{2} 3
-    · intro σ; ec_auto
-    ec_auto; ec_prep
+    · intro σ; hoare_auto
+    equiv_auto; ec_prep
     simp [oget]
     unfold incl at *
     split
@@ -66,22 +60,9 @@ theorem RO_H_get :
       unfold oget at present
       grind [FMap.get_setE,FMap.mem_set]
     · grind [FMap.domE,FMap.get_setE,FMap.mem_set]
-  · ec_auto; ec_prep
+  · equiv_auto; ec_prep
     refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩
     unfold incl at *
     grind [FMap.domE]
-
-@[fp_bound] theorem fvP_H : FVP.fvP H ≤ Gm.log.footprint := by
-  fp_module Gm.log
-
-@[fp_bound] theorem fvP_G0_RO : FVP.fvP G0.RO ≤ Gm.log.footprint := by
-  fp_module Gm.log
-
-@[fp_bound] theorem fvP_Orclb_ : FVP.fvP Orclb_ ≤ ⊥ := by
-  fp_module
-
-@[fp_bound] theorem fvP_Orclb : FVP.fvP Orclb ≤ RO.RO.m.footprint := by
-  fp_module RO.RO.m
-
 
 end MLKEM.Security.Specification.FO_TT

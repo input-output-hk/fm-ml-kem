@@ -5,12 +5,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 -- EC: local clone import PlugAndPray as PAP1 ...
 clone MLKEM.Security.Specification.PlugAndPray as PAP1 with
@@ -67,10 +62,8 @@ theorem G3_guess (A : PKEROM.PCVA_ADV) (mem : VariableAssignment) (hn : 0 < qH +
     unfold psi3; dsimp only; split <;> omega
 
 section
-declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
-  -CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -Gm.m, -Gm.r, -Gm.log, -Gm.bad_corr,
-  -Hybrid0.Count.c, -Hybrid0.HybOrcl.l, -Hybrid0.HybOrcl.l0, -O_AdvOW.pk,
-  -Base.OW_CPA.pk, -Base.OW_CPA.sk, -Base.OW_CPA.m, -Base.OW_CPA.m', -Base.OW_CPA.cc} with glob RA
+variable (A : PKEROM.PCVA_ADV) [Module.Declared A queryVars]
+variable (Z : Module.Varset) [Module.Declared Z queryVars]
 
 variable [Countable ciphertext]
 
@@ -88,19 +81,15 @@ theorem G3_find :
   equiv_call (_ : ={PKEROM.OW_PCVA.cc, O_AdvOW.pk, RO.RO.m, CountO.c_h,
         CountO.c_cvo, CountO.c_pco} ∧
         §PKEROM.OW_PCVA.cc{1} = §Base.OW_CPA.cc{2})
-  · equiv_proc; stmt_inline*; ec_auto; intros; simp only [ite_self]; grind
+  · equiv_proc; stmt_inline*; equiv_auto; intros; simp only [ite_self]; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_prep; grind
+    equiv_auto; ec_prep; grind
   · equiv_proc; stmt_inline*; stmt_wp; equiv_rnd
-    ec_auto; auto_close
-  ec_auto
+    equiv_auto; ec_close
+  equiv_auto
 
 theorem G3_Adv_queryA
-    (A_count : ∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-RA}),
-      hoare[ A(CountH(O),CountO(V)).find :
-        §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
-        §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ]) :
+    (A_count : PCVACount(A, Z)) :
     equiv[ A(AdvH,AdvV).find (pk,c) ~ A(AdvH,AdvV).find (pk,c) :
       ={arg} ∧ ={glob A} ∧ ={PKEROM.OW_PCVA.cc, O_AdvOW.pk, RO.RO.m, CountO.c_h,
         CountO.c_cvo, CountO.c_pco} ∧
@@ -113,7 +102,7 @@ theorem G3_Adv_queryA
         (§CountO.c_h{1} ≤ qH ∧ §CountO.c_cvo{1} ≤ qV ∧ §CountO.c_pco{1} ≤ qP ∧
           ((FMap.fdom §RO.RO.m{1}).card : ℤ) ≤ qH + qP) ] := by
   -- EC: conseq ... (A_count (<:RO.RO) (<:O_AdvOW)) => />.
-  equiv_conseq G3_find (G3_count A_count)
+  equiv_conseq (prhlProc_and_hoare_left G3_find (G3_count A_count))
   · rintro _ _ _ _ ⟨⟨eq,a,b,cc⟩,h⟩; exact ⟨eq,a,b,cc,h⟩
 
 end

@@ -86,26 +86,26 @@ theorem independent_eq : equiv[ Independent.vec ~ Single.vec : True ==> ={res} ]
     all_goals phoare_proc
     · phoare_while_le (remaining goal §v §i)
       case body =>
-        phoare_wp 3; phoare_skip
+        stmt_wp 3; phoare_skip
         intro i v h
         rw [remaining_step goal v i (of_decide_eq_true h)]
       case exit =>
         intro i v h
         rw [remaining_exit goal v i (of_decide_eq_false h)]
-      ec_auto; exact (remaining_init goal).le
+      phoare_auto; exact (remaining_init goal).le
     · phoare_while_ge (remaining goal §v §i) variant (kvec - §i)
       case body =>
-        phoare_wp 3; phoare_skip
+        stmt_wp 3; phoare_skip
         intro i v h
         rw [remaining_step goal v i (of_decide_eq_true h)]
       case exit =>
         intro i v h
         rw [remaining_exit goal v i (of_decide_eq_false h)]
       case decreases =>
-        intro k; ec_auto; ec_prep; omega
-      ec_auto; exact (remaining_init goal).ge
+        intro k; hoare_auto; ec_prep; omega
+      phoare_auto; exact (remaining_init goal).ge
   · symm; byphoare (: True ==> _)
-    phoare_proc; ec_auto
+    phoare_proc; phoare_auto
     rw [ENNReal.ofReal_toReal fin, mu1_eq_expected]
     apply congrArg shortVec.expected
     funext x

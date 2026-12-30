@@ -6,13 +6,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 
 /-! FO_UU.ec 570–637. Record the match count and latest match at the
@@ -55,6 +49,7 @@ declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
   -T.PKEROM.OW_PCVA.sk, -T.PKEROM.OW_PCVA.cc, -H2BOWMod.crd, -H2BOWMod.mf}
 
 
+set_option maxHeartbeats 650000 in
 module BUUOWMod using (H : T.Hash, O : T.PKEROM.VA_ORC) :
     (PKE.OW_CPA_ADV (pkey := pkey) (plaintext := plaintext) (ciphertext := ciphertext)) {
   proc find (pk : pkey, cm : ciphertext) : (Option plaintext) {

@@ -43,7 +43,7 @@ noncomputable abbrev BasePKE : Scheme := FO_UU.T.BasePKE transform
 theorem kg_same :
     equiv[ MLWE_PKE_HASH.kg ~ BasePKE.kg : True ==> ={res} ] := by
   -- EC: proc;rndsem*{2} 0. rnd;auto => />.
-  equiv_proc; stmt_wp; equiv_rnd (fun r => kg r); ec_auto
+  equiv_proc; stmt_wp; equiv_rnd (fun r => kg r); equiv_auto
 
 section
 declare module Adv <: Adversary
@@ -54,7 +54,7 @@ theorem cpa_same (mem : VariableAssignment) :
   symm
   byequiv; equiv_proc; stmt_inline*
   equiv_call (_ : True); stmt_wp; equiv_rnd; stmt_wp; equiv_rnd;
-  equiv_call (_ : True); stmt_wp; equiv_rnd (fun r => kg r); ec_auto
+  equiv_call (_ : True); stmt_wp; equiv_rnd (fun r => kg r); equiv_auto
   have he : FO_UU.T.enc transform = enc := rfl
   have hk : FO_UU.kg transform = (drand >>= fun r => pure (kg r)) := rfl
   have hr : FO_UU.randd transform = drand := rfl
@@ -74,7 +74,7 @@ theorem corr_same (mem : VariableAssignment) :
   symm
   byequiv; equiv_proc; stmt_inline*
   stmt_wp; equiv_rnd; stmt_wp; equiv_call (_ : True)
-  stmt_wp; equiv_rnd (fun r => kg r); ec_auto
+  stmt_wp; equiv_rnd (fun r => kg r); equiv_auto
   have he : FO_UU.T.enc transform = enc := rfl
   have hd : FO_UU.T.dec transform = dec := rfl
   have hk : FO_UU.kg transform = (drand >>= fun r => pure (kg r)) := rfl

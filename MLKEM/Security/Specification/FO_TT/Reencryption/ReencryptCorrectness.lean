@@ -9,12 +9,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.PCVA_ADV {-RO.RO.m, -RO.FRO.m, -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc,
@@ -32,12 +27,12 @@ theorem G2_corr_call :
       ={res} ∧ ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
       inv_G2_corr §Gm.log{2} §RO.RO.m{2} §PKEROM.OW_PCVA.sk{2} §Gm.bad_corr{2} §Gm.m{2} §Gm.r{2} ] := by
   equiv_proc_to_stmt
-  equiv_call (_ : ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
+  equiv_call (_ : ={glob A} ∧ ={RO.RO.m, Gm.log, Gm.m, Gm.r, Gm.bad_corr, PKEROM.OW_PCVA.sk, PKEROM.OW_PCVA.cc} ∧
       inv_G2_corr §Gm.log{2} §RO.RO.m{2} §PKEROM.OW_PCVA.sk{2} §Gm.bad_corr{2} §Gm.m{2} §Gm.r{2})
   · exact G2_corr_cvo
   · exact G2_corr_pco
   · exact G2_corr_get
-  ec_auto
+  equiv_auto
 
 /-- The state bound of the validity oracle includes read-only globals.
 Make their preservation explicit using the three oracle Hoare rules. -/
@@ -47,10 +42,10 @@ theorem G2_corr_key (e : randomness → pkey → plaintext → ciphertext) (key 
       §PKEROM.OW_PCVA.sk = key ∧ §PKEROM.OW_PCVA.cc = e §Gm.r key.1 §Gm.m ] := by
   hoare_proc_to_stmt
   hoare_call (: §PKEROM.OW_PCVA.sk = key ∧ §PKEROM.OW_PCVA.cc = e §Gm.r key.1 §Gm.m)
-  · hoare_proc; stmt_inline*; ec_auto
-  · hoare_proc; stmt_inline*; ec_auto
-  · hoare_proc; stmt_inline*; ec_auto
-  · ec_auto
+  · hoare_proc; stmt_inline*; hoare_auto
+  · hoare_proc; stmt_inline*; hoare_auto
+  · hoare_proc; stmt_inline*; hoare_auto
+  · hoare_auto
 
 -- The invariant couples seven shared variables and the two local key components.
 set_option maxHeartbeats 1200000 in
@@ -70,7 +65,7 @@ theorem G2_correctness (mem : VariableAssignment) :
     equiv_ecall (call_key §sk{2})
     stmt_inline*
     stmt_wp; equiv_rnd
-    ec_auto; intros; glob_simp
+    equiv_auto; intros; glob_simp
     simp only [FMap.mem_empty]
     constructor
     · simp [inv_G2_corr,incl,oget,FMap.mem_empty]; assumption
@@ -81,14 +76,14 @@ theorem G2_correctness (mem : VariableAssignment) :
     equiv_case (§Gm.bad_corr{1} ≠ none)
     · stmt_inline*; stmt_wp; stmt_sp
       stmt_rcondf{2} 2
-      · intro σ; ec_auto; ec_prep
+      · intro σ; hoare_auto; ec_prep
         rename_i hb inv
         obtain ⟨m,hm⟩ := Option.ne_none_iff_exists'.mp hb
         obtain ⟨r,hr,_⟩ := inv.2.2 m hm
         simp [hm,oget,FMap.domE,hr]
       -- EC: swap{2} 5 8; sp; if{2}; auto => /> /#.
       stmt_swap{2} 1 7
-      stmt_sp; stmt_if{2} <;> ec_auto <;> ec_prep
+      stmt_sp; stmt_if{2} <;> equiv_auto <;> ec_prep
       · rename_i hb inv _
         obtain ⟨m,hm⟩ := Option.ne_none_iff_exists'.mp hb
         obtain ⟨r,hr,hd⟩ := inv.2.2 m hm
@@ -100,7 +95,7 @@ theorem G2_correctness (mem : VariableAssignment) :
       have henc : islossless TT(RO.RO.asRO).enc := by islossless
       equiv_call{2} hdec
       equiv_call{2} henc
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_TT

@@ -4,7 +4,12 @@ defaultTargets = ["MLKEM"]
 [[require]]
 name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "459de65291aa872e966c1d6be8723f82f35a8fd3"
+rev = "98ff6bf767f76813659c80beadb215a80d6e876d"
+
+# Override the example-only dependency after Gaudí so Lake uses our MLKEM root.
+[[require]]
+name = "symcrust"
+path = "lake/symcrust"
 
 [[lean_lib]]
 name = "MLKEM"

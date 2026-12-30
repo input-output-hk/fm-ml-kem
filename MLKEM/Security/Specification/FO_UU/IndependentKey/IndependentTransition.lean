@@ -5,29 +5,20 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- Couple the eager table loop and the challenge, then split on initial correctness.
 set_option maxHeartbeats 600000 in
 theorem G2_G3 (mem : VariableAssignment)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ Gm2(H2(FunRO),UU2,A).main () @ &mem : §res ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §res ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ] := by
@@ -46,19 +37,23 @@ theorem G2_G3 (mem : VariableAssignment)
     stmt_inline*; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
     equiv_while (={l,m} ∧ ={glob A} ∧ ={H1.bad,H2.merr,H2.invert,J.RF.m} ∧
       ¬ §H1.bad{2} ∧ ¬ §H2.invert{2} ∧ §H2.merr{2} = none)
-    · ec_auto; ec_progress
-    ec_auto; intros
+    · equiv_auto; ec_progress
+    equiv_auto; intros
     constructor
     · grind
+    intro _ _ _ _ hinv
     intros
     simp only [decide_eq_true_eq, assoc, FMap.mem_empty, ne_eq, not_true_eq_false,
       not_false_eq_true, if_true, if_false, ite_self]
     glob_simp
-    grind [offTarget, assoc_cons, FMap.get_setE, oget]
+    obtain ⟨⟨_, hm⟩, hg, ⟨hb, he, hi, hj⟩, hbad, hinvert, herr⟩ := hinv
+    simp only [hm, hg, hb, he, hi, Bool.eq_false_iff.mpr hbad,
+      Bool.eq_false_iff.mpr hinvert, herr]
+    split_ifs <;> simp [offTarget, assoc_cons, FMap.get_setE, oget_some] <;> grind only
   -- EC: case (H1.bad{1}).
   equiv_case (§H1.bad{1})
-  · equiv_call (G2_G3_failure A_ll); ec_auto; ec_progress
-  · equiv_call (G2_G3_guess A_ll); ec_auto; ec_progress
+  · equiv_call (G2_G3_failure A_ll); equiv_auto; ec_progress
+  · equiv_call (G2_G3_guess A_ll); equiv_auto; ec_progress
 
 end
 end MLKEM.Security.Specification.FO_UU

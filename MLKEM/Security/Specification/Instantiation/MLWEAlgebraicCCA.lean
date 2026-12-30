@@ -13,12 +13,12 @@ variable [p : Models.Gaudi.Params] [Keccak]
 noncomputable def algebraicFailure (mem : VariableAssignment) : ℝ :=
   Pr[ (MLWE_PKE_Hash.CorrectnessBound.main mlwe noiseParams) () @ &mem : §res ]
 
-def Separated (slots : String) (RA : Footprint VariableAssignment) : Prop :=
-  Footprint.Restricted RA (
-    (@MLWE_PKE_Hash.Coins.kg kvec AlgR Seed _ _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.Coins.enc kvec AlgR _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n1 AlgR _ slots).footprint ⊔
-    (@MLWE_PKE_Hash.CB.n2 AlgR _ slots).footprint)
+def Separated (slots : String) (RA : Finset VariableName) : Prop :=
+  Disjoint RA (
+    {Lens.globalVarName (@MLWE_PKE_Hash.Coins.kg kvec AlgR Seed _ _ slots)} ∪
+    {Lens.globalVarName (@MLWE_PKE_Hash.Coins.enc kvec AlgR _ slots)} ∪
+    {Lens.globalVarName (@MLWE_PKE_Hash.CB.n1 AlgR _ slots)} ∪
+    {Lens.globalVarName (@MLWE_PKE_Hash.CB.n2 AlgR _ slots)})
 
 theorem algebraic_cca (slots : String) (qHK : ℕ) (small : 2 * (qHK : ℤ) + 2 < (2 : ℤ)^256 - 1)
     (mem : VariableAssignment) (f k e : ℝ) (cb : algebraicFailure mem ≤ f) :

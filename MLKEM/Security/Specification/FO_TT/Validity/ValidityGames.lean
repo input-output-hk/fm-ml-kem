@@ -8,12 +8,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 
 -- Project get directly when TT is applied inside a parameterized module.
@@ -57,6 +52,19 @@ module CountH using (H : Hash) : Hash {
   };
 }
 
+set_option hygiene false in
+scoped macro "PCVACount(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: Hash {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$adv,-$extra}),
+    ∀ (V <: PKEROM.VA_ORC {-CountO.c_h,-CountO.c_cvo,-CountO.c_pco,-$adv,-$extra}),
+    hoare[ $adv:ident(CountH(O),CountO(V)).find :
+      §CountO.c_h = 0 ∧ §CountO.c_cvo = 0 ∧ §CountO.c_pco = 0 ==>
+      §CountO.c_h ≤ qH ∧ §CountO.c_cvo ≤ qV ∧ §CountO.c_pco ≤ qP ])
+
+set_option hygiene false in
+scoped macro "PCVALossless(" adv:ident ", " extra:ident ")" : term =>
+  `(∀ (O <: Hash {-$adv,-$extra}), ∀ (V <: PKEROM.VA_ORC {-$adv,-$extra}), islossless V.cvo →
+    islossless V.pco → islossless O.get → islossless $adv:ident(O,V).find)
+
 module_var Gm.m : plaintext
 module_var Gm.r : randomness
 module_var Gm.log : FMap plaintext randomness
@@ -81,13 +89,8 @@ module O_AdvOW : PKEROM.VA_ORC {
 }
 
 -- Name the two closed oracle arguments for Gaudi's module elaborator.
-module AdvH : Hash {
-  proc get = CountH(RO.RO.asRO).get;
-}
-module AdvV : PKEROM.VA_ORC {
-  proc cvo = CountO(O_AdvOW).cvo;
-  proc pco = CountO(O_AdvOW).pco;
-}
+noncomputable def AdvH : Hash := CountH(RO.RO.asRO)
+noncomputable def AdvV : PKEROM.VA_ORC := CountO(O_AdvOW)
 
 module AdvOW using (A : PKEROM.PCVA_ADV) : Base.OW_CPA_ADV {
   proc find (pk0 : pkey, c : ciphertext) : (Option plaintext) {

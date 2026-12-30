@@ -1,5 +1,4 @@
 import MLKEM.Security.Specification.Gaudi.GameTactics
-import GaudisCrypt.Logic.ModuleFootprint
 import MLKEM.Security.Specification.Games.PKE_ROM
 import MLKEM.Security.Specification.Gaudi.Events
 import GaudisCrypt.Logic.ECCallOneSided
@@ -43,7 +42,7 @@ theorem ow_perfect (m : VariableAssignment) (A_ll : islossless A.find)
     equiv_call{2} Sdec_ll / OW_CPA.m, OW_CPA.m'
     equiv_call (_ : True); equiv_call (_ : True)
     equiv_rnd; stmt_wp; equiv_call (_ : True)
-    ec_auto; ec_progress; exact eq_comm
+    equiv_auto; ec_progress; exact eq_comm
   -- EC: Pr[OW_CPA(S, A).main() @ &m : res] =
   -- EC:   Pr[ BOWp(S,A).main() @ &m : if OW_CPA.m' = None then false else BOWp.m'' = OW_CPA.m'].
   have real : Pr[ OW_CPA(S,A).main () @ &m : §res ] =
@@ -55,8 +54,8 @@ theorem ow_perfect (m : VariableAssignment) (A_ll : islossless A.find)
     stmt_wp
     equiv_call (_ : True); stmt_wp; equiv_call (_ : True)
     equiv_call (_ : True); equiv_rnd; stmt_wp; equiv_call (_ : True)
-    ec_auto; ec_progress
-    all_goals grind [cases Option]
+    equiv_auto; ec_progress
+    all_goals grind only [cases Option, Option.getD]
   -- EC: Pr[Correctness_Adv(S, BOWp(S, A)).main() @ &m : res] =
   -- EC:   Pr[ BOWp(S,A).main() @ &m : res ].
   have corr : Pr[ Correctness_Adv(S,BOWp(S,A)).main () @ &m : §res ] =
@@ -68,7 +67,7 @@ theorem ow_perfect (m : VariableAssignment) (A_ll : islossless A.find)
     equiv_call{2} A_ll / OW_CPA.m, OW_CPA.cc, glob S
     equiv_call (_ : True)
     stmt_wp; equiv_rnd; stmt_wp; equiv_call (_ : True)
-    ec_auto; ec_close
+    equiv_auto; ec_close
   rw [perf,real,corr]
   -- EC: byequiv : (res) => //. proc;inline *.
   -- EC: by do 3!(call(:true));rnd;wp;call(:true);auto => />.
@@ -76,15 +75,11 @@ theorem ow_perfect (m : VariableAssignment) (A_ll : islossless A.find)
   equiv_proc; stmt_inline*
   iterate 3 equiv_call (_ : True)
   equiv_rnd; stmt_wp; equiv_call (_ : True)
-  ec_auto; ec_progress
+  equiv_auto; ec_progress
 
 end
 
 namespace OWvsIND
-
-@[fp_bound] theorem bowl_bound : FVP.fvP Bowl ≤
-    (Lens.pair Bowl.m0 (Lens.pair Bowl.m1 (Lens.pair Bowl.pk Bowl.l))).footprint := by
-  fp_module (Lens.pair Bowl.m0 (Lens.pair Bowl.m1 (Lens.pair Bowl.pk Bowl.l)))
 
 section
 declare module S <: Scheme {-Bowl.m0, -Bowl.m1, -Bowl.pk, -Bowl.l, -BOWp.m'', -OWL_CPA.pk, -OWL_CPA.sk,
@@ -92,14 +87,11 @@ declare module S <: Scheme {-Bowl.m0, -Bowl.m1, -Bowl.pk, -Bowl.l, -BOWp.m'', -O
 declare module A <: OWL_CPA_ADV {-S, -BOWp.m'', -OWL_CPA.pk, -OWL_CPA.sk,
   -OWL_CPA.m, -OWL_CPA.cc, -OWL_CPA.l, -Bowl.m0, -Bowl.m1, -Bowl.pk, -Bowl.l}
 
-local instance : Module.Declared (Bowl(A)) (FVP.fvP S).glob :=
-  ⟨by fp_finite, by fp_disjoint⟩
-
 attribute [local ec_random] dplaintext_ll
 
 def bad (l : List plaintext) (m0 m1 : plaintext) := m0 ∈ l ↔ m1 ∈ l
 
--- Repeated inlining and footprint checks in the game comparisons.
+-- Repeated inlining and restriction checks in the game comparisons.
 set_option maxHeartbeats 600000 in
 /-- EC's ow_ind_l, the list-returning reduction used by FO_TT. The
 restriction lists name the same module variables explicitly. Each Aux
@@ -112,7 +104,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     Pr[ OWL_CPA(S,A).main () @ &m : §OWL_CPA.m ∈ §OWL_CPA.l ] ≤
       2 * ((MAX : ℝ) * eps_msg + |Pr[ CPA(S,Bowl(A)).main () @ &m : §res ] - 1/2|) := by
   -- EC: rewrite RField.mulrDr -(pr_CPA_LR S (Bowl(A)) &m kg_ll enc_ll); 1,2: by islossless.
-  rw [mul_add, ← pr_CPA_LR (Bowl(A)) m kg_ll enc_ll]
+  rw [mul_add, ← pr_CPA_LR(Bowl(A)) m kg_ll enc_ll]
   case choose_ll => islossless
   case guess_ll => islossless; exact A_ll
   -- EC: by rewrite Pr[mu_split bad (glob Bowl)] => /#.
@@ -138,10 +130,10 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
       §Bowl.m0{1} = §m0{1} ∧ §Bowl.m1{1} = §m1{1} ∧
       §Bowl.m0{2} = §m0{2} ∧ §Bowl.m1{2} = §m1{2})
     -- EC: 1: by inline *; swap {1} 4 1;auto;call(_: true); auto.
-    · stmt_inline*; stmt_swap{1} 4 1; ec_auto; equiv_call (_ : True); ec_auto
+    · stmt_inline*; stmt_swap{1} 4 1; equiv_auto; equiv_call (_ : True); equiv_auto
     -- EC: by inline *;wp;call(_: true);rnd;wp;call(_:true);auto => /> /#.
     · stmt_inline*; stmt_wp; equiv_call (_ : True); equiv_rnd; stmt_wp; equiv_call (_ : True)
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
       all_goals simp_all [bad]
   rw [same]
   have H :
@@ -160,7 +152,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
       equiv_rnd{2}
       stmt_wp
       equiv_call (_ : True)
-      ec_auto; ec_progress
+      equiv_auto; ec_progress
       all_goals first | exact (is_lossless_iff_expected _).mp dplaintext_ll | exact (is_lossless_iff_expected _).mp dbool_ll
     -- EC: byequiv : (Bowl.m0 \in Bowl.l) => //.
     rw [e]
@@ -168,7 +160,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     equiv_proc
     equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
     equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
-    ec_auto; ec_progress
+    equiv_auto; ec_progress
     all_goals simp_all [bad]
   -- EC: have H0 :
   -- EC:    Pr[CPA_L(S, Bowl(A)).main() @ &m : res /\ ! bad (glob Bowl)] <= MAX%r * eps_msg.
@@ -180,7 +172,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
       equiv_proc; stmt_inline*; stmt_wp
       equiv_call (_ : True); equiv_rnd; stmt_wp; equiv_call (_ : True)
       stmt_wp; equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
-      ec_auto
+      equiv_auto
     rw [e]
     have eq : Pr[ Aux(S,A).main0 () @ &m : §res ∧ ¬ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] =
         Pr[ Aux(S,A).main0 () @ &m :
@@ -195,14 +187,14 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         phoare_hoare
         hoare_call maxsize
         hoare_auto
-        hoare_trivial
+        apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
       byequiv_bad
       equiv_proc
       equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
       equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
-      ec_auto; ec_close
+      equiv_auto; ec_close
     rw [eq]
     byphoare
     phoare_proc
@@ -211,14 +203,14 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     case post => ec_progress; all_goals simp_all [bad]
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => hoare_trivial
-    case first_notE => phoare_hoare; hoare_trivial
+    case invariant => exact hoareStmt_true _ _
+    case first_notE => phoare_hoare; simp only [not_not]; exact hoareStmt_true _ _
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp
     case second_E =>
       -- EC: by rnd; [auto => /> *; apply boundl => /# | move=> _; rewrite /eps_msg; smt(MFinT.card_gt0)].
-      phoare_rnd_bound
-      exact boundl _ MAX max_ge0
+      phoare_auto; intros; simp only [indicatorE_mul_fold]
+      exact EC.expected_le_of_mu_le (boundl _ MAX max_ge0)
     all_goals try (unfold eps_msg; positivity)
   -- EC: by proc;inline*;wp;call(:true);rnd;wp;call(:true);wp;rnd;rnd;wp;call(:true);auto.
   have right : Pr[ CPA_R(S,Bowl(A)).main () @ &m : §res ∧ ¬ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] =
@@ -227,7 +219,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
     equiv_proc; stmt_inline*; stmt_wp
     equiv_call (_ : True); equiv_rnd; stmt_wp; equiv_call (_ : True)
     stmt_wp; equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
-    ec_auto
+    equiv_auto
   rw [right]
   -- EC: have : Pr[Aux.main1() @ &m : Bowl.m0 \in Bowl.l] <= MAX%r * eps_msg; last by smt().
   have H1 : Pr[ Aux(S,A).main1 () @ &m : §Bowl.m0 ∈ §Bowl.l ] ≤ (MAX : ℝ) * eps_msg := by
@@ -244,28 +236,28 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         phoare_hoare
         hoare_call maxsize
         hoare_auto
-        hoare_trivial
+        apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
       byequiv_bad
       equiv_proc
       equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
       equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
-      ec_auto; ec_close
+      equiv_auto; ec_close
     rw [eq]
     byphoare
     phoare_proc
     stmt_swap 3 4
     -- EC: seq 6 : true (1%r) (MAX%r * eps_msg) (0%r) (0%r).
     phoare_seq 6 : (True) 1 (ENNReal.ofReal ((MAX : ℝ) * eps_msg)) 0 0 True
-    case invariant => hoare_trivial
-    case first_notE => phoare_hoare; hoare_trivial
+    case invariant => exact hoareStmt_true _ _
+    case first_notE => phoare_hoare; simp only [not_not]; exact hoareStmt_true _ _
     case second_notE => phoare_hoare; hoare_auto
     case bound => intros; simp
     case second_E =>
       -- EC: by rnd; [auto => /> *; apply boundl => /# | move=> _; rewrite /eps_msg; smt(MFinT.card_gt0)].
-      phoare_rnd_bound
-      exact boundl _ MAX max_ge0
+      phoare_auto; intros; simp only [indicatorE_mul_fold]
+      exact EC.expected_le_of_mu_le (boundl _ MAX max_ge0)
     all_goals try (unfold eps_msg; positivity)
   -- EC: last by smt().
   rw [add_sub_add_left_eq_sub]

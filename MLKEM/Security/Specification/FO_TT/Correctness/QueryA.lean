@@ -11,12 +11,7 @@ namespace MLKEM.Security.Specification.FO_TT
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext))
+tt_variables
 
 section
 declare module A <: PKEROM.CORR_ADV {-RO.RO.m, -RO.FRO.m, -CO1.pk, -CO1.sk,
@@ -35,35 +30,31 @@ theorem queryA_inv :
   equiv_proc
   stmt_inline*; stmt_sp; stmt_wp
   stmt_if
-  · ec_auto
+  · ec_progress
   · -- EC: if; 1:by auto. The query is fresh.
     stmt_if
-    · ec_auto
-    · ec_auto; ec_prep
+    · ec_progress
+    · equiv_auto; ec_prep
       exact QueryInv.record (by assumption) (by assumption)
-    · ec_auto; ec_prep
+    · equiv_auto; ec_prep
       split
       · exact QueryInv.record_store (by assumption) (by assumption) (by assumption) _
       · exact QueryInv.record (by assumption) (by assumption)
   · -- EC: if; 1:by auto. Repeat of a logged message.
     stmt_if
-    · ec_auto
-    · ec_auto; ec_prep
+    · ec_progress
+    · equiv_auto; ec_prep
       split
       · apply QueryInv.store (QueryInv.tick (by assumption)) (by simp_all)
         rw [← QueryInv.find_eq_idxOf]; assumption
       · exact QueryInv.tick (by assumption)
-    · ec_auto; ec_prep
+    · equiv_auto; ec_prep
       exact QueryInv.tick (by assumption)
-
-@[fp_bound] theorem fvP_LRO : FVP.fvP RO.LRO ≤ RO.RO.m.footprint := by
-  fp_module RO.RO.m
 
 /-- EC's Corr_Adv_queryA. The stronger invariant bounds the list length by
 the counter at every step. The Hoare triple supplies the final bound. -/
 theorem Corr_Adv_queryA
-    (A_count : ∀ (O <: RO.RO_T {-A, -CO1.pk, -CO1.sk, -CO1.i, -CO1.bad, -CO1.queried, -CO1.counter}),
-      hoare[ A(CO1(O)).find : §CO1.counter = 0 ==> §CO1.counter ≤ qHC ])
+    (A_count : CorrCount(A, A))
     (_A_ll : ∀ (H0 <: Hash {-A}), islossless H0.get → islossless A(H0).find) :
     equiv[ A(CO1(RO.LRO)).find (pk,sk) ~ A(CO1(RO.LRO)).find (pk,sk) :
       ={pk,sk} ∧ ={glob A} ∧ ={RO.RO.m, CO1.counter, CO1.i, CO1.queried, CO1.bad, CO1.pk, CO1.sk} ∧
@@ -78,7 +69,8 @@ theorem Corr_Adv_queryA
           ∀ x, FMap.dom §RO.RO.m{1} x → x ∈ §CO1.queried{1}) ] := by
   -- EC: conseq (: ... ==> ...) (A_count (<:RO.LRO)) => />.
   have H := A_count(RO.LRO)
-  equiv_conseq queryA_inv H
+  change prhlProc _ _ _ _
+  equiv_conseq (prhlProc_and_hoare_left queryA_inv H)
   · rintro a g b f ⟨hab,hA,he,hc,hm,hl⟩
     refine ⟨⟨hab,hA,he,?_⟩, hc⟩
     rw [hm, hl, hc]

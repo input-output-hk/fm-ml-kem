@@ -18,7 +18,11 @@ variable {n : ℕ} {R seed : Type} [CommRing R] [Inhabited R] [Inhabited seed]
 
 attribute [local ec_random] L.dshort_ll L.duni_ll dseed_ll dshort_R_ll duni_R_ll drand_ll
 
-module Game2 using (A : Adversary) {
+moduletype CPAExperiment {
+  proc main () → Bool;
+}
+
+module Game2 using (A : Adversary) : CPAExperiment {
   proc main () : Bool {
     var sd : seed, s : vector, t : vector, m0 : plaintext, m1 : plaintext,
       u : vector, v : R, b : Bool, b' : Bool;
@@ -48,8 +52,8 @@ theorem game2_equiv (mem : VariableAssignment) :
   equiv_rnd (fun z => z + m_encode (if §b{2} then §m1{2} else §m0{2}))
     (fun z => z - m_encode (if §b{2} then §m1{2} else §m0{2}))
   -- EC: auto; call (_:true). auto => /> *; split => *; [ ring | split => *; [ring | smt()]].
-  ec_auto; equiv_call (_ : True)
-  ec_auto; ec_prep
+  equiv_auto; equiv_call (_ : True)
+  equiv_auto; ec_prep
   have hf := duni_R_fu.mem_support
   have hu := L.duni_R_funi
   unfold is_funiform at hu

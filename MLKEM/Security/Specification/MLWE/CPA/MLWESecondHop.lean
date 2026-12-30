@@ -34,7 +34,7 @@ theorem hop2_left (mem : VariableAssignment) :
   equiv_call (_ : True)
   stmt_wp; equiv_rnd{2}; stmt_wp; equiv_rnd; equiv_rnd{2}; stmt_wp
   equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; equiv_rnd{1}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hu := (is_lossless_iff_expected _).mp L.duni_ll
   have hs := (is_lossless_iff_expected _).mp L.dshort_ll
   have hr := (is_lossless_iff_expected _).mp duni_R_ll
@@ -55,7 +55,7 @@ theorem hop2_right (mem : VariableAssignment) :
   equiv_call (_ : True)
   stmt_wp; equiv_rnd; stmt_wp; equiv_rnd{1}; equiv_rnd; stmt_wp
   equiv_rnd{1}; equiv_rnd{1}; equiv_rnd; equiv_rnd{2}
-  ec_auto; ec_prep
+  equiv_auto; ec_prep
   have hs := (is_lossless_iff_expected _).mp L.dshort_ll
   have he := (is_lossless_iff_expected _).mp dshort_R_ll
   grind

@@ -8,29 +8,20 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
 section
-declare module A <: KEMROMx2.CCA_ADV {-KEMROMx2.CCA.sk, -KEMROMx2.CCA.cstar,
-  -RO1.RO.m, -RO1.FRO.m, -RO2.RO.m, -J.PRF.k, -J.RF.m, -FunRO.f, -UU2.lD,
-  -H1.bad, -H2.merr, -H2.invert, -H2.mtgt} with glob RA
+variable (A : KEMROMx2.CCA_ADV) [Module.Declared A simulationVars]
+variable (Z : Module.Varset) [Module.Declared Z simulationVars]
 
 variable [Countable ciphertext]
 
 -- Match the eager initialization loop and the two nested adversary calls.
 set_option maxHeartbeats 900000 in
 theorem G1_G2 (mem : VariableAssignment)
-    (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-RA}), ∀ (O <: (KEM.CCA_ORC (ciphertext := ciphertext)
-      (key := key)) {-RA}), islossless O.dec → islossless H.get1 → islossless H.get2 →
-      islossless A(H,O).guess) :
+    (A_ll : CCAx2Lossless(A, Z)) :
     |Pr[ Gm1(RO_x2E,A).main () @ &mem : §res ] -
       Pr[ Gm2(H2(FunRO),UU2,A).main () @ &mem : §res ]| ≤
       Pr[ Gm2(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] := by
@@ -46,19 +37,20 @@ theorem G1_G2 (mem : VariableAssignment)
     §RO2.RO.m{2} = FMap.empty ∧ §UU2.lD{2} = [] ∧ ¬ §H1.bad{2})
   · stmt_inline*; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp
     equiv_while (={l,m} ∧ ={glob A} ∧ ={H1.bad} ∧ ¬ §H1.bad{2} ∧ §J.RF.m{1} = FMap.empty)
-    · ec_auto; ec_progress
-    ec_auto; ec_progress
+    · equiv_auto; ec_progress
+    equiv_auto; ec_progress
   stmt_inline{1} 0; stmt_inline{2} 0
   stmt_wp
   equiv_call G1_G2_get
-  stmt_inline*; ec_auto
+  ec_globs
+  stmt_inline*; equiv_auto
   intros
   have hb := (is_lossless_iff_expected _).mp dbool_ll
   constructor
   · grind [consistent_empty]
   intro r₁ g₁ r₂ g₂ h₁ h₂ h₃
   constructor
-  · grind
+  · grind only
   intro s₁ g₃ s₂ g₄ h₄
   grind
 

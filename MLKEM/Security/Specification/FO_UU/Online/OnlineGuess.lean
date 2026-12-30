@@ -7,13 +7,7 @@ namespace MLKEM.Security.Specification.FO_UU
 open GaudisCrypt GaudisCrypt.EC
 open scoped Classical
 
-variable {plaintext randomness pkey skey ciphertext : Type}
-  [Inhabited plaintext] [Inhabited randomness] [Inhabited pkey]
-  [Inhabited skey] [Inhabited ciphertext]
-  [DecidableEq plaintext] [Fintype plaintext]
-  {key K : Type} [Inhabited key] [Inhabited K]
-  (cloneName : String) (params : Params (plaintext := plaintext) (randomness := randomness)
-    (pkey := pkey) (skey := skey) (ciphertext := ciphertext) (key := key) (K := K))
+uu_variables
 
 attribute [local ec_random] dkey_ll dplaintext_ll kg_ll
 
@@ -45,12 +39,13 @@ theorem owmod_guess (pk₀ : pkey) :
       countedMatches pk₀ §T.PKEROM.OW_PCVA.cc{2} §FunRO.f{2}
         §RO2.RO.m{2} §H2BOWMod.crd{2} §H2BOWMod.mf{2})
   · equiv_proc; stmt_sp; stmt_if
-    · ec_auto
-    · stmt_inline*; stmt_sp; stmt_if <;> ec_auto
-    · ec_auto
-  · equiv_proc; stmt_inline*; ec_auto; ec_progress
-  · equiv_proc; stmt_inline*; ec_auto
-    simp (disch := fp_disjoint) only [touched_set_of_le_compl, touched_getter_get_ite, ite_self]
+    · ec_progress
+    · stmt_inline*; stmt_sp; stmt_if
+      · ec_progress
+      all_goals equiv_auto
+    · equiv_auto
+  · equiv_proc; stmt_inline*; equiv_auto; ec_progress
+  · equiv_proc; stmt_inline*; equiv_auto
     ec_prep
     rename_i h
     simp only [Option.some.injEq]
@@ -58,7 +53,7 @@ theorem owmod_guess (pk₀ : pkey) :
     · apply counted_step h; assumption
     · exact h
 
-  · ec_auto; intros; grind [counted_unique, oget]
+  · equiv_auto; ec_progress <;> simp only [oget_some] <;> grind only [counted_unique]
 
 end
 end MLKEM.Security.Specification.FO_UU

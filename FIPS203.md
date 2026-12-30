@@ -72,16 +72,23 @@ checks that list during the build.
 
 ### NIST ACVP cases
 
-Use the [pinned libcrux checkout](VERIFICATION.md#reproduce-the-rust-extraction)
-for its [downloaded ACVP fixtures](https://github.com/celabshq/libcrux/tree/5669b5db513996f66559c02ce943b7c7873f1fb2/crates/testing/kats/acvp/mlkem-1_1_0_43).
+The [pinned libcrux checkout](VERIFICATION.md#reproduce-the-rust-extraction)
+includes [four JSON files](https://github.com/celabshq/libcrux/tree/5669b5db513996f66559c02ce943b7c7873f1fb2/crates/testing/kats/acvp/mlkem-1_1_0_43)
+from [NIST ACVP-Server v1.1.0.43](https://github.com/usnistgov/ACVP-Server/commit/975de31eb83d87039ec88934fdc47d8c312b892d).
 The [runner](tests/FIPS203Vectors.lean) executes the Lean specification
 with the concrete FIPS 202 instance. Expected results come from the ACVP
 files. The Rust functions and EasyCrypt play no part in this comparison.
 
+CI compiles the runner with Lake. To reproduce this locally, run both
+commands after any changes to the Lean sources.
+
 ```sh
-lake build FIPS203 MLKEM.Models.Gaudi.Keccak
-python3 tests/fips203_vectors.py libcrux/crates/testing/kats/acvp/mlkem-1_1_0_43 --jobs 4
+lake build fips203-vectors
+python3 tests/fips203_vectors.py libcrux/crates/testing/kats/acvp/mlkem-1_1_0_43 --jobs 2 --native
 ```
+
+To use the Lean interpreter, run `lake build FIPS203 MLKEM.Models.Gaudi.Keccak`
+and omit `--native` from the Python command.
 
 The full run covers 270 cases. Each parameter set has 25 key generations,
 25 encapsulations, 10 decapsulations from seed pairs, 10 from stored keys

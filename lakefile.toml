@@ -16,3 +16,7 @@ name = "FIPS203"
 
 [[lean_lib]]
 name = "MLKEM"
+
+[[lean_exe]]
+name = "fips203-vectors"
+root = "tests.FIPS203Vectors"

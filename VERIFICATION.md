@@ -12,8 +12,8 @@ The flake runs two checks.
   checked-in Lean sources.
 - `formalization` builds the project with the regenerated models, including all
   three [axiom audits](MLKEM.lean). It checks the [FIPS 203 interface](FIPS203.md),
-  runs one case per ACVP group and the nested-oracle and Keccak tests, then
-  replays the compiled project modules with Lean’s kernel.
+  runs the [30 ACVP smoke cases](FIPS203.md#nist-acvp-cases) and the nested-oracle
+  and Keccak tests, then replays the compiled project modules with Lean’s kernel.
 
 The first run downloads Lean, Rust, Aeneas and Charon. Nix uses
 [lake-manifest.json](lake-manifest.json) and [package hashes](nix/lake-hashes.json)

@@ -86,6 +86,13 @@ python3 tests/fips203_vectors.py libcrux/crates/testing/kats/acvp/mlkem-1_1_0_43
 The full run covers 270 cases. Each parameter set has 25 key generations,
 25 encapsulations, 10 decapsulations from seed pairs, 10 from stored keys
 and 10 cases for each key check. The key generation data is labelled
-`FIPS203` and the remaining groups `FIPS203-tr1`. CI and Nix use `--smoke`
-to run the first case of each of the 18 groups. These are functional
-regression tests and do not confer NIST validation.
+`FIPS203` and the remaining groups `FIPS203-tr1`. Pull requests, pushes to
+`main` and manual CI runs all use the full suite.
+
+For a quick local check, add `--smoke` to the Python command above.
+This runs the same 30 cases as the Nix check, ten per parameter set.
+Each set includes one key generation, one encapsulation, successful and
+implicitly rejected decapsulation with each key format, and valid and invalid
+examples for both key checks. The selector identifies implicit rejection by
+comparing the expected key with `J(z || c)`. Lean checks the original ACVP
+answer in every case. These regression tests do not confer NIST validation.

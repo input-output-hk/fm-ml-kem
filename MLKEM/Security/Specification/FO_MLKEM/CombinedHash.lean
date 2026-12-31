@@ -1,5 +1,4 @@
 import MLKEM.Security.Specification.FO_MLKEM.PairedCorrectness
-import MLKEM.Security.Specification.Gaudi.HoareAnd
 import MLKEM.Security.Specification.FO_UU.Oracles.RejectionGames
 
 set_option ec.strict true

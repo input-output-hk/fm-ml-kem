@@ -27,7 +27,7 @@ theorem G1_G2 (mem : VariableAssignment)
       Pr[ Gm2(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] := by
   -- EC: byequiv : H1.bad => //. proc;rnd{2};inline {2} 1;wp.
   rw [Gm1_main2 mem]
-  byequiv_bad
+  byequiv
   equiv_proc; stmt_inline{2} 0; equiv_rnd{2}; stmt_wp
   equiv_call (G1_G2_guess A_ll)
   -- EC: seq 10 10 : ( ... /\ UU2.lD{2} = [] /\ !H1.bad{2}).

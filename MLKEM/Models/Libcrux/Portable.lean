@@ -5,6 +5,10 @@ open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
 set_option linter.unusedVariables false
+set_option linter.style.whitespace false
+set_option linter.style.setOption false
+set_option linter.style.longLine false
+set_option linter.internalConstructors false
 
 /- You can set the `maxHeartbeats` value with the `-max-heartbeats` CLI option -/
 set_option maxHeartbeats 1000000
@@ -24,8 +28,8 @@ namespace MLKEM.Models.Libcrux
 @[rust_fun
   "core::array::equality::{core::cmp::PartialEq<[@T; @N], &'0 [@U]>}::eq"]
 def Array.Insts.CoreCmpPartialEqShared0Slice.eq
-  {T : Type} {U : Type} {N : Std.Usize} (cmpPartialEqInst : core.cmp.PartialEq
-  T U) :
+  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
+  core.cmp.PartialEq T U) :
   Array T N → Slice U → Result Bool :=
   fun xs ys => Externals.equal cmpPartialEqInst xs.val ys.val
 
@@ -34,7 +38,7 @@ def Array.Insts.CoreCmpPartialEqShared0Slice.eq
     Name pattern: [core::array::iter::IntoIter]
     Visibility: public -/
 @[rust_type "core::array::iter::IntoIter"]
-def core.array.iter.IntoIter (T : Type) (N : Std.Usize) : Type :=
+def core.array.iter.IntoIter (T : Type _) (N : Std.Usize) : Type :=
   List T
 
 /-- [core::array::iter::{impl core::iter::traits::collect::IntoIterator<T, core::array::iter::IntoIter<T, N>> for [T; N]}::into_iter]:
@@ -44,7 +48,7 @@ def core.array.iter.IntoIter (T : Type) (N : Std.Usize) : Type :=
 @[rust_fun
   "core::array::iter::{core::iter::traits::collect::IntoIterator<[@T; @N], @T, core::array::iter::IntoIter<@T, @N>>}::into_iter"]
 def Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter
-  {T : Type} {N : Std.Usize} :
+  {T : Type _} {N : Std.Usize} :
   Array T N → Result (core.array.iter.IntoIter T N) :=
   fun xs => ok xs.val
 
@@ -55,7 +59,7 @@ def Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter
 @[rust_fun
   "core::array::iter::{core::iter::traits::iterator::Iterator<core::array::iter::IntoIter<@T, @N>, @T>}::next"]
 def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next
-  {T : Type} {N : Std.Usize} :
+  {T : Type _} {N : Std.Usize} :
   core.array.iter.IntoIter T N → Result ((Option T) ×
     (core.array.iter.IntoIter T N)) :=
   fun xs => ok (xs.head?, xs.drop 1)
@@ -66,7 +70,7 @@ def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next
 @[reducible, rust_trait_impl
   "core::iter::traits::iterator::Iterator<core::array::iter::IntoIter<@T, @N>, @T>"]
 impl_def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator (T :
-  Type) (N : Std.Usize) : core.iter.traits.iterator.Iterator
+  Type _) (N : Std.Usize) : core.iter.traits.iterator.Iterator
   (core.array.iter.IntoIter T N) T := {
   next := core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next
   step_by := core.iter.traits.iterator.Iterator.step_by.trait_default
@@ -75,24 +79,13 @@ impl_def core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator (T :
     (core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator T N)
 }
 
-/-- [core::array::from_fn]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 110:0-112:52
-    Name pattern: [core::array::from_fn]
-    Visibility: public -/
-@[rust_fun "core::array::from_fn"]
-def core.array.from_fn
-  {T : Type} {F : Type} (N : Std.Usize) (opsfunctionFnMutFTupleUsizeTInst :
-  core.ops.function.FnMut F Std.Usize T) :
-  F → Result (Array T N) :=
-  Externals.fromFn N opsfunctionFnMutFTupleUsizeTInst
-
 /-- [core::array::{[T; N]}::map]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 610:4-614:28
+    Source: '/rustc/library/core/src/array/mod.rs', lines 601:4-605:28
     Name pattern: [core::array::{[@T; @N]}::map]
     Visibility: public -/
 @[rust_fun "core::array::{[@T; @N]}::map"]
 def core.array.Array.map
-  {T : Type} {F : Type} {U : Type} {N : Std.Usize}
+  {T : Type _} {F : Type _} {U : Type _} {N : Std.Usize}
   (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
   Array T N → F → Result (Array U N) :=
   Externals.arrayMap opsfunctionFnMutFTupleTUInst
@@ -102,69 +95,15 @@ def core.array.Array.map
     Name pattern: [core::hint::black_box]
     Visibility: public -/
 @[rust_fun "core::hint::black_box"]
-def core.hint.black_box {T : Type} : T → Result T :=
+def core.hint.black_box {T : Type _} : T → Result T :=
   fun x => ok x
-
-/-- [core::iter::range::{impl core::iter::range::Step for usize}::backward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 357:16-357:78
-    Name pattern: [core::iter::range::{core::iter::range::Step<usize>}::backward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<usize>}::backward_overflowing"]
-axiom Usize.Insts.CoreIterRangeStep.backward_overflowing
-  : Std.Usize → Std.Usize → Result (Std.Usize × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for usize}::forward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 348:16-348:77
-    Name pattern: [core::iter::range::{core::iter::range::Step<usize>}::forward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<usize>}::forward_overflowing"]
-axiom Usize.Insts.CoreIterRangeStep.forward_overflowing
-  : Std.Usize → Std.Usize → Result (Std.Usize × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for u32}::backward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 357:16-357:78
-    Name pattern: [core::iter::range::{core::iter::range::Step<u32>}::backward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<u32>}::backward_overflowing"]
-axiom U32.Insts.CoreIterRangeStep.backward_overflowing
-  : Std.U32 → Std.Usize → Result (Std.U32 × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for u32}::forward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 348:16-348:77
-    Name pattern: [core::iter::range::{core::iter::range::Step<u32>}::forward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<u32>}::forward_overflowing"]
-axiom U32.Insts.CoreIterRangeStep.forward_overflowing
-  : Std.U32 → Std.Usize → Result (Std.U32 × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for i32}::backward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 442:16-442:78
-    Name pattern: [core::iter::range::{core::iter::range::Step<i32>}::backward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<i32>}::backward_overflowing"]
-axiom I32.Insts.CoreIterRangeStep.backward_overflowing
-  : Std.I32 → Std.Usize → Result (Std.I32 × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for i32}::forward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 431:16-431:77
-    Name pattern: [core::iter::range::{core::iter::range::Step<i32>}::forward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<i32>}::forward_overflowing"]
-axiom I32.Insts.CoreIterRangeStep.forward_overflowing
-  : Std.I32 → Std.Usize → Result (Std.I32 × Bool)
 
 /-- Trait declaration: [libcrux_secrets::traits::private::Sealed]
     Source: 'crates/utils/secrets/src/traits.rs', lines 125:4-125:20
     Name pattern: [libcrux_secrets::traits::private::Sealed]
     Visibility: public -/
 @[rust_trait "libcrux_secrets::traits::private::Sealed"]
-structure libcrux_secrets.traits.private.Sealed (Self : Type) where
+structure libcrux_secrets.traits.private.Sealed (Self : Type _) where
 
 /-- Trait declaration: [libcrux_secrets::traits::Scalar]
     Source: 'crates/utils/secrets/src/traits.rs', lines 38:0-38:40
@@ -172,7 +111,7 @@ structure libcrux_secrets.traits.private.Sealed (Self : Type) where
     Visibility: public -/
 @[rust_trait "libcrux_secrets::traits::Scalar"
   (parentClauses := ["coremarkerCopyInst", "privateSealedInst"])]
-structure libcrux_secrets.traits.Scalar (Self : Type) where
+structure libcrux_secrets.traits.Scalar (Self : Type _) where
   coremarkerCopyInst : core.marker.Copy Self
   privateSealedInst : libcrux_secrets.traits.private.Sealed Self
 
@@ -183,7 +122,8 @@ structure libcrux_secrets.traits.Scalar (Self : Type) where
 @[rust_fun
   "libcrux_secrets::int::classify_public::{libcrux_secrets::traits::Classify<@T, @T>}::classify"]
 def libcrux_secrets.traits.Classify.Blanket.classify
-  {T : Type} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (self : T) :
+  {T : Type _} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (self : T)
+  :
   Result T
   := do
   ok self
@@ -195,7 +135,8 @@ def libcrux_secrets.traits.Classify.Blanket.classify
 @[rust_fun
   "libcrux_secrets::int::classify_public::{libcrux_secrets::traits::Declassify<@T, @T>}::declassify"]
 def libcrux_secrets.traits.Declassify.Blanket.declassify
-  {T : Type} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (self : T) :
+  {T : Type _} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (self : T)
+  :
   Result T
   := do
   ok self
@@ -207,8 +148,8 @@ def libcrux_secrets.traits.Declassify.Blanket.declassify
 @[rust_fun
   "libcrux_secrets::int::classify_public::{libcrux_secrets::traits::Classify<[@T; @N], [@T; @N]>}::classify"]
 def Array.Insts.Libcrux_secretsTraitsClassifyArray.classify
-  {T : Type} {N : Std.Usize} (traitsScalarInst : libcrux_secrets.traits.Scalar
-  T) (self : Array T N) :
+  {T : Type _} {N : Std.Usize} (traitsScalarInst :
+  libcrux_secrets.traits.Scalar T) (self : Array T N) :
   Result (Array T N)
   := do
   ok self
@@ -220,8 +161,8 @@ def Array.Insts.Libcrux_secretsTraitsClassifyArray.classify
 @[rust_fun
   "libcrux_secrets::int::classify_public::{libcrux_secrets::traits::Declassify<[@T; @N], [@T; @N]>}::declassify"]
 def Array.Insts.Libcrux_secretsTraitsDeclassifyArray.declassify
-  {T : Type} {N : Std.Usize} (traitsScalarInst : libcrux_secrets.traits.Scalar
-  T) (self : Array T N) :
+  {T : Type _} {N : Std.Usize} (traitsScalarInst :
+  libcrux_secrets.traits.Scalar T) (self : Array T N) :
   Result (Array T N)
   := do
   ok self
@@ -234,7 +175,7 @@ def Array.Insts.Libcrux_secretsTraitsDeclassifyArray.declassify
   "libcrux_secrets::int::classify_public::{libcrux_secrets::traits::ClassifyRef<&'a [@T], &'a [@T]>}::classify_ref"]
 def
   SharedASlice.Insts.Libcrux_secretsTraitsClassifyRefSharedASlice.classify_ref
-  {T : Type} (traitsScalarInst : libcrux_secrets.traits.Scalar T)
+  {T : Type _} (traitsScalarInst : libcrux_secrets.traits.Scalar T)
   (self : Slice T) :
   Result (Slice T)
   := do
@@ -246,7 +187,7 @@ def
     Visibility: public -/
 @[rust_fun "libcrux_secrets::int::classify_public::classify_mut_slice"]
 def libcrux_secrets.int.classify_public.classify_mut_slice
-  {T : Type} (x : T) : Result T := do
+  {T : Type _} (x : T) : Result T := do
   ok x
 
 /-- [libcrux_secrets::int::public_integers::secret]:
@@ -255,13 +196,13 @@ def libcrux_secrets.int.classify_public.classify_mut_slice
     Visibility: public -/
 @[rust_fun "libcrux_secrets::int::public_integers::secret"]
 def libcrux_secrets.int.public_integers.secret
-  {T : Type} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (x : T) :
+  {T : Type _} (traitsScalarInst : libcrux_secrets.traits.Scalar T) (x : T) :
   Result T
   := do
   ok x
 
 /-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for i16}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
     Name pattern: [libcrux_secrets::traits::private::Sealed<i16>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<i16>"]
 def I16.Insts.Libcrux_secretsTraitsPrivateSealed :
@@ -279,7 +220,7 @@ def I16.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
 }
 
 /-- [libcrux_secrets::int::I16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 28:8-28:34
+    Source: 'crates/utils/secrets/src/int.rs', lines 28:8-28:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 42:0-42:24
     Name pattern: [libcrux_secrets::int::I16]
     Visibility: public -/
 @[rust_fun "libcrux_secrets::int::I16"]
@@ -288,7 +229,7 @@ def libcrux_secrets.int.I16 (v : Std.I16) : Result Std.I16 := do
     I16.Insts.Libcrux_secretsTraitsScalar v
 
 /-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for u8}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
     Name pattern: [libcrux_secrets::traits::private::Sealed<u8>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<u8>"]
 def U8.Insts.Libcrux_secretsTraitsPrivateSealed :
@@ -305,22 +246,22 @@ def U8.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar Std.U8
   privateSealedInst := U8.Insts.Libcrux_secretsTraitsPrivateSealed
 }
 
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_u8]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 72:12-72:32
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u8]
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u8}::as_i16]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 117:0-117:18
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u8>}::as_i16]
     Visibility: public -/
-@[rust_fun "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u8"]
-def I16.Insts.Libcrux_secretsIntCastOps.as_u8
-  (self : Std.I16) : Result Std.U8 := do
+@[rust_fun "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u8>}::as_i16"]
+def U8.Insts.Libcrux_secretsIntCastOps.as_i16
+  (self : Std.U8) : Result Std.I16 := do
   let i ←
     libcrux_secrets.traits.Declassify.Blanket.declassify
-      I16.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (IScalar.hcast .U8 i)
+      U8.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (UScalar.hcast .I16 i)
   libcrux_secrets.traits.Classify.Blanket.classify
-    U8.Insts.Libcrux_secretsTraitsScalar i1
+    I16.Insts.Libcrux_secretsTraitsScalar i1
 
 /-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for u16}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
     Name pattern: [libcrux_secrets::traits::private::Sealed<u16>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<u16>"]
 def U16.Insts.Libcrux_secretsTraitsPrivateSealed :
@@ -337,84 +278,8 @@ def U16.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
   privateSealedInst := U16.Insts.Libcrux_secretsTraitsPrivateSealed
 }
 
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_u16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 80:12-80:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u16]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u16"]
-def I16.Insts.Libcrux_secretsIntCastOps.as_u16
-  (self : Std.I16) : Result Std.U16 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      I16.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (IScalar.hcast .U16 i)
-  libcrux_secrets.traits.Classify.Blanket.classify
-    U16.Insts.Libcrux_secretsTraitsScalar i1
-
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u8}::as_i16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u8>}::as_i16]
-    Visibility: public -/
-@[rust_fun "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u8>}::as_i16"]
-def U8.Insts.Libcrux_secretsIntCastOps.as_i16
-  (self : Std.U8) : Result Std.I16 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      U8.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (UScalar.hcast .I16 i)
-  libcrux_secrets.traits.Classify.Blanket.classify
-    I16.Insts.Libcrux_secretsTraitsScalar i1
-
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_i16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i16]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i16"]
-def I16.Insts.Libcrux_secretsIntCastOps.as_i16
-  (self : Std.I16) : Result Std.I16 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      I16.Insts.Libcrux_secretsTraitsScalar self
-  libcrux_secrets.traits.Classify.Blanket.classify
-    I16.Insts.Libcrux_secretsTraitsScalar i
-
-/-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for i32}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
-    Name pattern: [libcrux_secrets::traits::private::Sealed<i32>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<i32>"]
-def I32.Insts.Libcrux_secretsTraitsPrivateSealed :
-  libcrux_secrets.traits.private.Sealed Std.I32 := {
-}
-
-/-- Trait implementation: [libcrux_secrets::traits::{impl libcrux_secrets::traits::Scalar for i32}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 49:0-49:19
-    Name pattern: [libcrux_secrets::traits::Scalar<i32>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::traits::Scalar<i32>"]
-def I32.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
-  Std.I32 := {
-  coremarkerCopyInst := core.marker.CopyI32
-  privateSealedInst := I32.Insts.Libcrux_secretsTraitsPrivateSealed
-}
-
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i32}::as_i16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i32>}::as_i16]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i32>}::as_i16"]
-def I32.Insts.Libcrux_secretsIntCastOps.as_i16
-  (self : Std.I32) : Result Std.I16 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      I32.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (IScalar.cast .I16 i)
-  libcrux_secrets.traits.Classify.Blanket.classify
-    I16.Insts.Libcrux_secretsTraitsScalar i1
-
 /-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u16}::as_i16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34
+    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 118:0-118:19
     Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u16>}::as_i16]
     Visibility: public -/
 @[rust_fun
@@ -428,8 +293,41 @@ def U16.Insts.Libcrux_secretsIntCastOps.as_i16
   libcrux_secrets.traits.Classify.Blanket.classify
     I16.Insts.Libcrux_secretsTraitsScalar i1
 
+/-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for u64}]
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
+    Name pattern: [libcrux_secrets::traits::private::Sealed<u64>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<u64>"]
+def U64.Insts.Libcrux_secretsTraitsPrivateSealed :
+  libcrux_secrets.traits.private.Sealed Std.U64 := {
+}
+
+/-- Trait implementation: [libcrux_secrets::traits::{impl libcrux_secrets::traits::Scalar for u64}]
+    Source: 'crates/utils/secrets/src/traits.rs', lines 43:0-43:19
+    Name pattern: [libcrux_secrets::traits::Scalar<u64>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::traits::Scalar<u64>"]
+def U64.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
+  Std.U64 := {
+  coremarkerCopyInst := core.marker.CopyU64
+  privateSealedInst := U64.Insts.Libcrux_secretsTraitsPrivateSealed
+}
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u16}::as_u64]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 96:12-96:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 118:0-118:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u16>}::as_u64]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u16>}::as_u64"]
+def U16.Insts.Libcrux_secretsIntCastOps.as_u64
+  (self : Std.U16) : Result Std.U64 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      U16.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (UScalar.cast .U64 i)
+  libcrux_secrets.traits.Classify.Blanket.classify
+    U64.Insts.Libcrux_secretsTraitsScalar i1
+
 /-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for u32}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
     Name pattern: [libcrux_secrets::traits::private::Sealed<u32>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<u32>"]
 def U32.Insts.Libcrux_secretsTraitsPrivateSealed :
@@ -447,7 +345,7 @@ def U32.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
 }
 
 /-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u32}::as_i16]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34
+    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 119:0-119:19
     Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u32>}::as_i16]
     Visibility: public -/
 @[rust_fun
@@ -461,56 +359,26 @@ def U32.Insts.Libcrux_secretsIntCastOps.as_i16
   libcrux_secrets.traits.Classify.Blanket.classify
     I16.Insts.Libcrux_secretsTraitsScalar i1
 
-/-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for u64}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37
-    Name pattern: [libcrux_secrets::traits::private::Sealed<u64>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<u64>"]
-def U64.Insts.Libcrux_secretsTraitsPrivateSealed :
-  libcrux_secrets.traits.private.Sealed Std.U64 := {
+/-- Trait implementation: [libcrux_secrets::traits::private::{impl libcrux_secrets::traits::private::Sealed for i32}]
+    Source: 'crates/utils/secrets/src/traits.rs', lines 130:16-130:37; this code is generated from a macro invocation at: 'crates/utils/secrets/src/traits.rs', lines 135:4-135:66
+    Name pattern: [libcrux_secrets::traits::private::Sealed<i32>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::traits::private::Sealed<i32>"]
+def I32.Insts.Libcrux_secretsTraitsPrivateSealed :
+  libcrux_secrets.traits.private.Sealed Std.I32 := {
 }
 
-/-- Trait implementation: [libcrux_secrets::traits::{impl libcrux_secrets::traits::Scalar for u64}]
-    Source: 'crates/utils/secrets/src/traits.rs', lines 43:0-43:19
-    Name pattern: [libcrux_secrets::traits::Scalar<u64>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::traits::Scalar<u64>"]
-def U64.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
-  Std.U64 := {
-  coremarkerCopyInst := core.marker.CopyU64
-  privateSealedInst := U64.Insts.Libcrux_secretsTraitsPrivateSealed
+/-- Trait implementation: [libcrux_secrets::traits::{impl libcrux_secrets::traits::Scalar for i32}]
+    Source: 'crates/utils/secrets/src/traits.rs', lines 49:0-49:19
+    Name pattern: [libcrux_secrets::traits::Scalar<i32>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::traits::Scalar<i32>"]
+def I32.Insts.Libcrux_secretsTraitsScalar : libcrux_secrets.traits.Scalar
+  Std.I32 := {
+  coremarkerCopyInst := core.marker.CopyI32
+  privateSealedInst := I32.Insts.Libcrux_secretsTraitsPrivateSealed
 }
-
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u64}::as_u32]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 88:12-88:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u64>}::as_u32]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u64>}::as_u32"]
-def U64.Insts.Libcrux_secretsIntCastOps.as_u32
-  (self : Std.U64) : Result Std.U32 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      U64.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (UScalar.cast .U32 i)
-  libcrux_secrets.traits.Classify.Blanket.classify
-    U32.Insts.Libcrux_secretsTraitsScalar i1
-
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_i32]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 92:12-92:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i32]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i32"]
-def I16.Insts.Libcrux_secretsIntCastOps.as_i32
-  (self : Std.I16) : Result Std.I32 := do
-  let i ←
-    libcrux_secrets.traits.Declassify.Blanket.declassify
-      I16.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (IScalar.cast .I32 i)
-  libcrux_secrets.traits.Classify.Blanket.classify
-    I32.Insts.Libcrux_secretsTraitsScalar i1
 
 /-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u32}::as_i32]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 92:12-92:34
+    Source: 'crates/utils/secrets/src/int.rs', lines 92:12-92:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 119:0-119:19
     Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u32>}::as_i32]
     Visibility: public -/
 @[rust_fun
@@ -524,50 +392,104 @@ def U32.Insts.Libcrux_secretsIntCastOps.as_i32
   libcrux_secrets.traits.Classify.Blanket.classify
     I32.Insts.Libcrux_secretsTraitsScalar i1
 
-/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u16}::as_u64]:
-    Source: 'crates/utils/secrets/src/int.rs', lines 96:12-96:34
-    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u16>}::as_u64]
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for u64}::as_u32]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 88:12-88:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 120:0-120:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<u64>}::as_u32]
     Visibility: public -/
 @[rust_fun
-  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u16>}::as_u64"]
-def U16.Insts.Libcrux_secretsIntCastOps.as_u64
-  (self : Std.U16) : Result Std.U64 := do
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<u64>}::as_u32"]
+def U64.Insts.Libcrux_secretsIntCastOps.as_u32
+  (self : Std.U64) : Result Std.U32 := do
   let i ←
     libcrux_secrets.traits.Declassify.Blanket.declassify
-      U16.Insts.Libcrux_secretsTraitsScalar self
-  let i1 ← lift (UScalar.cast .U64 i)
+      U64.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (UScalar.cast .U32 i)
   libcrux_secrets.traits.Classify.Blanket.classify
-    U64.Insts.Libcrux_secretsTraitsScalar i1
+    U32.Insts.Libcrux_secretsTraitsScalar i1
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_u8]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 72:12-72:32; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 126:0-126:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u8]
+    Visibility: public -/
+@[rust_fun "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u8"]
+def I16.Insts.Libcrux_secretsIntCastOps.as_u8
+  (self : Std.I16) : Result Std.U8 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      I16.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (IScalar.hcast .U8 i)
+  libcrux_secrets.traits.Classify.Blanket.classify
+    U8.Insts.Libcrux_secretsTraitsScalar i1
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_u16]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 80:12-80:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 126:0-126:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u16]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_u16"]
+def I16.Insts.Libcrux_secretsIntCastOps.as_u16
+  (self : Std.I16) : Result Std.U16 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      I16.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (IScalar.hcast .U16 i)
+  libcrux_secrets.traits.Classify.Blanket.classify
+    U16.Insts.Libcrux_secretsTraitsScalar i1
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_i16]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 126:0-126:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i16]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i16"]
+def I16.Insts.Libcrux_secretsIntCastOps.as_i16
+  (self : Std.I16) : Result Std.I16 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      I16.Insts.Libcrux_secretsTraitsScalar self
+  libcrux_secrets.traits.Classify.Blanket.classify
+    I16.Insts.Libcrux_secretsTraitsScalar i
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i16}::as_i32]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 92:12-92:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 126:0-126:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i32]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i16>}::as_i32"]
+def I16.Insts.Libcrux_secretsIntCastOps.as_i32
+  (self : Std.I16) : Result Std.I32 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      I16.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (IScalar.cast .I32 i)
+  libcrux_secrets.traits.Classify.Blanket.classify
+    I32.Insts.Libcrux_secretsTraitsScalar i1
+
+/-- [libcrux_secrets::int::{impl libcrux_secrets::int::CastOps for i32}::as_i16]:
+    Source: 'crates/utils/secrets/src/int.rs', lines 84:12-84:34; this code is generated from a macro invocation at: 'crates/utils/secrets/src/int.rs', lines 127:0-127:19
+    Name pattern: [libcrux_secrets::int::{libcrux_secrets::int::CastOps<i32>}::as_i16]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::int::{libcrux_secrets::int::CastOps<i32>}::as_i16"]
+def I32.Insts.Libcrux_secretsIntCastOps.as_i16
+  (self : Std.I32) : Result Std.I16 := do
+  let i ←
+    libcrux_secrets.traits.Declassify.Blanket.declassify
+      I32.Insts.Libcrux_secretsTraitsScalar self
+  let i1 ← lift (IScalar.cast .I16 i)
+  libcrux_secrets.traits.Classify.Blanket.classify
+    I16.Insts.Libcrux_secretsTraitsScalar i1
 
 /-- Trait declaration: [libcrux_secrets::zeroization::Zeroize]
     Source: 'crates/utils/secrets/src/zeroization.rs', lines 46:0-46:17
     Name pattern: [libcrux_secrets::zeroization::Zeroize]
     Visibility: public -/
 @[rust_trait "libcrux_secrets::zeroization::Zeroize"]
-structure libcrux_secrets.zeroization.Zeroize (Self : Type) where
+structure libcrux_secrets.zeroization.Zeroize (Self : Type _) where
   zeroize : Self → Result Self
 
-/-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}::zeroize]:
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33
-    Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u8>}::zeroize]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u8>}::zeroize"]
-def U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  : Std.U8 → Result Std.U8 :=
-  fun _ => ok 0#u8
-
-/-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}]
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27
-    Name pattern: [libcrux_secrets::zeroization::Zeroize<u8>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<u8>"]
-def U8.Insts.Libcrux_secretsZeroizationZeroize :
-  libcrux_secrets.zeroization.Zeroize Std.U8 := {
-  zeroize := U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-}
-
 /-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for i16}::zeroize]:
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
     Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<i16>}::zeroize]
     Visibility: public -/
 @[rust_fun
@@ -577,12 +499,31 @@ def I16.Insts.Libcrux_secretsZeroizationZeroize.zeroize
   fun _ => ok 0#i16
 
 /-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for i16}]
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
     Name pattern: [libcrux_secrets::zeroization::Zeroize<i16>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<i16>"]
 def I16.Insts.Libcrux_secretsZeroizationZeroize :
   libcrux_secrets.zeroization.Zeroize Std.I16 := {
   zeroize := I16.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+}
+
+/-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}::zeroize]:
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
+    Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u8>}::zeroize]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u8>}::zeroize"]
+def U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+  : Std.U8 → Result Std.U8 :=
+  fun _ => ok 0#u8
+
+/-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}]
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
+    Name pattern: [libcrux_secrets::zeroization::Zeroize<u8>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<u8>"]
+def U8.Insts.Libcrux_secretsZeroizationZeroize :
+  libcrux_secrets.zeroization.Zeroize Std.U8 := {
+  zeroize := U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
 }
 
 /-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for [T; N]}::zeroize]:
@@ -592,8 +533,8 @@ def I16.Insts.Libcrux_secretsZeroizationZeroize :
 @[rust_fun
   "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<[@T; @N]>}::zeroize"]
 def Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  {T : Type} {N : Std.Usize} (ZeroizeInst : libcrux_secrets.zeroization.Zeroize
-  T) :
+  {T : Type _} {N : Std.Usize} (ZeroizeInst :
+  libcrux_secrets.zeroization.Zeroize T) :
   Array T N → Result (Array T N) :=
   Externals.clear ZeroizeInst.zeroize
 
@@ -601,7 +542,7 @@ def Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize
     Source: 'crates/utils/secrets/src/zeroization.rs', lines 240:0-240:51
     Name pattern: [libcrux_secrets::zeroization::Zeroize<[@T; @N]>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<[@T; @N]>"]
-def Array.Insts.Libcrux_secretsZeroizationZeroize {T : Type} (N : Std.Usize)
+def Array.Insts.Libcrux_secretsZeroizationZeroize {T : Type _} (N : Std.Usize)
   (ZeroizeInst : libcrux_secrets.zeroization.Zeroize T) :
   libcrux_secrets.zeroization.Zeroize (Array T N) := {
   zeroize := Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize ZeroizeInst
@@ -874,7 +815,7 @@ def constants.ranked_bytes_per_ring_element
 
 /-- Trait declaration: [libcrux_ml_kem::hash_functions::Hash]
     Source: 'libcrux-ml-kem/src/hash_functions.rs', lines 29:0-72:1 -/
-structure hash_functions.Hash (Self : Type) (K : Std.Usize) where
+structure hash_functions.Hash (Self : Type _) (K : Std.Usize) where
   G : Slice Std.U8 → Result (Array Std.U8 64#usize)
   H : Slice Std.U8 → Result (Array Std.U8 32#usize)
   PRF : forall (LEN : Std.Usize), Slice Std.U8 → Result (Array Std.U8 LEN)
@@ -963,9 +904,7 @@ def hash_functions.portable.PRFxN
   := do
   if K = 2#usize
   then ok ()
-  else if K = 3#usize
-       then ok ()
-       else massert (K = 4#usize)
+  else massert ((K = 3#usize) || (K = 4#usize))
   let a := Array.repeat LEN 0#u8
   let out := Array.repeat K a
   hash_functions.portable.PRFxN_loop { start := 0#usize, «end» := K } input
@@ -1017,9 +956,7 @@ def hash_functions.portable.shake128_init_absorb_final
   := do
   if K = 2#usize
   then ok ()
-  else if K = 3#usize
-       then ok ()
-       else massert (K = 4#usize)
+  else massert ((K = 3#usize) || (K = 4#usize))
   let ks ← libcrux_sha3.portable.incremental.shake128_init
   let a := Array.repeat K ks
   let a1 ←
@@ -1080,9 +1017,7 @@ def hash_functions.portable.shake128_squeeze_first_three_blocks
   := do
   if K = 2#usize
   then ok ()
-  else if K = 3#usize
-       then ok ()
-       else massert (K = 4#usize)
+  else massert ((K = 3#usize) || (K = 4#usize))
   let a := Array.repeat 504#usize 0#u8
   let out := Array.repeat K a
   hash_functions.portable.shake128_squeeze_first_three_blocks_loop
@@ -1140,9 +1075,7 @@ def hash_functions.portable.shake128_squeeze_next_block
   := do
   if K = 2#usize
   then ok ()
-  else if K = 3#usize
-       then ok ()
-       else massert (K = 4#usize)
+  else massert ((K = 3#usize) || (K = 4#usize))
   let a := Array.repeat 168#usize 0#u8
   let out := Array.repeat K a
   hash_functions.portable.shake128_squeeze_next_block_loop
@@ -1238,12 +1171,12 @@ def hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash
 /-- Trait declaration: [libcrux_ml_kem::vector::traits::Repr]
     Source: 'libcrux-ml-kem/src/vector/traits.rs', lines 20:0-20:17
     Visibility: public -/
-structure vector.traits.Repr (Self : Type) where
+structure vector.traits.Repr (Self : Type _) where
 
 /-- Trait declaration: [libcrux_ml_kem::vector::traits::Operations]
     Source: 'libcrux-ml-kem/src/vector/traits.rs', lines 42:0-216:1
     Visibility: public -/
-structure vector.traits.Operations (Self : Type) where
+structure vector.traits.Operations (Self : Type _) where
   coremarkerCopyInst : core.marker.Copy Self
   corecloneCloneInst : core.clone.Clone Self
   ReprInst : vector.traits.Repr Self
@@ -3922,8 +3855,8 @@ def
 /-- [libcrux_ml_kem::variant::{impl libcrux_ml_kem::variant::Variant for libcrux_ml_kem::variant::MlKem}::cpa_keygen_seed]:
     Source: 'libcrux-ml-kem/src/variant.rs', lines 104:4-116:5 -/
 def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.cpa_keygen_seed
-  {Hasher : Type} {K : Std.Usize} (hash_functionsHashInst : hash_functions.Hash
-  Hasher K) (key_generation_seed : Slice Std.U8) :
+  {Hasher : Type _} {K : Std.Usize} (hash_functionsHashInst :
+  hash_functions.Hash Hasher K) (key_generation_seed : Slice Std.U8) :
   Result (Array Std.U8 64#usize)
   := do
   let seed := Array.repeat 33#usize 0#u8
@@ -3947,8 +3880,8 @@ def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.cpa_keygen_seed
 /-- [libcrux_ml_kem::variant::{impl libcrux_ml_kem::variant::Variant for libcrux_ml_kem::variant::MlKem}::entropy_preprocess]:
     Source: 'libcrux-ml-kem/src/variant.rs', lines 93:4-97:5 -/
 def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.entropy_preprocess
-  {Hasher : Type} {K : Std.Usize} (hash_functionsHashInst : hash_functions.Hash
-  Hasher K) (randomness : Slice Std.U8) :
+  {Hasher : Type _} {K : Std.Usize} (hash_functionsHashInst :
+  hash_functions.Hash Hasher K) (randomness : Slice Std.U8) :
   Result (Array Std.U8 32#usize)
   := do
   let out := Array.repeat 32#usize 0#u8
@@ -3959,7 +3892,7 @@ def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.entropy_preprocess
 /-- [libcrux_ml_kem::variant::{impl libcrux_ml_kem::variant::Variant for libcrux_ml_kem::variant::MlKem}::kdf]:
     Source: 'libcrux-ml-kem/src/variant.rs', lines 81:4-88:5 -/
 def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.kdf
-  {Hasher : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Hasher : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (shared_secret : Slice Std.U8) (a : Array Std.U8 CIPHERTEXT_SIZE) :
   Result (Array Std.U8 32#usize)
@@ -3977,7 +3910,7 @@ def variant.MlKem := Unit
 
 /-- Trait declaration: [libcrux_ml_kem::variant::Variant]
     Source: 'libcrux-ml-kem/src/variant.rs', lines 15:0-30:1 -/
-structure variant.Variant (Self : Type) where
+structure variant.Variant (Self : Type _) where
   kdf : forall {Hasher : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
     (hash_functionsHashInst : hash_functions.Hash Hasher K), Slice Std.U8 →
     Array Std.U8 CIPHERTEXT_SIZE → Result (Array Std.U8 32#usize)
@@ -4006,16 +3939,16 @@ def variant.MlKem.Insts.Libcrux_ml_kemVariantVariant : variant.Variant
     hash_functionsHashInst
 }
 
-/-- [libcrux_ml_kem::types::MlKemPrivateKey]
-    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9
-    Visibility: public -/
-structure types.MlKemPrivateKey (SIZE : Std.Usize) where
-  value : Array Std.U8 SIZE
-
 /-- [libcrux_ml_kem::types::MlKemPublicKey]
-    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9
+    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 140:0-140:60
     Visibility: public -/
 structure types.MlKemPublicKey (SIZE : Std.Usize) where
+  value : Array Std.U8 SIZE
+
+/-- [libcrux_ml_kem::types::MlKemPrivateKey]
+    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 139:0-139:62
+    Visibility: public -/
+structure types.MlKemPrivateKey (SIZE : Std.Usize) where
   value : Array Std.U8 SIZE
 
 /-- [libcrux_ml_kem::types::MlKemKeyPair]
@@ -4050,7 +3983,7 @@ def types.MlKemKeyPair.from
   ok { sk, pk }
 
 /-- [libcrux_ml_kem::types::{impl core::convert::From<[u8; SIZE]> for libcrux_ml_kem::types::MlKemPublicKey<SIZE>}::from]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 140:0-140:60
     Visibility: public -/
 def types.MlKemPublicKey.Insts.CoreConvertFromArrayU8SIZE.from
   {SIZE : Std.Usize} (value : Array Std.U8 SIZE) :
@@ -4059,7 +3992,7 @@ def types.MlKemPublicKey.Insts.CoreConvertFromArrayU8SIZE.from
   ok { value }
 
 /-- [libcrux_ml_kem::types::{impl core::convert::From<[u8; SIZE]> for libcrux_ml_kem::types::MlKemPrivateKey<SIZE>}::from]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 139:0-139:62
     Visibility: public -/
 def types.MlKemPrivateKey.Insts.CoreConvertFromArrayU8SIZE.from
   {SIZE : Std.Usize} (value : Array Std.U8 SIZE) :
@@ -4069,13 +4002,13 @@ def types.MlKemPrivateKey.Insts.CoreConvertFromArrayU8SIZE.from
 
 /-- [libcrux_ml_kem::polynomial::PolynomialRingElement]
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 63:0-65:1 -/
-structure polynomial.PolynomialRingElement (Vector : Type) where
+structure polynomial.PolynomialRingElement (Vector : Type _) where
   coefficients : Array Vector 16#usize
 
 /-- [libcrux_ml_kem::serialize::to_unsigned_field_modulus]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 14:0-16:1 -/
 def serialize.to_unsigned_field_modulus
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Vector) :
   Result Vector
   := do
@@ -4090,7 +4023,7 @@ def polynomial.VECTORS_IN_RING_ELEMENT : Std.Usize := 16#usize
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 77:4-91:5 -/
 @[rust_loop_body]
 def serialize.serialize_uncompressed_ring_element_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Array Std.U8 384#usize)
   :
@@ -4121,7 +4054,7 @@ def serialize.serialize_uncompressed_ring_element_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 77:4-91:5 -/
 @[rust_loop]
 def serialize.serialize_uncompressed_ring_element_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector)
   (serialized : Array Std.U8 384#usize) :
@@ -4136,7 +4069,7 @@ def serialize.serialize_uncompressed_ring_element_loop
 /-- [libcrux_ml_kem::serialize::serialize_uncompressed_ring_element]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 71:0-93:1 -/
 def serialize.serialize_uncompressed_ring_element
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector) :
   Result (Array Std.U8 384#usize)
   := do
@@ -4146,10 +4079,10 @@ def serialize.serialize_uncompressed_ring_element
     serialized
 
 /-- [libcrux_ml_kem::ind_cpa::serialize_vector]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 157:4-185:5 -/
 @[rust_loop_body]
 def ind_cpa.serialize_vector_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
   (polynomial.PolynomialRingElement Vector))) (out : Slice Std.U8) :
@@ -4182,10 +4115,10 @@ def ind_cpa.serialize_vector_loop.body
     ok (cont (iter1, out1))
 
 /-- [libcrux_ml_kem::ind_cpa::serialize_vector]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 157:4-185:5 -/
 @[rust_loop]
 def ind_cpa.serialize_vector_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
   (polynomial.PolynomialRingElement Vector))) (out : Slice Std.U8) :
@@ -4199,7 +4132,7 @@ def ind_cpa.serialize_vector_loop
 /-- [libcrux_ml_kem::ind_cpa::serialize_vector]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 150:0-196:1 -/
 def ind_cpa.serialize_vector
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (key : Array (polynomial.PolynomialRingElement Vector) K)
   (out : Slice Std.U8) :
@@ -4216,7 +4149,7 @@ def ind_cpa.serialize_vector
 /-- [libcrux_ml_kem::ind_cpa::serialize_public_key_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 116:0-137:1 -/
 def ind_cpa.serialize_public_key_mut
-  {Vector : Type} {K : Std.Usize} {PUBLIC_KEY_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {PUBLIC_KEY_SIZE : Std.Usize}
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (seed_for_a : Slice Std.U8) (serialized : Array Std.U8 PUBLIC_KEY_SIZE) :
@@ -4239,7 +4172,7 @@ def ind_cpa.serialize_public_key_mut
 /-- [libcrux_ml_kem::ind_cpa::serialize_public_key]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 86:0-101:1 -/
 def ind_cpa.serialize_public_key
-  {Vector : Type} {K : Std.Usize} (PUBLIC_KEY_SIZE : Std.Usize)
+  {Vector : Type _} {K : Std.Usize} (PUBLIC_KEY_SIZE : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (seed_for_a : Slice Std.U8) :
@@ -4251,7 +4184,7 @@ def ind_cpa.serialize_public_key
 
 /-- [libcrux_ml_kem::ind_cpa::unpacked::IndCpaPublicKeyUnpacked]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 56:4-60:5 -/
-structure ind_cpa.unpacked.IndCpaPublicKeyUnpacked (Vector : Type) (K :
+structure ind_cpa.unpacked.IndCpaPublicKeyUnpacked (Vector : Type _) (K :
   Std.Usize) where
   t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K
   seed_for_A : Array Std.U8 32#usize
@@ -4259,14 +4192,14 @@ structure ind_cpa.unpacked.IndCpaPublicKeyUnpacked (Vector : Type) (K :
 
 /-- [libcrux_ml_kem::ind_cpa::unpacked::IndCpaPrivateKeyUnpacked]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 33:4-35:5 -/
-structure ind_cpa.unpacked.IndCpaPrivateKeyUnpacked (Vector : Type) (K :
+structure ind_cpa.unpacked.IndCpaPrivateKeyUnpacked (Vector : Type _) (K :
   Std.Usize) where
   secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K
 
 /-- [libcrux_ml_kem::ind_cpa::serialize_unpacked_secret_key]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 622:0-642:1 -/
 def ind_cpa.serialize_unpacked_secret_key
-  {Vector : Type} {K : Std.Usize} (PRIVATE_KEY_SIZE : Std.Usize)
+  {Vector : Type _} {K : Std.Usize} (PRIVATE_KEY_SIZE : Std.Usize)
   (PUBLIC_KEY_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (public_key : ind_cpa.unpacked.IndCpaPublicKeyUnpacked Vector K)
@@ -4304,7 +4237,7 @@ def utils.into_padded_array
     Visibility: public -/
 def
   polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -4318,7 +4251,7 @@ def
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 67:0-73:1 -/
 @[reducible]
 def polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) : libcrux_secrets.zeroization.Zeroize
   (polynomial.PolynomialRingElement Vector) := {
   zeroize :=
@@ -4329,7 +4262,7 @@ def polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize
 /-- [libcrux_ml_kem::polynomial::ZERO]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 76:0-82:1 -/
 def polynomial.ZERO
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -4374,7 +4307,7 @@ def polynomial.zeta (i : Std.Usize) : Result Std.I16 := do
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 608:4-617:5 -/
 @[rust_loop_body]
 def polynomial.ntt_multiply_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize)
@@ -4410,7 +4343,7 @@ def polynomial.ntt_multiply_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 608:4-617:5 -/
 @[rust_loop]
 def polynomial.ntt_multiply_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector)
@@ -4425,7 +4358,7 @@ def polynomial.ntt_multiply_loop
 /-- [libcrux_ml_kem::polynomial::ntt_multiply]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 602:0-620:1 -/
 def polynomial.ntt_multiply
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -4438,7 +4371,7 @@ def polynomial.ntt_multiply
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::ntt_multiply]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 723:4-725:5 -/
 def polynomial.PolynomialRingElement.ntt_multiply
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -4454,7 +4387,7 @@ def vector.traits.MONTGOMERY_R_SQUARED_MOD_FIELD_MODULUS : Std.I16 := 1353#i16
 /-- [libcrux_ml_kem::polynomial::to_standard_domain]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 490:0-492:1 -/
 def polynomial.to_standard_domain
-  {T : Type} (vectortraitsOperationsInst : vector.traits.Operations T)
+  {T : Type _} (vectortraitsOperationsInst : vector.traits.Operations T)
   (vector : T) :
   Result T
   := do
@@ -4465,7 +4398,7 @@ def polynomial.to_standard_domain
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 505:4-557:5 -/
 @[rust_loop_body]
 def polynomial.add_standard_error_reduce_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (error : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector) :
@@ -4491,7 +4424,7 @@ def polynomial.add_standard_error_reduce_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 505:4-557:5 -/
 @[rust_loop]
 def polynomial.add_standard_error_reduce_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
@@ -4506,7 +4439,7 @@ def polynomial.add_standard_error_reduce_loop
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 498:0-558:1 -/
 @[reducible]
 def polynomial.add_standard_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -4518,7 +4451,7 @@ def polynomial.add_standard_error_reduce
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::add_standard_error_reduce]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 716:4-718:5 -/
 def polynomial.PolynomialRingElement.add_standard_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -4529,7 +4462,7 @@ def polynomial.PolynomialRingElement.add_standard_error_reduce
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 206:4-227:5 -/
 @[rust_loop_body]
 def polynomial.add_to_ring_element_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (rhs : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (a : Array Vector 16#usize) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Array Vector
@@ -4550,7 +4483,7 @@ def polynomial.add_to_ring_element_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 206:4-227:5 -/
 @[rust_loop]
 def polynomial.add_to_ring_element_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (a : Array Vector 16#usize)
   (rhs : polynomial.PolynomialRingElement Vector) :
   Result (Array Vector 16#usize)
@@ -4563,7 +4496,7 @@ def polynomial.add_to_ring_element_loop
 /-- [libcrux_ml_kem::polynomial::add_to_ring_element]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 194:0-228:1 -/
 def polynomial.add_to_ring_element
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (myself : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector) :
@@ -4579,7 +4512,7 @@ def polynomial.add_to_ring_element
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::add_to_ring_element]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 682:4-684:5 -/
 def polynomial.PolynomialRingElement.add_to_ring_element
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (self : polynomial.PolynomialRingElement Vector)
   (rhs : polynomial.PolynomialRingElement Vector) :
@@ -4590,7 +4523,7 @@ def polynomial.PolynomialRingElement.add_to_ring_element
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::ZERO]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 627:4-631:5 -/
 def polynomial.PolynomialRingElement.ZERO
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -4599,10 +4532,10 @@ def polynomial.PolynomialRingElement.ZERO
   ok { coefficients := a }
 
 /-- [libcrux_ml_kem::matrix::compute_As_plus_e]: loop body 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 190:12-195:13 -/
 @[rust_loop_body]
 def matrix.compute_As_plus_e_loop0_loop0.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (s_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (i : Std.Usize)
@@ -4637,10 +4570,10 @@ def matrix.compute_As_plus_e_loop0_loop0.body
     ok (cont (iter1, a, product1))
 
 /-- [libcrux_ml_kem::matrix::compute_As_plus_e]: loop 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 190:12-195:13 -/
 @[rust_loop]
 def matrix.compute_As_plus_e_loop0_loop0
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
   (polynomial.PolynomialRingElement Vector)))
@@ -4657,10 +4590,10 @@ def matrix.compute_As_plus_e_loop0_loop0
     (iter, t_as_ntt, product)
 
 /-- [libcrux_ml_kem::matrix::compute_As_plus_e]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 185:4-198:5 -/
 @[rust_loop_body]
 def matrix.compute_As_plus_e_loop0.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (product : polynomial.PolynomialRingElement Vector)
   (s_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -4703,10 +4636,10 @@ def matrix.compute_As_plus_e_loop0.body
     ok (cont (iter1, a1, product2))
 
 /-- [libcrux_ml_kem::matrix::compute_As_plus_e]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 185:4-198:5 -/
 @[rust_loop]
 def matrix.compute_As_plus_e_loop0
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (product : polynomial.PolynomialRingElement Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -4727,7 +4660,7 @@ def matrix.compute_As_plus_e_loop0
 /-- [libcrux_ml_kem::matrix::compute_As_plus_e]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 176:0-201:1 -/
 def matrix.compute_As_plus_e
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (matrix_A : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
@@ -4751,10 +4684,10 @@ def matrix.compute_As_plus_e
       vectortraitsOperationsInst product1
   ok t_as_ntt1
 
-/-- [libcrux_ml_kem::sampling::sample_from_xof::closure]
+/-- [libcrux_ml_kem::sampling::sample_from_xof::{closure}]
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 106:12-106:75 -/
 @[reducible]
-def sampling.sample_from_xof.closure (Vector : Type) (Hasher : Type) (K :
+def sampling.sample_from_xof.closure (Vector : Type _) (Hasher : Type _) (K :
   Std.Usize) :=
 Unit
 
@@ -4762,7 +4695,7 @@ Unit
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 88:4-90:5 -/
 @[rust_loop_body]
 def polynomial.from_i16_array_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Slice Std.I16) (iter : core.ops.range.Range Std.Usize)
   (result : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
@@ -4788,7 +4721,7 @@ def polynomial.from_i16_array_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 88:4-90:5 -/
 @[rust_loop]
 def polynomial.from_i16_array_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (a : Slice Std.I16)
   (result : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -4801,7 +4734,7 @@ def polynomial.from_i16_array_loop
 /-- [libcrux_ml_kem::polynomial::from_i16_array]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 86:0-92:1 -/
 def polynomial.from_i16_array
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Slice Std.I16) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -4813,19 +4746,19 @@ def polynomial.from_i16_array
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::from_i16_array]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 643:4-645:5 -/
 def polynomial.PolynomialRingElement.from_i16_array
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Slice Std.I16) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
   polynomial.from_i16_array vectortraitsOperationsInst a
 
-/-- [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnMut<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::closure<Vector, Hasher, K>}::call_mut]:
+/-- [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnMut<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::{closure}<'_0, Vector, Hasher, K>}::call_mut]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 106:12-106:75 -/
 def
   sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnMutTupleArrayI16272PolynomialRingElement.call_mut
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (c : sampling.sample_from_xof.closure Vector Hasher K)
   (tupled_args : Array Std.I16 272#usize) :
   Result ((polynomial.PolynomialRingElement Vector) ×
@@ -4838,49 +4771,49 @@ def
   let pre ←
     polynomial.PolynomialRingElement.from_i16_array vectortraitsOperationsInst
       s
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnOnce<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::closure<Vector, Hasher, K>}::call_once]:
+/-- [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnOnce<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::{closure}<'_0, Vector, Hasher, K>}::call_once]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 106:12-106:75 -/
 def
   sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnOnceTupleArrayI16272PolynomialRingElement.call_once
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (c : sampling.sample_from_xof.closure Vector Hasher K)
   (a : Array Std.I16 272#usize) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
   let (pre, _) ←
     sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnMutTupleArrayI16272PolynomialRingElement.call_mut
-      vectortraitsOperationsInst hash_functionsHashInst c a
+      vectortraitsOperationsInst hash_functionsHashInst () a
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnOnce<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::closure<Vector, Hasher, K>}]
+/-- Trait implementation: [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnOnce<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::{closure}<'_0, Vector, Hasher, K>}]
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 106:12-106:75 -/
 @[reducible]
 def
   sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnOnceTupleArrayI16272PolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) : core.ops.function.FnOnce
-  (sampling.sample_from_xof.closure Vector Hasher K) (Array Std.I16 272#usize)
-  (polynomial.PolynomialRingElement Vector) := {
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K) :
+  core.ops.function.FnOnce (sampling.sample_from_xof.closure Vector Hasher K)
+  (Array Std.I16 272#usize) (polynomial.PolynomialRingElement Vector) := {
   call_once :=
     sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnOnceTupleArrayI16272PolynomialRingElement.call_once
     vectortraitsOperationsInst hash_functionsHashInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnMut<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::closure<Vector, Hasher, K>}]
+/-- Trait implementation: [libcrux_ml_kem::sampling::sample_from_xof::{impl core::ops::function::FnMut<([i16; 272usize],), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::sampling::sample_from_xof::{closure}<'_0, Vector, Hasher, K>}]
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 106:12-106:75 -/
 @[reducible]
 def
   sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnMutTupleArrayI16272PolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) : core.ops.function.FnMut
-  (sampling.sample_from_xof.closure Vector Hasher K) (Array Std.I16 272#usize)
-  (polynomial.PolynomialRingElement Vector) := {
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K) :
+  core.ops.function.FnMut (sampling.sample_from_xof.closure Vector Hasher K)
+  (Array Std.I16 272#usize) (polynomial.PolynomialRingElement Vector) := {
   FnOnceInst :=
     sampling.sample_from_xof.closure.Insts.CoreOpsFunctionFnOnceTupleArrayI16272PolynomialRingElement
     vectortraitsOperationsInst hash_functionsHashInst
@@ -4893,8 +4826,8 @@ def
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 54:8-62:9 -/
 @[rust_loop_body]
 def sampling.sample_from_uniform_distribution_next_loop0_loop0.body
-  {Vector : Type} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
+  {Vector : Type _} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst
+  : vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
   (i : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) :
@@ -4935,8 +4868,8 @@ def sampling.sample_from_uniform_distribution_next_loop0_loop0.body
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 54:8-62:9 -/
 @[rust_loop]
 def sampling.sample_from_uniform_distribution_next_loop0_loop0
-  {Vector : Type} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
+  {Vector : Type _} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst
+  : vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (randomness : Array (Array Std.U8 N) K)
   (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) (i : Std.Usize) :
@@ -4952,8 +4885,8 @@ def sampling.sample_from_uniform_distribution_next_loop0_loop0
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 53:4-63:5 -/
 @[rust_loop_body]
 def sampling.sample_from_uniform_distribution_next_loop0.body
-  {Vector : Type} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
+  {Vector : Type _} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst
+  : vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
   (iter : core.ops.range.Range Std.Usize)
   (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) :
@@ -4977,8 +4910,8 @@ def sampling.sample_from_uniform_distribution_next_loop0.body
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 53:4-63:5 -/
 @[rust_loop]
 def sampling.sample_from_uniform_distribution_next_loop0
-  {Vector : Type} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
+  {Vector : Type _} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst
+  : vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (randomness : Array (Array Std.U8 N) K)
   (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) :
@@ -5030,8 +4963,8 @@ def sampling.sample_from_uniform_distribution_next_loop1
 /-- [libcrux_ml_kem::sampling::sample_from_uniform_distribution_next]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 47:0-73:1 -/
 def sampling.sample_from_uniform_distribution_next
-  {Vector : Type} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
+  {Vector : Type _} {K : Std.Usize} {N : Std.Usize} (vectortraitsOperationsInst
+  : vector.traits.Operations Vector) (randomness : Array (Array Std.U8 N) K)
   (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) :
   Result (Bool × (Array Std.Usize K) × (Array (Array Std.I16 272#usize) K))
@@ -5049,9 +4982,10 @@ def sampling.sample_from_uniform_distribution_next
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 97:4-104:5 -/
 @[rust_loop_body]
 def sampling.sample_from_xof_loop.body
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) (sampled_coefficients : Array Std.Usize K)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
+  (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) (xof_state : Hasher) (done1 : Bool)
   :
   Result (ControlFlow ((Array Std.Usize K) × (Array (Array Std.I16 272#usize)
@@ -5071,9 +5005,10 @@ def sampling.sample_from_xof_loop.body
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 97:4-104:5 -/
 @[rust_loop]
 def sampling.sample_from_xof_loop
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) (sampled_coefficients : Array Std.Usize K)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
+  (sampled_coefficients : Array Std.Usize K)
   (out : Array (Array Std.I16 272#usize) K) (xof_state : Hasher) (done1 : Bool)
   :
   Result (Array (Array Std.I16 272#usize) K)
@@ -5087,9 +5022,10 @@ def sampling.sample_from_xof_loop
 /-- [libcrux_ml_kem::sampling::sample_from_xof]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 77:0-107:1 -/
 def sampling.sample_from_xof
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) (seeds : Array (Array Std.U8 34#usize) K) :
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
+  (seeds : Array (Array Std.U8 34#usize) K) :
   Result (Array (polynomial.PolynomialRingElement Vector) K)
   := do
   let sampled_coefficients := Array.repeat K 0#usize
@@ -5122,12 +5058,10 @@ def matrix.sample_matrix_A_loop0_loop0.body
   match o with
   | none => ok (done seeds)
   | some j =>
-    let _ ← Array.index_usize seeds j
     let (a, index_mut_back) ← Array.index_mut_usize seeds j
     let i1 ← lift (UScalar.cast .U8 i)
     let a1 ← Array.update a 32#usize i1
     let seeds1 := index_mut_back a1
-    let _ ← Array.index_usize seeds1 j
     let (a2, index_mut_back1) ← Array.index_mut_usize seeds1 j
     let i2 ← lift (UScalar.cast .U8 j)
     let a3 ← Array.update a2 33#usize i2
@@ -5148,70 +5082,66 @@ def matrix.sample_matrix_A_loop0_loop0
     (iter, seeds)
 
 /-- [libcrux_ml_kem::matrix::sample_matrix_A]: loop body 2:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 29:8-38:9 -/
 @[rust_loop_body]
 def matrix.sample_matrix_A_loop0_loop1.body
-  {Vector : Type} {K : Std.Usize} (i : Std.Usize)
+  {Vector : Type _} {K : Std.Usize} (transpose : Bool) (i : Std.Usize)
   (iter : core.iter.adapters.enumerate.Enumerate (core.array.iter.IntoIter
   (polynomial.PolynomialRingElement Vector) K))
-  (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
-  (transpose : Bool) :
+  (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K) :
   Result (ControlFlow ((core.iter.adapters.enumerate.Enumerate
     (core.array.iter.IntoIter (polynomial.PolynomialRingElement Vector) K)) ×
-    (Array (Array (polynomial.PolynomialRingElement Vector) K) K) × Bool)
-    ((Array (Array (polynomial.PolynomialRingElement Vector) K) K) × Bool))
+    (Array (Array (polynomial.PolynomialRingElement Vector) K) K)) (Array
+    (Array (polynomial.PolynomialRingElement Vector) K) K))
   := do
   let (o, iter1) ←
     core.iter.adapters.enumerate.IteratorEnumerate.next
       (core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator
       (polynomial.PolynomialRingElement Vector) K) iter
   match o with
-  | none => ok (done (A_transpose, transpose))
+  | none => ok (done A_transpose)
   | some p =>
     let (j, sample) := p
     if transpose
     then
-      let _ ← Array.index_usize A_transpose j
       let (a, index_mut_back) ← Array.index_mut_usize A_transpose j
       let a1 ← Array.update a i sample
       let a2 := index_mut_back a1
-      ok (cont (iter1, a2, true))
+      ok (cont (iter1, a2))
     else
-      let _ ← Array.index_usize A_transpose i
       let (a, index_mut_back) ← Array.index_mut_usize A_transpose i
       let a1 ← Array.update a j sample
       let a2 := index_mut_back a1
-      ok (cont (iter1, a2, false))
+      ok (cont (iter1, a2))
 
 /-- [libcrux_ml_kem::matrix::sample_matrix_A]: loop 2:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 29:8-38:9 -/
 @[rust_loop]
 def matrix.sample_matrix_A_loop0_loop1
-  {Vector : Type} {K : Std.Usize}
+  {Vector : Type _} {K : Std.Usize}
   (iter : core.iter.adapters.enumerate.Enumerate (core.array.iter.IntoIter
   (polynomial.PolynomialRingElement Vector) K))
   (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   (transpose : Bool) (i : Std.Usize) :
-  Result ((Array (Array (polynomial.PolynomialRingElement Vector) K) K) ×
-    Bool)
+  Result (Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   := do
   loop
-    (fun (iter1, A_transpose1, transpose1) =>
-      matrix.sample_matrix_A_loop0_loop1.body i iter1 A_transpose1 transpose1)
-    (iter, A_transpose, transpose)
+    (fun (iter1, A_transpose1) => matrix.sample_matrix_A_loop0_loop1.body
+      transpose i iter1 A_transpose1)
+    (iter, A_transpose)
 
 /-- [libcrux_ml_kem::matrix::sample_matrix_A]: loop body 0:
-    Source: 'libcrux-ml-kem/src/matrix.rs', lines 22:8-28:67 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 22:4-39:5 -/
 @[rust_loop_body]
 def matrix.sample_matrix_A_loop0.body
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) (seed : Array Std.U8 34#usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
+  (seed : Array Std.U8 34#usize) (transpose : Bool)
   (iter : core.ops.range.Range Std.Usize)
-  (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
-  (transpose : Bool) :
+  (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Array (Array
-    (polynomial.PolynomialRingElement Vector) K) K) × Bool) (Array (Array
+    (polynomial.PolynomialRingElement Vector) K) K)) (Array (Array
     (polynomial.PolynomialRingElement Vector) K) K))
   := do
   let (o, iter1) ←
@@ -5233,34 +5163,35 @@ def matrix.sample_matrix_A_loop0.body
       core.iter.traits.iterator.Iterator.enumerate.trait_default
         (core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator
         (polynomial.PolynomialRingElement Vector) K) ii
-    let (A_transpose1, transpose1) ←
+    let A_transpose1 ←
       matrix.sample_matrix_A_loop0_loop1 iter2 A_transpose transpose i
-    ok (cont (iter1, A_transpose1, transpose1))
+    ok (cont (iter1, A_transpose1))
 
 /-- [libcrux_ml_kem::matrix::sample_matrix_A]: loop 0:
-    Source: 'libcrux-ml-kem/src/matrix.rs', lines 22:8-28:67 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 22:4-39:5 -/
 @[rust_loop]
 def matrix.sample_matrix_A_loop0
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K) (iter : core.ops.range.Range Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
+  (iter : core.ops.range.Range Std.Usize)
   (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   (seed : Array Std.U8 34#usize) (transpose : Bool) :
   Result (Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   := do
   loop
-    (fun (iter1, A_transpose1, transpose1) => matrix.sample_matrix_A_loop0.body
-      vectortraitsOperationsInst hash_functionsHashInst seed iter1 A_transpose1
-      transpose1)
-    (iter, A_transpose, transpose)
+    (fun (iter1, A_transpose1) => matrix.sample_matrix_A_loop0.body
+      vectortraitsOperationsInst hash_functionsHashInst seed transpose iter1
+      A_transpose1)
+    (iter, A_transpose)
 
 /-- [libcrux_ml_kem::matrix::sample_matrix_A]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 17:0-41:1 -/
 @[reducible]
 def matrix.sample_matrix_A
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (vectortraitsOperationsInst :
-  vector.traits.Operations Vector) (hash_functionsHashInst :
-  hash_functions.Hash Hasher K)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize}
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (A_transpose : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   (seed : Array Std.U8 34#usize) (transpose : Bool) :
   Result (Array (Array (polynomial.PolynomialRingElement Vector) K) K)
@@ -5269,19 +5200,19 @@ def matrix.sample_matrix_A
     hash_functionsHashInst { start := 0#usize, «end» := K } A_transpose seed
     transpose
 
-/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::closure]
+/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{closure}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 542:35-542:79 -/
 @[reducible]
-def ind_cpa.generate_keypair_unpacked.closure (Vector : Type) (Hasher : Type)
-  (Scheme : Type) (K : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE :
-  Std.Usize) :=
+def ind_cpa.generate_keypair_unpacked.closure (Vector : Type _) (Hasher :
+  Type _) (Scheme : Type _) (K : Std.Usize) (ETA1 : Std.Usize)
+  (ETA1_RANDOMNESS_SIZE : Std.Usize) :=
 Unit
 
-/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::closure<Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}::call_mut]:
+/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{closure}<'_0, '_1, '_2, Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}::call_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 542:35-542:79 -/
 def
   ind_cpa.generate_keypair_unpacked.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize} {ETA1 :
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize} {ETA1 :
   Std.Usize} {ETA1_RANDOMNESS_SIZE : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (variantVariantInst : variant.Variant Scheme)
@@ -5292,13 +5223,13 @@ def
     ETA1_RANDOMNESS_SIZE))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::closure<Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}::call_once]:
+/-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{closure}<'_0, '_1, '_2, Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}::call_once]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 542:35-542:79 -/
 def
   ind_cpa.generate_keypair_unpacked.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize} {ETA1 :
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize} {ETA1 :
   Std.Usize} {ETA1_RANDOMNESS_SIZE : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (variantVariantInst : variant.Variant Scheme)
@@ -5311,12 +5242,12 @@ def
       vectortraitsOperationsInst hash_functionsHashInst variantVariantInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::closure<Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{closure}<'_0, '_1, '_2, Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 542:35-542:79 -/
 @[reducible]
 def
   ind_cpa.generate_keypair_unpacked.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize} (ETA1 :
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize} (ETA1 :
   Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (variantVariantInst : variant.Variant Scheme) :
@@ -5328,12 +5259,12 @@ def
     vectortraitsOperationsInst hash_functionsHashInst variantVariantInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::closure<Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::generate_keypair_unpacked::{closure}<'_0, '_1, '_2, Vector, Hasher, Scheme, K, ETA1, ETA1_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 542:35-542:79 -/
 @[reducible]
 def
   ind_cpa.generate_keypair_unpacked.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize} (ETA1 :
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize} (ETA1 :
   Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (variantVariantInst : variant.Variant Scheme) :
@@ -5363,7 +5294,6 @@ def utils.prf_input_inc_loop.body
   match o with
   | none => ok (done (domain_separator, prf_inputs))
   | some i =>
-    let _ ← Array.index_usize prf_inputs i
     let (a, index_mut_back) ← Array.index_mut_usize prf_inputs i
     let a1 ← Array.update a 32#usize domain_separator
     let domain_separator1 ← domain_separator + 1#u8
@@ -5395,7 +5325,7 @@ def utils.prf_input_inc
     domain_separator
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_3]: loop body 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 53:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 246:12-262:13 -/
 @[rust_loop_body]
 def sampling.sample_from_binomial_distribution_3_loop0_loop0.body
   (chunk_number : Std.Usize) (coin_toss_outcomes : Std.U32)
@@ -5426,7 +5356,7 @@ def sampling.sample_from_binomial_distribution_3_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_3]: loop 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 53:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 246:12-262:13 -/
 @[rust_loop]
 def sampling.sample_from_binomial_distribution_3_loop0_loop0
   (iter : core.iter.adapters.step_by.StepBy (core.ops.range.Range Std.I32))
@@ -5441,7 +5371,7 @@ def sampling.sample_from_binomial_distribution_3_loop0_loop0
     (iter, sampled_i16s)
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_3]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 231:4-264:5 -/
 @[rust_loop_body]
 def sampling.sample_from_binomial_distribution_3_loop0.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -5484,7 +5414,7 @@ def sampling.sample_from_binomial_distribution_3_loop0.body
     ok (cont (iter1, sampled_i16s1))
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_3]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 231:4-264:5 -/
 @[rust_loop]
 def sampling.sample_from_binomial_distribution_3_loop0
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -5500,7 +5430,7 @@ def sampling.sample_from_binomial_distribution_3_loop0
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_3]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 221:0-268:1 -/
 def sampling.sample_from_binomial_distribution_3
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (randomness : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5521,7 +5451,7 @@ def sampling.sample_from_binomial_distribution_3
   ok sampled
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_2]: loop body 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 53:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 189:12-205:13 -/
 @[rust_loop_body]
 def sampling.sample_from_binomial_distribution_2_loop0_loop0.body
   (chunk_number : Std.Usize) (coin_toss_outcomes : Std.U32)
@@ -5552,7 +5482,7 @@ def sampling.sample_from_binomial_distribution_2_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_2]: loop 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 53:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 189:12-205:13 -/
 @[rust_loop]
 def sampling.sample_from_binomial_distribution_2_loop0_loop0
   (iter : core.iter.adapters.step_by.StepBy (core.ops.range.Range Std.U32))
@@ -5567,7 +5497,7 @@ def sampling.sample_from_binomial_distribution_2_loop0_loop0
     (iter, sampled_i16s)
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_2]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 175:4-207:5 -/
 @[rust_loop_body]
 def sampling.sample_from_binomial_distribution_2_loop0.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -5611,7 +5541,7 @@ def sampling.sample_from_binomial_distribution_2_loop0.body
     ok (cont (iter1, sampled_i16s1))
 
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_2]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:8-53:53 -/
+    Source: 'libcrux-ml-kem/src/sampling.rs', lines 175:4-207:5 -/
 @[rust_loop]
 def sampling.sample_from_binomial_distribution_2_loop0
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
@@ -5627,7 +5557,7 @@ def sampling.sample_from_binomial_distribution_2_loop0
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution_2]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 165:0-211:1 -/
 def sampling.sample_from_binomial_distribution_2
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (randomness : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5650,7 +5580,7 @@ def sampling.sample_from_binomial_distribution_2
 /-- [libcrux_ml_kem::sampling::sample_from_binomial_distribution]:
     Source: 'libcrux-ml-kem/src/sampling.rs', lines 278:0-292:1 -/
 def sampling.sample_from_binomial_distribution
-  {Vector : Type} (ETA : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (ETA : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (randomness : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5668,7 +5598,7 @@ def sampling.sample_from_binomial_distribution
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 237:4-247:5 -/
 @[rust_loop_body]
 def polynomial.poly_barrett_reduce_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
@@ -5689,7 +5619,7 @@ def polynomial.poly_barrett_reduce_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 237:4-247:5 -/
 @[rust_loop]
 def polynomial.poly_barrett_reduce_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -5703,7 +5633,7 @@ def polynomial.poly_barrett_reduce_loop
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 233:0-248:1 -/
 @[reducible]
 def polynomial.poly_barrett_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5713,7 +5643,7 @@ def polynomial.poly_barrett_reduce
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::poly_barrett_reduce]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 689:4-691:5 -/
 def polynomial.PolynomialRingElement.poly_barrett_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5723,7 +5653,7 @@ def polynomial.PolynomialRingElement.poly_barrett_reduce
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 304:4-318:5 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_7_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (step : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
@@ -5750,7 +5680,7 @@ def ntt.ntt_at_layer_7_loop.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 304:4-318:5 -/
 @[rust_loop]
 def ntt.ntt_at_layer_7_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (step : Std.Usize) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -5763,7 +5693,7 @@ def ntt.ntt_at_layer_7_loop
 /-- [libcrux_ml_kem::ntt::ntt_at_layer_7]:
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 300:0-319:1 -/
 def ntt.ntt_at_layer_7
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -5774,7 +5704,7 @@ def ntt.ntt_at_layer_7
 /-- [libcrux_ml_kem::ntt::ntt_layer_int_vec_step]:
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 225:0-234:1 -/
 def ntt.ntt_layer_int_vec_step
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Vector) (b : Vector) (zeta_r : Std.I16) :
   Result (Vector × Vector)
   := do
@@ -5787,7 +5717,7 @@ def ntt.ntt_layer_int_vec_step
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 264:8-272:9 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_4_plus_loop0_loop0.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (step_vec : Std.Usize)
   (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
@@ -5814,7 +5744,7 @@ def ntt.ntt_at_layer_4_plus_loop0_loop0.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 264:8-272:9 -/
 @[rust_loop]
 def ntt.ntt_at_layer_4_plus_loop0_loop0
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (step_vec : Std.Usize) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -5828,7 +5758,7 @@ def ntt.ntt_at_layer_4_plus_loop0_loop0
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 257:4-273:5 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_4_plus_loop0.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (step : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -5855,7 +5785,7 @@ def ntt.ntt_at_layer_4_plus_loop0.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 257:4-273:5 -/
 @[rust_loop]
 def ntt.ntt_at_layer_4_plus_loop0
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (step : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5868,7 +5798,7 @@ def ntt.ntt_at_layer_4_plus_loop0
 /-- [libcrux_ml_kem::ntt::ntt_at_layer_4_plus]:
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 248:0-274:1 -/
 def ntt.ntt_at_layer_4_plus
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector)
   (layer : Std.Usize) (_initial_coefficient_bound : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5882,7 +5812,7 @@ def ntt.ntt_at_layer_4_plus
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 180:4-211:5 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_3_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -5905,7 +5835,7 @@ def ntt.ntt_at_layer_3_loop.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 180:4-211:5 -/
 @[rust_loop]
 def ntt.ntt_at_layer_3_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5919,7 +5849,7 @@ def ntt.ntt_at_layer_3_loop
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 170:0-212:1 -/
 @[reducible]
 def ntt.ntt_at_layer_3
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector)
   (_initial_coefficient_bound : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5931,7 +5861,7 @@ def ntt.ntt_at_layer_3
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 116:4-149:5 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_2_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -5956,7 +5886,7 @@ def ntt.ntt_at_layer_2_loop.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 116:4-149:5 -/
 @[rust_loop]
 def ntt.ntt_at_layer_2_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5970,7 +5900,7 @@ def ntt.ntt_at_layer_2_loop
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 106:0-150:1 -/
 @[reducible]
 def ntt.ntt_at_layer_2
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector)
   (_initial_coefficient_bound : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -5982,7 +5912,7 @@ def ntt.ntt_at_layer_2
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 47:4-85:5 -/
 @[rust_loop_body]
 def ntt.ntt_at_layer_1_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -6011,7 +5941,7 @@ def ntt.ntt_at_layer_1_loop.body
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 47:4-85:5 -/
 @[rust_loop]
 def ntt.ntt_at_layer_1_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -6025,7 +5955,7 @@ def ntt.ntt_at_layer_1_loop
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 37:0-86:1 -/
 @[reducible]
 def ntt.ntt_at_layer_1
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector)
   (_initial_coefficient_bound : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -6036,7 +5966,7 @@ def ntt.ntt_at_layer_1
 /-- [libcrux_ml_kem::ntt::ntt_binomially_sampled_ring_element]:
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 330:0-346:1 -/
 def ntt.ntt_binomially_sampled_ring_element
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -6069,7 +5999,7 @@ def ntt.ntt_binomially_sampled_ring_element
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 422:4-434:5 -/
 @[rust_loop_body]
 def ind_cpa.sample_vector_cbd_then_ntt_loop.body
-  {Vector : Type} {K : Std.Usize} (ETA : Std.Usize) {ETA_RANDOMNESS_SIZE :
+  {Vector : Type _} {K : Std.Usize} (ETA : Std.Usize) {ETA_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (prf_outputs : Array (Array Std.U8 ETA_RANDOMNESS_SIZE) K)
   (iter : core.ops.range.Range Std.Usize)
@@ -6099,7 +6029,7 @@ def ind_cpa.sample_vector_cbd_then_ntt_loop.body
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 422:4-434:5 -/
 @[rust_loop]
 def ind_cpa.sample_vector_cbd_then_ntt_loop
-  {Vector : Type} {K : Std.Usize} (ETA : Std.Usize) {ETA_RANDOMNESS_SIZE :
+  {Vector : Type _} {K : Std.Usize} (ETA : Std.Usize) {ETA_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (iter : core.ops.range.Range Std.Usize)
   (re_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -6114,7 +6044,7 @@ def ind_cpa.sample_vector_cbd_then_ntt_loop
 /-- [libcrux_ml_kem::ind_cpa::sample_vector_cbd_then_ntt]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 400:0-443:1 -/
 def ind_cpa.sample_vector_cbd_then_ntt
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (ETA : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (ETA : Std.Usize)
   (ETA_RANDOMNESS_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K)
@@ -6143,7 +6073,7 @@ def ind_cpa.sample_vector_cbd_then_ntt
 /-- [libcrux_ml_kem::ind_cpa::generate_keypair_unpacked]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 504:0-582:1 -/
 def ind_cpa.generate_keypair_unpacked
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize} (ETA1 :
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize} (ETA1 :
   Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (variantVariantInst : variant.Variant Scheme)
@@ -6196,11 +6126,34 @@ def ind_cpa.generate_keypair_unpacked
       vectortraitsOperationsInst) error_as_ntt1
   ok ({ secret_as_ntt := a2 }, { t_as_ntt := a3, seed_for_A := a4, A := a1 })
 
+/-- [libcrux_ml_kem::polynomial::{impl core::clone::Clone for libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::clone]:
+    Source: 'libcrux-ml-kem/src/polynomial.rs', lines 61:9-61:14
+    Visibility: public -/
+def polynomial.PolynomialRingElement.Insts.CoreCloneClone.clone
+  {Vector : Type _} (corecloneCloneInst : core.clone.Clone Vector)
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (self : polynomial.PolynomialRingElement Vector) :
+  Result (polynomial.PolynomialRingElement Vector)
+  := do
+  let a ← core.array.CloneArray.clone corecloneCloneInst self.coefficients
+  ok { coefficients := a }
+
+/-- Trait implementation: [libcrux_ml_kem::polynomial::{impl core::clone::Clone for libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}]
+    Source: 'libcrux-ml-kem/src/polynomial.rs', lines 61:9-61:14 -/
+@[reducible]
+def polynomial.PolynomialRingElement.Insts.CoreCloneClone {Vector : Type _}
+  (corecloneCloneInst : core.clone.Clone Vector) (vectortraitsOperationsInst :
+  vector.traits.Operations Vector) : core.clone.Clone
+  (polynomial.PolynomialRingElement Vector) := {
+  clone := polynomial.PolynomialRingElement.Insts.CoreCloneClone.clone
+    corecloneCloneInst vectortraitsOperationsInst
+}
+
 /-- [libcrux_ml_kem::ind_cpa::unpacked::{impl core::default::Default for libcrux_ml_kem::ind_cpa::unpacked::IndCpaPublicKeyUnpacked<Vector, K>}::default]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 63:8-69:9
     Visibility: public -/
 def ind_cpa.unpacked.IndCpaPublicKeyUnpacked.Insts.CoreDefaultDefault.default
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) :
   Result (ind_cpa.unpacked.IndCpaPublicKeyUnpacked Vector K)
   := do
@@ -6215,7 +6168,7 @@ def ind_cpa.unpacked.IndCpaPublicKeyUnpacked.Insts.CoreDefaultDefault.default
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 38:8-42:9
     Visibility: public -/
 def ind_cpa.unpacked.IndCpaPrivateKeyUnpacked.Insts.CoreDefaultDefault.default
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) :
   Result (ind_cpa.unpacked.IndCpaPrivateKeyUnpacked Vector K)
   := do
@@ -6227,7 +6180,7 @@ def ind_cpa.unpacked.IndCpaPrivateKeyUnpacked.Insts.CoreDefaultDefault.default
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 48:8-51:9
     Visibility: public -/
 def ind_cpa.unpacked.IndCpaPrivateKeyUnpacked.Insts.CoreOpsDropDrop.drop
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (self : ind_cpa.unpacked.IndCpaPrivateKeyUnpacked Vector K) :
   Result (ind_cpa.unpacked.IndCpaPrivateKeyUnpacked Vector K)
@@ -6241,7 +6194,7 @@ def ind_cpa.unpacked.IndCpaPrivateKeyUnpacked.Insts.CoreOpsDropDrop.drop
 /-- [libcrux_ml_kem::ind_cpa::generate_keypair]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 594:0-619:1 -/
 def ind_cpa.generate_keypair
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize}
   (PRIVATE_KEY_SIZE : Std.Usize) (PUBLIC_KEY_SIZE : Std.Usize) (ETA1 :
   Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
@@ -6265,7 +6218,7 @@ def ind_cpa.generate_keypair
 /-- [libcrux_ml_kem::ind_cca::serialize_kem_secret_key_mut]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 58:0-100:1 -/
 def ind_cca.serialize_kem_secret_key_mut
-  {Hasher : Type} {K : Std.Usize} {SERIALIZED_KEY_LEN : Std.Usize}
+  {Hasher : Type _} {K : Std.Usize} {SERIALIZED_KEY_LEN : Std.Usize}
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (private_key : Slice Std.U8) (public_key : Slice Std.U8)
   (implicit_rejection_value : Slice Std.U8)
@@ -6315,7 +6268,7 @@ def ind_cca.serialize_kem_secret_key_mut
 /-- [libcrux_ml_kem::ind_cca::serialize_kem_secret_key]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 113:0-127:1 -/
 def ind_cca.serialize_kem_secret_key
-  {Hasher : Type} {K : Std.Usize} (SERIALIZED_KEY_LEN : Std.Usize)
+  {Hasher : Type _} {K : Std.Usize} (SERIALIZED_KEY_LEN : Std.Usize)
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (private_key : Slice Std.U8) (public_key : Slice Std.U8)
   (implicit_rejection_value : Slice Std.U8) :
@@ -6328,7 +6281,7 @@ def ind_cca.serialize_kem_secret_key
 /-- [libcrux_ml_kem::ind_cca::generate_keypair]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 215:0-254:1 -/
 def ind_cca.generate_keypair
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize}
   (CPA_PRIVATE_KEY_SIZE : Std.Usize) (PRIVATE_KEY_SIZE : Std.Usize)
   (PUBLIC_KEY_SIZE : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -6368,7 +6321,7 @@ def ind_cca.generate_keypair
   types.MlKemKeyPair.from private_key mkpk
 
 /-- [libcrux_ml_kem::ind_cca::instantiations::portable::generate_keypair]:
-    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 16:12-37:13 -/
+    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 16:12-37:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 521:0-521:114 -/
 def ind_cca.instantiations.portable.generate_keypair
   (K : Std.Usize) (CPA_PRIVATE_KEY_SIZE : Std.Usize) (PRIVATE_KEY_SIZE :
   Std.Usize) (PUBLIC_KEY_SIZE : Std.Usize) (ETA1 : Std.Usize)
@@ -6382,10 +6335,10 @@ def ind_cca.instantiations.portable.generate_keypair
     K) variant.MlKem.Insts.Libcrux_ml_kemVariantVariant randomness
 
 /-- [libcrux_ml_kem::serialize::deserialize_to_reduced_ring_element]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 135:4-140:5 -/
 @[rust_loop_body]
 def serialize.deserialize_to_reduced_ring_element_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -6406,10 +6359,10 @@ def serialize.deserialize_to_reduced_ring_element_loop.body
     ok (cont (iter1, { coefficients := a }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_to_reduced_ring_element]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 135:4-140:5 -/
 @[rust_loop]
 def serialize.deserialize_to_reduced_ring_element_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -6424,7 +6377,7 @@ def serialize.deserialize_to_reduced_ring_element_loop
 /-- [libcrux_ml_kem::serialize::deserialize_to_reduced_ring_element]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 128:0-142:1 -/
 def serialize.deserialize_to_reduced_ring_element
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -6437,10 +6390,10 @@ def serialize.deserialize_to_reduced_ring_element
     iter re
 
 /-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 181:4-188:5 -/
 @[rust_loop_body]
 def serialize.deserialize_ring_elements_reduced_loop.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8))
@@ -6464,10 +6417,10 @@ def serialize.deserialize_ring_elements_reduced_loop.body
     ok (cont (iter1, a))
 
 /-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 181:4-188:5 -/
 @[rust_loop]
 def serialize.deserialize_ring_elements_reduced_loop
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8))
@@ -6483,7 +6436,7 @@ def serialize.deserialize_ring_elements_reduced_loop
 /-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 177:0-190:1 -/
 def serialize.deserialize_ring_elements_reduced
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (public_key : Slice Std.U8)
   (deserialized_pk : Array (polynomial.PolynomialRingElement Vector) K) :
   Result (Array (polynomial.PolynomialRingElement Vector) K)
@@ -6496,18 +6449,18 @@ def serialize.deserialize_ring_elements_reduced
   serialize.deserialize_ring_elements_reduced_loop vectortraitsOperationsInst
     iter deserialized_pk
 
-/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::closure]
+/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{closure}]
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 161:51-161:95 -/
 @[reducible]
-def serialize.deserialize_ring_elements_reduced_out.closure (Vector : Type) (K
-  : Std.Usize) :=
+def serialize.deserialize_ring_elements_reduced_out.closure (Vector : Type _)
+  (K : Std.Usize) :=
 Unit
 
-/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::closure<Vector, K>}::call_mut]:
+/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{closure}<'_0, Vector, K>}::call_mut]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 161:51-161:95 -/
 def
   serialize.deserialize_ring_elements_reduced_out.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : serialize.deserialize_ring_elements_reduced_out.closure Vector K)
   (tupled_args : Std.Usize) :
@@ -6515,13 +6468,13 @@ def
     (serialize.deserialize_ring_elements_reduced_out.closure Vector K))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::closure<Vector, K>}::call_once]:
+/-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{closure}<'_0, Vector, K>}::call_once]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 161:51-161:95 -/
 def
   serialize.deserialize_ring_elements_reduced_out.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : serialize.deserialize_ring_elements_reduced_out.closure Vector K)
   (i : Std.Usize) :
@@ -6532,12 +6485,12 @@ def
       vectortraitsOperationsInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::closure<Vector, K>}]
+/-- Trait implementation: [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{closure}<'_0, Vector, K>}]
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 161:51-161:95 -/
 @[reducible]
 def
   serialize.deserialize_ring_elements_reduced_out.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnOnce
   (serialize.deserialize_ring_elements_reduced_out.closure Vector K) Std.Usize
   (polynomial.PolynomialRingElement Vector) := {
@@ -6546,12 +6499,12 @@ def
     vectortraitsOperationsInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::closure<Vector, K>}]
+/-- Trait implementation: [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out::{closure}<'_0, Vector, K>}]
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 161:51-161:95 -/
 @[reducible]
 def
   serialize.deserialize_ring_elements_reduced_out.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnMut
   (serialize.deserialize_ring_elements_reduced_out.closure Vector K) Std.Usize
   (polynomial.PolynomialRingElement Vector) := {
@@ -6566,7 +6519,7 @@ def
 /-- [libcrux_ml_kem::serialize::deserialize_ring_elements_reduced_out]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 158:0-164:1 -/
 def serialize.deserialize_ring_elements_reduced_out
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (public_key : Slice Std.U8) :
   Result (Array (polynomial.PolynomialRingElement Vector) K)
   := do
@@ -6580,7 +6533,7 @@ def serialize.deserialize_ring_elements_reduced_out
 /-- [libcrux_ml_kem::ind_cca::validate_public_key]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 137:0-153:1 -/
 def ind_cca.validate_public_key
-  {Vector : Type} (K : Std.Usize) {PUBLIC_KEY_SIZE : Std.Usize}
+  {Vector : Type _} (K : Std.Usize) {PUBLIC_KEY_SIZE : Std.Usize}
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (public_key : Array Std.U8 PUBLIC_KEY_SIZE) :
   Result Bool
@@ -6604,7 +6557,7 @@ def ind_cca.validate_public_key
     public_key_serialized
 
 /-- [libcrux_ml_kem::ind_cca::instantiations::portable::validate_public_key]:
-    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 67:12-78:13 -/
+    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 67:12-78:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 521:0-521:114 -/
 def ind_cca.instantiations.portable.validate_public_key
   (K : Std.Usize) {PUBLIC_KEY_SIZE : Std.Usize}
   (public_key : Array Std.U8 PUBLIC_KEY_SIZE) :
@@ -6615,7 +6568,7 @@ def ind_cca.instantiations.portable.validate_public_key
     public_key
 
 /-- [libcrux_ml_kem::types::MlKemCiphertext]
-    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9
+    Source: 'libcrux-ml-kem/src/types.rs', lines 5:8-7:9; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 138:0-138:61
     Visibility: public -/
 structure types.MlKemCiphertext (SIZE : Std.Usize) where
   value : Array Std.U8 SIZE
@@ -6623,7 +6576,7 @@ structure types.MlKemCiphertext (SIZE : Std.Usize) where
 /-- [libcrux_ml_kem::ind_cca::validate_private_key_only]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 184:0-197:1 -/
 def ind_cca.validate_private_key_only
-  {Hasher : Type} {K : Std.Usize} {SECRET_KEY_SIZE : Std.Usize}
+  {Hasher : Type _} {K : Std.Usize} {SECRET_KEY_SIZE : Std.Usize}
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (private_key : types.MlKemPrivateKey SECRET_KEY_SIZE) :
   Result Bool
@@ -6647,7 +6600,7 @@ def ind_cca.validate_private_key_only
 /-- [libcrux_ml_kem::ind_cca::validate_private_key]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 165:0-175:1 -/
 def ind_cca.validate_private_key
-  {Hasher : Type} {K : Std.Usize} {SECRET_KEY_SIZE : Std.Usize}
+  {Hasher : Type _} {K : Std.Usize} {SECRET_KEY_SIZE : Std.Usize}
   {CIPHERTEXT_SIZE : Std.Usize} (hash_functionsHashInst : hash_functions.Hash
   Hasher K) (private_key : types.MlKemPrivateKey SECRET_KEY_SIZE)
   (_ciphertext : types.MlKemCiphertext CIPHERTEXT_SIZE) :
@@ -6656,7 +6609,7 @@ def ind_cca.validate_private_key
   ind_cca.validate_private_key_only hash_functionsHashInst private_key
 
 /-- [libcrux_ml_kem::ind_cca::instantiations::portable::validate_private_key]:
-    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 85:12-97:13 -/
+    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 85:12-97:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 521:0-521:114 -/
 def ind_cca.instantiations.portable.validate_private_key
   (K : Std.Usize) {SECRET_KEY_SIZE : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   (private_key : types.MlKemPrivateKey SECRET_KEY_SIZE)
@@ -6668,7 +6621,7 @@ def ind_cca.instantiations.portable.validate_private_key
     K) private_key ciphertext
 
 /-- [libcrux_ml_kem::types::{libcrux_ml_kem::types::MlKemPublicKey<SIZE>}::as_slice]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 60:12-62:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 60:12-62:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 140:0-140:60
     Visibility: public -/
 def types.MlKemPublicKey.as_slice
   {SIZE : Std.Usize} (self : types.MlKemPublicKey SIZE) :
@@ -6677,7 +6630,7 @@ def types.MlKemPublicKey.as_slice
   ok self.value
 
 /-- [libcrux_ml_kem::types::{impl core::convert::From<[u8; SIZE]> for libcrux_ml_kem::types::MlKemCiphertext<SIZE>}::from]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 26:12-28:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 138:0-138:61
     Visibility: public -/
 def types.MlKemCiphertext.Insts.CoreConvertFromArrayU8SIZE.from
   {SIZE : Std.Usize} (value : Array Std.U8 SIZE) :
@@ -6688,7 +6641,7 @@ def types.MlKemCiphertext.Insts.CoreConvertFromArrayU8SIZE.from
 /-- [libcrux_ml_kem::ind_cpa::build_unpacked_public_key_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1028:0-1060:1 -/
 def ind_cpa.build_unpacked_public_key_mut
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (T_AS_NTT_ENCODED_SIZE :
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (T_AS_NTT_ENCODED_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (public_key : Slice Std.U8)
@@ -6714,7 +6667,7 @@ def ind_cpa.build_unpacked_public_key_mut
 /-- [libcrux_ml_kem::ind_cpa::build_unpacked_public_key]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1000:0-1014:1 -/
 def ind_cpa.build_unpacked_public_key
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (T_AS_NTT_ENCODED_SIZE :
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (T_AS_NTT_ENCODED_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (public_key : Slice Std.U8) :
@@ -6731,7 +6684,7 @@ def ind_cpa.build_unpacked_public_key
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 307:4-313:5 -/
 @[rust_loop_body]
 def serialize.compress_then_serialize_5_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Slice Std.U8) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Slice Std.U8))
@@ -6761,7 +6714,7 @@ def serialize.compress_then_serialize_5_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 307:4-313:5 -/
 @[rust_loop]
 def serialize.compress_then_serialize_5_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (serialized : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -6775,7 +6728,7 @@ def serialize.compress_then_serialize_5_loop
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 303:0-314:1 -/
 @[reducible]
 def serialize.compress_then_serialize_5
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (serialized : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -6788,7 +6741,7 @@ def serialize.compress_then_serialize_5
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 276:4-292:5 -/
 @[rust_loop_body]
 def serialize.compress_then_serialize_4_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Slice Std.U8) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Slice Std.U8))
@@ -6818,7 +6771,7 @@ def serialize.compress_then_serialize_4_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 276:4-292:5 -/
 @[rust_loop]
 def serialize.compress_then_serialize_4_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (serialized : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -6832,7 +6785,7 @@ def serialize.compress_then_serialize_4_loop
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 270:0-293:1 -/
 @[reducible]
 def serialize.compress_then_serialize_4
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (serialized : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -6844,7 +6797,7 @@ def serialize.compress_then_serialize_4
 /-- [libcrux_ml_kem::serialize::compress_then_serialize_ring_element_v]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 327:0-347:1 -/
 def serialize.compress_then_serialize_ring_element_v
-  {Vector : Type} (K : Std.Usize) (COMPRESSION_FACTOR : Std.Usize) (OUT_LEN :
+  {Vector : Type _} (K : Std.Usize) (COMPRESSION_FACTOR : Std.Usize) (OUT_LEN :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) (out : Slice Std.U8) :
   Result (Slice Std.U8)
@@ -6861,7 +6814,7 @@ def serialize.compress_then_serialize_ring_element_v
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 57:4-60:5 -/
 @[rust_loop_body]
 def serialize.deserialize_then_decompress_message_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Array Std.U8 32#usize)
   (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
@@ -6889,7 +6842,7 @@ def serialize.deserialize_then_decompress_message_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 57:4-60:5 -/
 @[rust_loop]
 def serialize.deserialize_then_decompress_message_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (serialized : Array Std.U8 32#usize)
   (re : polynomial.PolynomialRingElement Vector) :
@@ -6904,7 +6857,7 @@ def serialize.deserialize_then_decompress_message_loop
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_message]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 53:0-62:1 -/
 def serialize.deserialize_then_decompress_message
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Array Std.U8 32#usize) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -6916,7 +6869,7 @@ def serialize.deserialize_then_decompress_message
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 341:4-418:5 -/
 @[rust_loop_body]
 def polynomial.add_message_error_reduce_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (message : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize)
@@ -6945,7 +6898,7 @@ def polynomial.add_message_error_reduce_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 341:4-418:5 -/
 @[rust_loop]
 def polynomial.add_message_error_reduce_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector)
   (message : polynomial.PolynomialRingElement Vector)
@@ -6961,7 +6914,7 @@ def polynomial.add_message_error_reduce_loop
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 333:0-420:1 -/
 @[reducible]
 def polynomial.add_message_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (message : polynomial.PolynomialRingElement Vector)
   (result : polynomial.PolynomialRingElement Vector) :
@@ -6974,7 +6927,7 @@ def polynomial.add_message_error_reduce
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::add_message_error_reduce]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 704:4-706:5 -/
 def polynomial.PolynomialRingElement.add_message_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector)
   (message : polynomial.PolynomialRingElement Vector)
   (result : polynomial.PolynomialRingElement Vector) :
@@ -6986,7 +6939,7 @@ def polynomial.PolynomialRingElement.add_message_error_reduce
 /-- [libcrux_ml_kem::invert_ntt::inv_ntt_layer_int_vec_step_reduce]:
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 202:0-211:1 -/
 def invert_ntt.inv_ntt_layer_int_vec_step_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (a : Vector) (b : Vector) (zeta_r : Std.I16) :
   Result (Vector × Vector)
   := do
@@ -7001,7 +6954,7 @@ def invert_ntt.inv_ntt_layer_int_vec_step_reduce
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 230:8-238:9 -/
 @[rust_loop_body]
 def invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (step_vec : Std.Usize)
   (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
@@ -7029,7 +6982,7 @@ def invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 230:8-238:9 -/
 @[rust_loop]
 def invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (step_vec : Std.Usize) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -7043,7 +6996,7 @@ def invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 223:4-239:5 -/
 @[rust_loop_body]
 def invert_ntt.invert_ntt_at_layer_4_plus_loop0.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (step : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -7071,7 +7024,7 @@ def invert_ntt.invert_ntt_at_layer_4_plus_loop0.body
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 223:4-239:5 -/
 @[rust_loop]
 def invert_ntt.invert_ntt_at_layer_4_plus_loop0
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) (step : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -7085,7 +7038,7 @@ def invert_ntt.invert_ntt_at_layer_4_plus_loop0
 /-- [libcrux_ml_kem::invert_ntt::invert_ntt_at_layer_4_plus]:
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 216:0-240:1 -/
 def invert_ntt.invert_ntt_at_layer_4_plus
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector)
   (layer : Std.Usize) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -7099,7 +7052,7 @@ def invert_ntt.invert_ntt_at_layer_4_plus
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 155:4-187:5 -/
 @[rust_loop_body]
 def invert_ntt.invert_ntt_at_layer_3_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -7122,7 +7075,7 @@ def invert_ntt.invert_ntt_at_layer_3_loop.body
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 155:4-187:5 -/
 @[rust_loop]
 def invert_ntt.invert_ntt_at_layer_3_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -7136,7 +7089,7 @@ def invert_ntt.invert_ntt_at_layer_3_loop
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 146:0-188:1 -/
 @[reducible]
 def invert_ntt.invert_ntt_at_layer_3
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
   := do
@@ -7147,7 +7100,7 @@ def invert_ntt.invert_ntt_at_layer_3
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 104:4-137:5 -/
 @[rust_loop_body]
 def invert_ntt.invert_ntt_at_layer_2_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -7172,7 +7125,7 @@ def invert_ntt.invert_ntt_at_layer_2_loop.body
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 104:4-137:5 -/
 @[rust_loop]
 def invert_ntt.invert_ntt_at_layer_2_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -7186,7 +7139,7 @@ def invert_ntt.invert_ntt_at_layer_2_loop
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 95:0-138:1 -/
 @[reducible]
 def invert_ntt.invert_ntt_at_layer_2
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
   := do
@@ -7197,7 +7150,7 @@ def invert_ntt.invert_ntt_at_layer_2
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 48:4-86:5 -/
 @[rust_loop_body]
 def invert_ntt.invert_ntt_at_layer_1_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
@@ -7226,7 +7179,7 @@ def invert_ntt.invert_ntt_at_layer_1_loop.body
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 48:4-86:5 -/
 @[rust_loop]
 def invert_ntt.invert_ntt_at_layer_1_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize) (zeta_i : Std.Usize)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
@@ -7240,7 +7193,7 @@ def invert_ntt.invert_ntt_at_layer_1_loop
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 37:0-87:1 -/
 @[reducible]
 def invert_ntt.invert_ntt_at_layer_1
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (zeta_i : Std.Usize) (re : polynomial.PolynomialRingElement Vector) :
   Result (Std.Usize × (polynomial.PolynomialRingElement Vector))
   := do
@@ -7250,7 +7203,7 @@ def invert_ntt.invert_ntt_at_layer_1
 /-- [libcrux_ml_kem::invert_ntt::invert_ntt_montgomery]:
     Source: 'libcrux-ml-kem/src/invert_ntt.rs', lines 245:0-274:1 -/
 def invert_ntt.invert_ntt_montgomery
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -7281,7 +7234,7 @@ def invert_ntt.invert_ntt_montgomery
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 105:4-108:5 -/
 @[rust_loop_body]
 def matrix.compute_ring_element_v_loop.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -7313,7 +7266,7 @@ def matrix.compute_ring_element_v_loop.body
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 105:4-108:5 -/
 @[rust_loop]
 def matrix.compute_ring_element_v_loop
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -7330,7 +7283,7 @@ def matrix.compute_ring_element_v_loop
 /-- [libcrux_ml_kem::matrix::compute_ring_element_v]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 95:0-115:1 -/
 def matrix.compute_ring_element_v
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -7354,8 +7307,8 @@ def matrix.compute_ring_element_v
 /-- [libcrux_ml_kem::ind_cpa::encrypt_c2]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 898:0-923:1 -/
 def ind_cpa.encrypt_c2
-  {Vector : Type} {K : Std.Usize} (V_COMPRESSION_FACTOR : Std.Usize) (C2_LEN :
-  Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  {Vector : Type _} {K : Std.Usize} (V_COMPRESSION_FACTOR : Std.Usize) (C2_LEN
+  : Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (t_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (error_2 : polynomial.PolynomialRingElement Vector)
@@ -7383,7 +7336,7 @@ def ind_cpa.encrypt_c2
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 433:4-483:5 -/
 @[rust_loop_body]
 def polynomial.add_error_reduce_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (error : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector) :
@@ -7409,7 +7362,7 @@ def polynomial.add_error_reduce_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 433:4-483:5 -/
 @[rust_loop]
 def polynomial.add_error_reduce_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
@@ -7424,7 +7377,7 @@ def polynomial.add_error_reduce_loop
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 426:0-484:1 -/
 @[reducible]
 def polynomial.add_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -7436,36 +7389,36 @@ def polynomial.add_error_reduce
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::add_error_reduce]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 710:4-712:5 -/
 def polynomial.PolynomialRingElement.add_error_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector)
   (error : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
   polynomial.add_error_reduce vectortraitsOperationsInst self error
 
-/-- [libcrux_ml_kem::matrix::compute_vector_u::closure]
+/-- [libcrux_ml_kem::matrix::compute_vector_u::{closure}]
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 139:42-139:86 -/
 @[reducible]
-def matrix.compute_vector_u.closure (Vector : Type) (K : Std.Usize) := Unit
+def matrix.compute_vector_u.closure (Vector : Type _) (K : Std.Usize) := Unit
 
-/-- [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::closure<Vector, K>}::call_mut]:
+/-- [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::{closure}<'_0, '_1, '_2, Vector, K>}::call_mut]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 139:42-139:86 -/
 def
   matrix.compute_vector_u.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : matrix.compute_vector_u.closure Vector K) (tupled_args : Std.Usize) :
   Result ((polynomial.PolynomialRingElement Vector) ×
     (matrix.compute_vector_u.closure Vector K))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::closure<Vector, K>}::call_once]:
+/-- [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::{closure}<'_0, '_1, '_2, Vector, K>}::call_once]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 139:42-139:86 -/
 def
   matrix.compute_vector_u.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : matrix.compute_vector_u.closure Vector K) (i : Std.Usize) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -7475,12 +7428,12 @@ def
       vectortraitsOperationsInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::closure<Vector, K>}]
+/-- Trait implementation: [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::{closure}<'_0, '_1, '_2, Vector, K>}]
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 139:42-139:86 -/
 @[reducible]
 def
   matrix.compute_vector_u.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnOnce
   (matrix.compute_vector_u.closure Vector K) Std.Usize
   (polynomial.PolynomialRingElement Vector) := {
@@ -7489,12 +7442,12 @@ def
     vectortraitsOperationsInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::closure<Vector, K>}]
+/-- Trait implementation: [libcrux_ml_kem::matrix::compute_vector_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::matrix::compute_vector_u::{closure}<'_0, '_1, '_2, Vector, K>}]
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 139:42-139:86 -/
 @[reducible]
 def
   matrix.compute_vector_u.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (K : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnMut
   (matrix.compute_vector_u.closure Vector K) Std.Usize
   (polynomial.PolynomialRingElement Vector) := {
@@ -7507,10 +7460,10 @@ def
 }
 
 /-- [libcrux_ml_kem::matrix::compute_vector_u]: loop body 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 145:12-150:13 -/
 @[rust_loop_body]
 def matrix.compute_vector_u_loop0_loop0.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (i : Std.Usize)
@@ -7545,10 +7498,10 @@ def matrix.compute_vector_u_loop0_loop0.body
     ok (cont (iter1, a, product1))
 
 /-- [libcrux_ml_kem::matrix::compute_vector_u]: loop 1:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:13-47:50 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 145:12-150:13 -/
 @[rust_loop]
 def matrix.compute_vector_u_loop0_loop0
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter
   (polynomial.PolynomialRingElement Vector)))
@@ -7564,10 +7517,10 @@ def matrix.compute_vector_u_loop0_loop0
     (iter, result, product)
 
 /-- [libcrux_ml_kem::matrix::compute_vector_u]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:8-47:56 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 143:4-155:5 -/
 @[rust_loop_body]
 def matrix.compute_vector_u_loop0.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (error_1 : Array (polynomial.PolynomialRingElement Vector) K)
@@ -7612,10 +7565,10 @@ def matrix.compute_vector_u_loop0.body
     ok (cont (iter1, a, product1))
 
 /-- [libcrux_ml_kem::matrix::compute_vector_u]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 47:8-47:56 -/
+    Source: 'libcrux-ml-kem/src/matrix.rs', lines 143:4-155:5 -/
 @[rust_loop]
 def matrix.compute_vector_u_loop0
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
   (polynomial.PolynomialRingElement Vector) K)))
@@ -7634,7 +7587,7 @@ def matrix.compute_vector_u_loop0
 /-- [libcrux_ml_kem::matrix::compute_vector_u]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 134:0-159:1 -/
 def matrix.compute_vector_u
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (a_as_ntt : Array (Array (polynomial.PolynomialRingElement Vector) K) K)
   (r_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -7661,20 +7614,20 @@ def matrix.compute_vector_u
       vectortraitsOperationsInst product1
   ok result1
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::closure#1]
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{closure#1}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 866:30-866:74 -/
 @[reducible]
-def ind_cpa.encrypt_c1.closure_1 (Vector : Type) (Hasher : Type) (K :
+def ind_cpa.encrypt_c1.closure_1 (Vector : Type _) (Hasher : Type _) (K :
   Std.Usize) (C1_LEN : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN
   : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 :
   Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize) :=
 Unit
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure#1<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_mut]:
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure#1}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 866:30-866:74 -/
 def
   ind_cpa.encrypt_c1.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} {C1_LEN : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} {C1_LEN : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} {BLOCK_LEN : Std.Usize} {ETA1 : Std.Usize}
   {ETA1_RANDOMNESS_SIZE : Std.Usize} {ETA2 : Std.Usize} {ETA2_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7687,13 +7640,13 @@ def
     BLOCK_LEN ETA1 ETA1_RANDOMNESS_SIZE ETA2 ETA2_RANDOMNESS_SIZE))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure#1<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_once]:
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure#1}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_once]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 866:30-866:74 -/
 def
   ind_cpa.encrypt_c1.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} {C1_LEN : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} {C1_LEN : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} {BLOCK_LEN : Std.Usize} {ETA1 : Std.Usize}
   {ETA1_RANDOMNESS_SIZE : Std.Usize} {ETA2 : Std.Usize} {ETA2_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7708,12 +7661,12 @@ def
       vectortraitsOperationsInst hash_functionsHashInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure#1<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure#1}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 866:30-866:74 -/
 @[reducible]
 def
   ind_cpa.encrypt_c1.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (C1_LEN : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (C1_LEN : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize)
   (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7727,12 +7680,12 @@ def
     vectortraitsOperationsInst hash_functionsHashInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure#1<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure#1}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 866:30-866:74 -/
 @[reducible]
 def
   ind_cpa.encrypt_c1.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (C1_LEN : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (C1_LEN : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize)
   (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7750,20 +7703,20 @@ def
     vectortraitsOperationsInst hash_functionsHashInst
 }
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::closure]
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{closure}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 849:31-849:75 -/
 @[reducible]
-def ind_cpa.encrypt_c1.closure (Vector : Type) (Hasher : Type) (K : Std.Usize)
-  (C1_LEN : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN :
-  Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 :
+def ind_cpa.encrypt_c1.closure (Vector : Type _) (Hasher : Type _) (K :
+  Std.Usize) (C1_LEN : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN
+  : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 :
   Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize) :=
 Unit
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_mut]:
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 849:31-849:75 -/
 def
   ind_cpa.encrypt_c1.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} {C1_LEN : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} {C1_LEN : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} {BLOCK_LEN : Std.Usize} {ETA1 : Std.Usize}
   {ETA1_RANDOMNESS_SIZE : Std.Usize} {ETA2 : Std.Usize} {ETA2_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7776,13 +7729,13 @@ def
     BLOCK_LEN ETA1 ETA1_RANDOMNESS_SIZE ETA2 ETA2_RANDOMNESS_SIZE))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_once]:
+/-- [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}::call_once]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 849:31-849:75 -/
 def
   ind_cpa.encrypt_c1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} {C1_LEN : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} {C1_LEN : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} {BLOCK_LEN : Std.Usize} {ETA1 : Std.Usize}
   {ETA1_RANDOMNESS_SIZE : Std.Usize} {ETA2 : Std.Usize} {ETA2_RANDOMNESS_SIZE :
   Std.Usize} (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7797,12 +7750,12 @@ def
       vectortraitsOperationsInst hash_functionsHashInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 849:31-849:75 -/
 @[reducible]
 def
   ind_cpa.encrypt_c1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (C1_LEN : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (C1_LEN : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize)
   (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7816,12 +7769,12 @@ def
     vectortraitsOperationsInst hash_functionsHashInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::closure<Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::encrypt_c1::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::encrypt_c1::{closure}<'_0, '_1, '_2, Vector, Hasher, K, C1_LEN, U_COMPRESSION_FACTOR, BLOCK_LEN, ETA1, ETA1_RANDOMNESS_SIZE, ETA2, ETA2_RANDOMNESS_SIZE>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 849:31-849:75 -/
 @[reducible]
 def
   ind_cpa.encrypt_c1.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (C1_LEN : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (C1_LEN : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize)
   (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -7843,7 +7796,7 @@ def
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 225:4-231:5 -/
 @[rust_loop_body]
 def serialize.compress_then_serialize_11_loop.body
-  {Vector : Type} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Array Std.U8 OUT_LEN) :
@@ -7874,7 +7827,7 @@ def serialize.compress_then_serialize_11_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 225:4-231:5 -/
 @[rust_loop]
 def serialize.compress_then_serialize_11_loop
-  {Vector : Type} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector)
   (serialized : Array Std.U8 OUT_LEN) :
@@ -7888,7 +7841,7 @@ def serialize.compress_then_serialize_11_loop
 /-- [libcrux_ml_kem::serialize::compress_then_serialize_11]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 221:0-233:1 -/
 def serialize.compress_then_serialize_11
-  {Vector : Type} (OUT_LEN : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (OUT_LEN : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Array Std.U8 OUT_LEN)
@@ -7902,7 +7855,7 @@ def serialize.compress_then_serialize_11
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 201:4-215:5 -/
 @[rust_loop_body]
 def serialize.compress_then_serialize_10_loop.body
-  {Vector : Type} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Array Std.U8 OUT_LEN) :
@@ -7933,7 +7886,7 @@ def serialize.compress_then_serialize_10_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 201:4-215:5 -/
 @[rust_loop]
 def serialize.compress_then_serialize_10_loop
-  {Vector : Type} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {OUT_LEN : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector)
   (serialized : Array Std.U8 OUT_LEN) :
@@ -7947,7 +7900,7 @@ def serialize.compress_then_serialize_10_loop
 /-- [libcrux_ml_kem::serialize::compress_then_serialize_10]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 195:0-217:1 -/
 def serialize.compress_then_serialize_10
-  {Vector : Type} (OUT_LEN : Std.Usize) (vectortraitsOperationsInst :
+  {Vector : Type _} (OUT_LEN : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Array Std.U8 OUT_LEN)
@@ -7960,7 +7913,7 @@ def serialize.compress_then_serialize_10
 /-- [libcrux_ml_kem::serialize::compress_then_serialize_ring_element_u]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 243:0-261:1 -/
 def serialize.compress_then_serialize_ring_element_u
-  {Vector : Type} (COMPRESSION_FACTOR : Std.Usize) (OUT_LEN : Std.Usize)
+  {Vector : Type _} (COMPRESSION_FACTOR : Std.Usize) (OUT_LEN : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (Array Std.U8 OUT_LEN)
@@ -7974,10 +7927,10 @@ def serialize.compress_then_serialize_ring_element_u
   | _ => fail panic
 
 /-- [libcrux_ml_kem::ind_cpa::compress_then_serialize_u]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 674:4-705:5 -/
 @[rust_loop_body]
 def ind_cpa.compress_then_serialize_u_loop.body
-  {Vector : Type} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
+  {Vector : Type _} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
   Std.Usize) (BLOCK_LEN : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.array.iter.IntoIter
@@ -8011,10 +7964,10 @@ def ind_cpa.compress_then_serialize_u_loop.body
     ok (cont (iter1, out1))
 
 /-- [libcrux_ml_kem::ind_cpa::compress_then_serialize_u]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 50:13-50:55 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 674:4-705:5 -/
 @[rust_loop]
 def ind_cpa.compress_then_serialize_u_loop
-  {Vector : Type} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
+  {Vector : Type _} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
   Std.Usize) (BLOCK_LEN : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.array.iter.IntoIter
@@ -8029,7 +7982,7 @@ def ind_cpa.compress_then_serialize_u_loop
 /-- [libcrux_ml_kem::ind_cpa::compress_then_serialize_u]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 658:0-712:1 -/
 def ind_cpa.compress_then_serialize_u
-  {Vector : Type} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
+  {Vector : Type _} {K : Std.Usize} (OUT_LEN : Std.Usize) (COMPRESSION_FACTOR :
   Std.Usize) (BLOCK_LEN : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (input : Array (polynomial.PolynomialRingElement Vector) K)
@@ -8049,7 +8002,7 @@ def ind_cpa.compress_then_serialize_u
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 299:4-311:5 -/
 @[rust_loop_body]
 def ind_cpa.sample_ring_element_cbd_loop.body
-  {Vector : Type} {K : Std.Usize} {ETA2_RANDOMNESS_SIZE : Std.Usize} (ETA2 :
+  {Vector : Type _} {K : Std.Usize} {ETA2_RANDOMNESS_SIZE : Std.Usize} (ETA2 :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (prf_outputs : Array (Array Std.U8 ETA2_RANDOMNESS_SIZE) K)
   (iter : core.ops.range.Range Std.Usize)
@@ -8075,7 +8028,7 @@ def ind_cpa.sample_ring_element_cbd_loop.body
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 299:4-311:5 -/
 @[rust_loop]
 def ind_cpa.sample_ring_element_cbd_loop
-  {Vector : Type} {K : Std.Usize} {ETA2_RANDOMNESS_SIZE : Std.Usize} (ETA2 :
+  {Vector : Type _} {K : Std.Usize} {ETA2_RANDOMNESS_SIZE : Std.Usize} (ETA2 :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (iter : core.ops.range.Range Std.Usize)
   (error_1 : Array (polynomial.PolynomialRingElement Vector) K)
@@ -8090,7 +8043,7 @@ def ind_cpa.sample_ring_element_cbd_loop
 /-- [libcrux_ml_kem::ind_cpa::sample_ring_element_cbd]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 277:0-321:1 -/
 def ind_cpa.sample_ring_element_cbd
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (ETA2_RANDOMNESS_SIZE :
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (ETA2 : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (hash_functionsHashInst :
   hash_functions.Hash Hasher K) (prf_input : Array Std.U8 33#usize)
@@ -8119,7 +8072,7 @@ def ind_cpa.sample_ring_element_cbd
 /-- [libcrux_ml_kem::ind_cpa::encrypt_c1]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 823:0-895:1 -/
 def ind_cpa.encrypt_c1
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (C1_LEN : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (C1_LEN : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize)
   (ETA1_RANDOMNESS_SIZE : Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE :
   Std.Usize) (vectortraitsOperationsInst : vector.traits.Operations Vector)
@@ -8182,11 +8135,11 @@ def ind_cpa.encrypt_c1
 /-- [libcrux_ml_kem::ind_cpa::encrypt_unpacked]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 773:0-820:1 -/
 def ind_cpa.encrypt_unpacked
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (CIPHERTEXT_SIZE : Std.Usize)
-  (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_LEN : Std.Usize) (C2_LEN : Std.Usize)
-  (U_COMPRESSION_FACTOR : Std.Usize) (V_COMPRESSION_FACTOR : Std.Usize)
-  (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize)
-  (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (CIPHERTEXT_SIZE :
+  Std.Usize) (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_LEN : Std.Usize) (C2_LEN :
+  Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize) (V_COMPRESSION_FACTOR :
+  Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE :
+  Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (public_key : ind_cpa.unpacked.IndCpaPublicKeyUnpacked Vector K)
@@ -8222,11 +8175,11 @@ def ind_cpa.encrypt_unpacked
 /-- [libcrux_ml_kem::ind_cpa::encrypt]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 946:0-988:1 -/
 def ind_cpa.encrypt
-  {Vector : Type} {Hasher : Type} {K : Std.Usize} (CIPHERTEXT_SIZE : Std.Usize)
-  (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_LEN : Std.Usize) (C2_LEN : Std.Usize)
-  (U_COMPRESSION_FACTOR : Std.Usize) (V_COMPRESSION_FACTOR : Std.Usize)
-  (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE : Std.Usize)
-  (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize)
+  {Vector : Type _} {Hasher : Type _} {K : Std.Usize} (CIPHERTEXT_SIZE :
+  Std.Usize) (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_LEN : Std.Usize) (C2_LEN :
+  Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize) (V_COMPRESSION_FACTOR :
+  Std.Usize) (BLOCK_LEN : Std.Usize) (ETA1 : Std.Usize) (ETA1_RANDOMNESS_SIZE :
+  Std.Usize) (ETA2 : Std.Usize) (ETA2_RANDOMNESS_SIZE : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (hash_functionsHashInst : hash_functions.Hash Hasher K)
   (public_key : Slice Std.U8) (message : Array Std.U8 32#usize)
@@ -8244,7 +8197,7 @@ def ind_cpa.encrypt
 /-- [libcrux_ml_kem::ind_cca::encapsulate]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 273:0-334:1 -/
 def ind_cca.encapsulate
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize}
   (CIPHERTEXT_SIZE : Std.Usize) {PUBLIC_KEY_SIZE : Std.Usize}
   (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_SIZE : Std.Usize) (C2_SIZE :
   Std.Usize) (VECTOR_U_COMPRESSION_FACTOR : Std.Usize)
@@ -8300,7 +8253,7 @@ def ind_cca.encapsulate
   ok (mkc, shared_secret1)
 
 /-- [libcrux_ml_kem::ind_cca::instantiations::portable::encapsulate]:
-    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 165:12-201:13 -/
+    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 165:12-201:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 521:0-521:114 -/
 def ind_cca.instantiations.portable.encapsulate
   (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize) {PUBLIC_KEY_SIZE : Std.Usize}
   (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_SIZE : Std.Usize) (C2_SIZE :
@@ -8336,7 +8289,7 @@ def types.unpack_private_key
     implicit_rejection_value)
 
 /-- [libcrux_ml_kem::types::{libcrux_ml_kem::types::MlKemCiphertext<SIZE>}::as_slice]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 60:12-62:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 60:12-62:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 138:0-138:61
     Visibility: public -/
 def types.MlKemCiphertext.as_slice
   {SIZE : Std.Usize} (self : types.MlKemCiphertext SIZE) :
@@ -8345,7 +8298,7 @@ def types.MlKemCiphertext.as_slice
   ok self.value
 
 /-- [libcrux_ml_kem::types::{impl core::convert::AsRef<[u8]> for libcrux_ml_kem::types::MlKemCiphertext<SIZE>}::as_ref]:
-    Source: 'libcrux-ml-kem/src/types.rs', lines 18:12-20:13
+    Source: 'libcrux-ml-kem/src/types.rs', lines 18:12-20:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/types.rs', lines 138:0-138:61
     Visibility: public -/
 def types.MlKemCiphertext.Insts.CoreConvertAsRefSliceU8.as_ref
   {SIZE : Std.Usize} (self : types.MlKemCiphertext SIZE) :
@@ -8353,19 +8306,19 @@ def types.MlKemCiphertext.Insts.CoreConvertAsRefSliceU8.as_ref
   := do
   ok (Array.to_slice self.value)
 
-/-- [libcrux_ml_kem::ind_cpa::decrypt::closure]
+/-- [libcrux_ml_kem::ind_cpa::decrypt::{closure}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1242:31-1242:74 -/
 @[reducible]
-def ind_cpa.decrypt.closure (Vector : Type) (K : Std.Usize) (CIPHERTEXT_SIZE :
-  Std.Usize) (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR :
+def ind_cpa.decrypt.closure (Vector : Type _) (K : Std.Usize) (CIPHERTEXT_SIZE
+  : Std.Usize) (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR :
   Std.Usize) (V_COMPRESSION_FACTOR : Std.Usize) :=
 Unit
 
-/-- [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::closure<Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}::call_mut]:
+/-- [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::{closure}<'_0, '_1, Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}::call_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1242:31-1242:74 -/
 def
   ind_cpa.decrypt.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   {VECTOR_U_ENCODED_SIZE : Std.Usize} {U_COMPRESSION_FACTOR : Std.Usize}
   {V_COMPRESSION_FACTOR : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
@@ -8376,13 +8329,13 @@ def
     V_COMPRESSION_FACTOR))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::closure<Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}::call_once]:
+/-- [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::{closure}<'_0, '_1, Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}::call_once]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1242:31-1242:74 -/
 def
   ind_cpa.decrypt.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   {VECTOR_U_ENCODED_SIZE : Std.Usize} {U_COMPRESSION_FACTOR : Std.Usize}
   {V_COMPRESSION_FACTOR : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
@@ -8395,12 +8348,12 @@ def
       vectortraitsOperationsInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::closure<Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::{closure}<'_0, '_1, Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1242:31-1242:74 -/
 @[reducible]
 def
   ind_cpa.decrypt.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
+  {Vector : Type _} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
   (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize)
   (V_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnOnce
@@ -8412,12 +8365,12 @@ def
     vectortraitsOperationsInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::closure<Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::decrypt::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::decrypt::{closure}<'_0, '_1, Vector, K, CIPHERTEXT_SIZE, VECTOR_U_ENCODED_SIZE, U_COMPRESSION_FACTOR, V_COMPRESSION_FACTOR>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1242:31-1242:74 -/
 @[reducible]
 def
   ind_cpa.decrypt.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
+  {Vector : Type _} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
   (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize)
   (V_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnMut
@@ -8434,10 +8387,10 @@ def
 }
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_5]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 460:4-465:5 -/
 @[rust_loop_body]
 def serialize.deserialize_then_decompress_5_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8461,10 +8414,10 @@ def serialize.deserialize_then_decompress_5_loop.body
     ok (cont (iter1, { coefficients := a1 }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_5]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 460:4-465:5 -/
 @[rust_loop]
 def serialize.deserialize_then_decompress_5_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8478,7 +8431,7 @@ def serialize.deserialize_then_decompress_5_loop
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_5]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 451:0-467:1 -/
 def serialize.deserialize_then_decompress_5
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -8491,10 +8444,10 @@ def serialize.deserialize_then_decompress_5
     re
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_4]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 437:4-442:5 -/
 @[rust_loop_body]
 def serialize.deserialize_then_decompress_4_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8517,10 +8470,10 @@ def serialize.deserialize_then_decompress_4_loop.body
     ok (cont (iter1, { coefficients := a }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_4]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 437:4-442:5 -/
 @[rust_loop]
 def serialize.deserialize_then_decompress_4_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8534,7 +8487,7 @@ def serialize.deserialize_then_decompress_4_loop
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_4]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 428:0-444:1 -/
 def serialize.deserialize_then_decompress_4
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -8549,7 +8502,7 @@ def serialize.deserialize_then_decompress_4
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_ring_element_v]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 479:0-497:1 -/
 def serialize.deserialize_then_decompress_ring_element_v
-  {Vector : Type} (K : Std.Usize) (COMPRESSION_FACTOR : Std.Usize)
+  {Vector : Type _} (K : Std.Usize) (COMPRESSION_FACTOR : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -8568,7 +8521,7 @@ def serialize.deserialize_then_decompress_ring_element_v
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 29:4-42:5 -/
 @[rust_loop_body]
 def serialize.compress_then_serialize_message_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize) (serialized : Array Std.U8 32#usize)
   :
@@ -8601,7 +8554,7 @@ def serialize.compress_then_serialize_message_loop.body
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 29:4-42:5 -/
 @[rust_loop]
 def serialize.compress_then_serialize_message_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (re : polynomial.PolynomialRingElement Vector)
   (serialized : Array Std.U8 32#usize) :
@@ -8616,7 +8569,7 @@ def serialize.compress_then_serialize_message_loop
 /-- [libcrux_ml_kem::serialize::compress_then_serialize_message]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 25:0-45:1 -/
 def serialize.compress_then_serialize_message
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (re : polynomial.PolynomialRingElement Vector) :
   Result (Array Std.U8 32#usize)
   := do
@@ -8628,7 +8581,7 @@ def serialize.compress_then_serialize_message
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 262:4-323:5 -/
 @[rust_loop_body]
 def polynomial.subtract_reduce_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (iter : core.ops.range.Range Std.Usize)
   (b : polynomial.PolynomialRingElement Vector) :
@@ -8654,7 +8607,7 @@ def polynomial.subtract_reduce_loop.body
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 262:4-323:5 -/
 @[rust_loop]
 def polynomial.subtract_reduce_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (iter : core.ops.range.Range Std.Usize)
   (myself : polynomial.PolynomialRingElement Vector)
   (b : polynomial.PolynomialRingElement Vector) :
@@ -8669,7 +8622,7 @@ def polynomial.subtract_reduce_loop
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 255:0-325:1 -/
 @[reducible]
 def polynomial.subtract_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (myself : polynomial.PolynomialRingElement Vector)
   (b : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -8681,7 +8634,7 @@ def polynomial.subtract_reduce
 /-- [libcrux_ml_kem::polynomial::{libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>}::subtract_reduce]:
     Source: 'libcrux-ml-kem/src/polynomial.rs', lines 696:4-698:5 -/
 def polynomial.PolynomialRingElement.subtract_reduce
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (self : polynomial.PolynomialRingElement Vector)
   (b : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -8692,7 +8645,7 @@ def polynomial.PolynomialRingElement.subtract_reduce
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 69:4-72:5 -/
 @[rust_loop_body]
 def matrix.compute_message_loop.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (u_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -8724,7 +8677,7 @@ def matrix.compute_message_loop.body
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 69:4-72:5 -/
 @[rust_loop]
 def matrix.compute_message_loop
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
   (u_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -8741,7 +8694,7 @@ def matrix.compute_message_loop
 /-- [libcrux_ml_kem::matrix::compute_message]:
     Source: 'libcrux-ml-kem/src/matrix.rs', lines 60:0-79:1 -/
 def matrix.compute_message
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (v : polynomial.PolynomialRingElement Vector)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K)
@@ -8762,10 +8715,10 @@ def matrix.compute_message
     result2
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_11]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 385:4-390:5 -/
 @[rust_loop_body]
 def serialize.deserialize_then_decompress_11_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8788,10 +8741,10 @@ def serialize.deserialize_then_decompress_11_loop.body
     ok (cont (iter1, { coefficients := a }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_11]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 385:4-390:5 -/
 @[rust_loop]
 def serialize.deserialize_then_decompress_11_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8805,7 +8758,7 @@ def serialize.deserialize_then_decompress_11_loop
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_11]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 376:0-393:1 -/
 def serialize.deserialize_then_decompress_11
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -8818,10 +8771,10 @@ def serialize.deserialize_then_decompress_11
     re
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_10]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 362:4-367:5 -/
 @[rust_loop_body]
 def serialize.deserialize_then_decompress_10_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8844,10 +8797,10 @@ def serialize.deserialize_then_decompress_10_loop.body
     ok (cont (iter1, { coefficients := a }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_10]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 362:4-367:5 -/
 @[rust_loop]
 def serialize.deserialize_then_decompress_10_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -8861,7 +8814,7 @@ def serialize.deserialize_then_decompress_10_loop
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_10]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 353:0-369:1 -/
 def serialize.deserialize_then_decompress_10
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -8876,8 +8829,9 @@ def serialize.deserialize_then_decompress_10
 /-- [libcrux_ml_kem::serialize::deserialize_then_decompress_ring_element_u]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 405:0-422:1 -/
 def serialize.deserialize_then_decompress_ring_element_u
-  {Vector : Type} (COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst
-  : vector.traits.Operations Vector) (serialized : Slice Std.U8) :
+  {Vector : Type _} (COMPRESSION_FACTOR : Std.Usize)
+  (vectortraitsOperationsInst : vector.traits.Operations Vector)
+  (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
   let i ← lift (UScalar.cast .U32 COMPRESSION_FACTOR)
@@ -8893,7 +8847,7 @@ def serialize.deserialize_then_decompress_ring_element_u
 /-- [libcrux_ml_kem::ntt::ntt_vector_u]:
     Source: 'libcrux-ml-kem/src/ntt.rs', lines 353:0-371:1 -/
 def ntt.ntt_vector_u
-  {Vector : Type} (VECTOR_U_COMPRESSION_FACTOR : Std.Usize)
+  {Vector : Type _} (VECTOR_U_COMPRESSION_FACTOR : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (re : polynomial.PolynomialRingElement Vector) :
   Result (polynomial.PolynomialRingElement Vector)
@@ -8921,19 +8875,19 @@ def ntt.ntt_vector_u
   polynomial.PolynomialRingElement.poly_barrett_reduce
     vectortraitsOperationsInst re7
 
-/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::closure]
+/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{closure}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1086:31-1086:74 -/
 @[reducible]
-def ind_cpa.deserialize_then_decompress_u.closure (Vector : Type) (K :
+def ind_cpa.deserialize_then_decompress_u.closure (Vector : Type _) (K :
   Std.Usize) (CIPHERTEXT_SIZE : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize)
   :=
 Unit
 
-/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::closure<Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}::call_mut]:
+/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{closure}<'_0, Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}::call_mut]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1086:31-1086:74 -/
 def
   ind_cpa.deserialize_then_decompress_u.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement.call_mut
-  {Vector : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : ind_cpa.deserialize_then_decompress_u.closure Vector K CIPHERTEXT_SIZE
@@ -8943,13 +8897,13 @@ def
     U_COMPRESSION_FACTOR))
   := do
   let pre ← polynomial.PolynomialRingElement.ZERO vectortraitsOperationsInst
-  ok (pre, c)
+  ok (pre, ())
 
-/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::closure<Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}::call_once]:
+/-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{closure}<'_0, Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}::call_once]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1086:31-1086:74 -/
 def
   ind_cpa.deserialize_then_decompress_u.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement.call_once
-  {Vector : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   {U_COMPRESSION_FACTOR : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
   (c : ind_cpa.deserialize_then_decompress_u.closure Vector K CIPHERTEXT_SIZE
@@ -8961,12 +8915,12 @@ def
       vectortraitsOperationsInst c i
   ok pre
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::closure<Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnOnce<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{closure}<'_0, Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1086:31-1086:74 -/
 @[reducible]
 def
   ind_cpa.deserialize_then_decompress_u.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
+  {Vector : Type _} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnOnce
   (ind_cpa.deserialize_then_decompress_u.closure Vector K CIPHERTEXT_SIZE
@@ -8977,12 +8931,12 @@ def
     vectortraitsOperationsInst
 }
 
-/-- Trait implementation: [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::closure<Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}]
+/-- Trait implementation: [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{impl core::ops::function::FnMut<(usize,), libcrux_ml_kem::polynomial::PolynomialRingElement<Vector>> for libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u::{closure}<'_0, Vector, K, CIPHERTEXT_SIZE, U_COMPRESSION_FACTOR>}]
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1086:31-1086:74 -/
 @[reducible]
 def
   ind_cpa.deserialize_then_decompress_u.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
-  {Vector : Type} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
+  {Vector : Type _} (K : Std.Usize) (CIPHERTEXT_SIZE : Std.Usize)
   (U_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) : core.ops.function.FnMut
   (ind_cpa.deserialize_then_decompress_u.closure Vector K CIPHERTEXT_SIZE
@@ -8997,10 +8951,10 @@ def
 }
 
 /-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1087:4-1102:5 -/
 @[rust_loop_body]
 def ind_cpa.deserialize_then_decompress_u_loop.body
-  {Vector : Type} {K : Std.Usize} (U_COMPRESSION_FACTOR : Std.Usize)
+  {Vector : Type _} {K : Std.Usize} (U_COMPRESSION_FACTOR : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (u_as_ntt : Array (polynomial.PolynomialRingElement Vector) K) :
@@ -9027,10 +8981,10 @@ def ind_cpa.deserialize_then_decompress_u_loop.body
     ok (cont (iter1, a))
 
 /-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1087:4-1102:5 -/
 @[rust_loop]
 def ind_cpa.deserialize_then_decompress_u_loop
-  {Vector : Type} {K : Std.Usize} (U_COMPRESSION_FACTOR : Std.Usize)
+  {Vector : Type _} {K : Std.Usize} (U_COMPRESSION_FACTOR : Std.Usize)
   (vectortraitsOperationsInst : vector.traits.Operations Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (u_as_ntt : Array (polynomial.PolynomialRingElement Vector) K) :
@@ -9044,7 +8998,7 @@ def ind_cpa.deserialize_then_decompress_u_loop
 /-- [libcrux_ml_kem::ind_cpa::deserialize_then_decompress_u]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1073:0-1111:1 -/
 def ind_cpa.deserialize_then_decompress_u
-  {Vector : Type} (K : Std.Usize) {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} (K : Std.Usize) {CIPHERTEXT_SIZE : Std.Usize}
   (U_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (ciphertext : Array Std.U8 CIPHERTEXT_SIZE)
   :
@@ -9067,7 +9021,7 @@ def ind_cpa.deserialize_then_decompress_u
 /-- [libcrux_ml_kem::ind_cpa::decrypt_unpacked]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1188:0-1214:1 -/
 def ind_cpa.decrypt_unpacked
-  {Vector : Type} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} {K : Std.Usize} {CIPHERTEXT_SIZE : Std.Usize}
   (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize)
   (V_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector)
@@ -9097,10 +9051,10 @@ def ind_cpa.decrypt_unpacked
   ok serialized
 
 /-- [libcrux_ml_kem::serialize::deserialize_to_uncompressed_ring_element]: loop body 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 111:4-115:5 -/
 @[rust_loop_body]
 def serialize.deserialize_to_uncompressed_ring_element_loop.body
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -9120,10 +9074,10 @@ def serialize.deserialize_to_uncompressed_ring_element_loop.body
     ok (cont (iter1, { coefficients := a }))
 
 /-- [libcrux_ml_kem::serialize::deserialize_to_uncompressed_ring_element]: loop 0:
-    Source: 'libcrux-ml-kem/src/helper.rs', lines 44:13-44:75 -/
+    Source: 'libcrux-ml-kem/src/serialize.rs', lines 111:4-115:5 -/
 @[rust_loop]
 def serialize.deserialize_to_uncompressed_ring_element_loop
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector)
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.ChunksExact
   Std.U8)) (re : polynomial.PolynomialRingElement Vector) :
@@ -9138,7 +9092,7 @@ def serialize.deserialize_to_uncompressed_ring_element_loop
 /-- [libcrux_ml_kem::serialize::deserialize_to_uncompressed_ring_element]:
     Source: 'libcrux-ml-kem/src/serialize.rs', lines 104:0-118:1 -/
 def serialize.deserialize_to_uncompressed_ring_element
-  {Vector : Type} (vectortraitsOperationsInst : vector.traits.Operations
+  {Vector : Type _} (vectortraitsOperationsInst : vector.traits.Operations
   Vector) (serialized : Slice Std.U8) :
   Result (polynomial.PolynomialRingElement Vector)
   := do
@@ -9154,7 +9108,7 @@ def serialize.deserialize_to_uncompressed_ring_element
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1130:4-1146:5 -/
 @[rust_loop_body]
 def ind_cpa.deserialize_vector_loop.body
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (secret_key : Slice Std.U8)
   (iter : core.ops.range.Range Std.Usize)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K) :
@@ -9184,7 +9138,7 @@ def ind_cpa.deserialize_vector_loop.body
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1130:4-1146:5 -/
 @[rust_loop]
 def ind_cpa.deserialize_vector_loop
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (iter : core.ops.range.Range Std.Usize)
   (secret_key : Slice Std.U8)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K) :
@@ -9199,7 +9153,7 @@ def ind_cpa.deserialize_vector_loop
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1123:0-1153:1 -/
 @[reducible]
 def ind_cpa.deserialize_vector
-  {Vector : Type} {K : Std.Usize} (vectortraitsOperationsInst :
+  {Vector : Type _} {K : Std.Usize} (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (secret_key : Slice Std.U8)
   (secret_as_ntt : Array (polynomial.PolynomialRingElement Vector) K) :
   Result (Array (polynomial.PolynomialRingElement Vector) K)
@@ -9210,7 +9164,7 @@ def ind_cpa.deserialize_vector
 /-- [libcrux_ml_kem::ind_cpa::decrypt]:
     Source: 'libcrux-ml-kem/src/ind_cpa.rs', lines 1227:0-1254:1 -/
 def ind_cpa.decrypt
-  {Vector : Type} (K : Std.Usize) {CIPHERTEXT_SIZE : Std.Usize}
+  {Vector : Type _} (K : Std.Usize) {CIPHERTEXT_SIZE : Std.Usize}
   (VECTOR_U_ENCODED_SIZE : Std.Usize) (U_COMPRESSION_FACTOR : Std.Usize)
   (V_COMPRESSION_FACTOR : Std.Usize) (vectortraitsOperationsInst :
   vector.traits.Operations Vector) (secret_key : Slice Std.U8)
@@ -9230,7 +9184,7 @@ def ind_cpa.decrypt
 /-- [libcrux_ml_kem::ind_cca::decapsulate]:
     Source: 'libcrux-ml-kem/src/ind_cca.rs', lines 358:0-488:1 -/
 def ind_cca.decapsulate
-  {Vector : Type} {Hasher : Type} {Scheme : Type} {K : Std.Usize}
+  {Vector : Type _} {Hasher : Type _} {Scheme : Type _} {K : Std.Usize}
   {SECRET_KEY_SIZE : Std.Usize} (CPA_SECRET_KEY_SIZE : Std.Usize)
   (PUBLIC_KEY_SIZE : Std.Usize) {CIPHERTEXT_SIZE : Std.Usize}
   (T_AS_NTT_ENCODED_SIZE : Std.Usize) (C1_SIZE : Std.Usize) (C2_SIZE :
@@ -9327,7 +9281,7 @@ def ind_cca.decapsulate
   ok selected_shared_secret
 
 /-- [libcrux_ml_kem::ind_cca::instantiations::portable::decapsulate]:
-    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 266:12-308:13
+    Source: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 266:12-308:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/ind_cca/instantiations.rs', lines 521:0-521:114
     Visibility: public -/
 def ind_cca.instantiations.portable.decapsulate
   (K : Std.Usize) {SECRET_KEY_SIZE : Std.Usize} (CPA_SECRET_KEY_SIZE :
@@ -9350,14 +9304,14 @@ def ind_cca.instantiations.portable.decapsulate
     K) variant.MlKem.Insts.Libcrux_ml_kemVariantVariant private_key ciphertext
 
 /-- [libcrux_ml_kem::mlkem1024::portable::validate_public_key]:
-    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 68:12-74:13
+    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 68:12-74:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem1024.rs', lines 449:0-449:116
     Visibility: public -/
 def mlkem1024.portable.validate_public_key
   (public_key : types.MlKemPublicKey 1568#usize) : Result Bool := do
   ind_cca.instantiations.portable.validate_public_key 4#usize public_key.value
 
 /-- [libcrux_ml_kem::mlkem1024::portable::validate_private_key]:
-    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 79:12-89:13
+    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 79:12-89:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem1024.rs', lines 449:0-449:116
     Visibility: public -/
 def mlkem1024.portable.validate_private_key
   (private_key : types.MlKemPrivateKey 3168#usize)
@@ -9368,7 +9322,7 @@ def mlkem1024.portable.validate_private_key
     ciphertext
 
 /-- [libcrux_ml_kem::mlkem1024::portable::generate_key_pair]:
-    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 122:12-135:13
+    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 122:12-135:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem1024.rs', lines 449:0-449:116
     Visibility: public -/
 def mlkem1024.portable.generate_key_pair
   (randomness : Array Std.U8 64#usize) :
@@ -9383,7 +9337,7 @@ def mlkem1024.portable.generate_key_pair
   ok result
 
 /-- [libcrux_ml_kem::mlkem1024::portable::encapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 142:12-163:13
+    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 142:12-163:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem1024.rs', lines 449:0-449:116
     Visibility: public -/
 def mlkem1024.portable.encapsulate
   (public_key : types.MlKemPublicKey 1568#usize)
@@ -9400,7 +9354,7 @@ def mlkem1024.portable.encapsulate
   ok result
 
 /-- [libcrux_ml_kem::mlkem1024::portable::decapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 199:12-222:13
+    Source: 'libcrux-ml-kem/src/mlkem1024.rs', lines 199:12-222:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem1024.rs', lines 449:0-449:116
     Visibility: public -/
 def mlkem1024.portable.decapsulate
   (private_key : types.MlKemPrivateKey 3168#usize)
@@ -9412,14 +9366,14 @@ def mlkem1024.portable.decapsulate
     128#usize 2#usize 128#usize 1600#usize private_key ciphertext
 
 /-- [libcrux_ml_kem::mlkem512::portable::validate_public_key]:
-    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 65:12-70:13
+    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 65:12-70:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem512.rs', lines 439:0-439:115
     Visibility: public -/
 def mlkem512.portable.validate_public_key
   (public_key : types.MlKemPublicKey 800#usize) : Result Bool := do
   ind_cca.instantiations.portable.validate_public_key 2#usize public_key.value
 
 /-- [libcrux_ml_kem::mlkem512::portable::validate_private_key]:
-    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 75:12-86:13
+    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 75:12-86:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem512.rs', lines 439:0-439:115
     Visibility: public -/
 def mlkem512.portable.validate_private_key
   (private_key : types.MlKemPrivateKey 1632#usize)
@@ -9430,7 +9384,7 @@ def mlkem512.portable.validate_private_key
     ciphertext
 
 /-- [libcrux_ml_kem::mlkem512::portable::generate_key_pair]:
-    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 101:12-114:13
+    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 101:12-114:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem512.rs', lines 439:0-439:115
     Visibility: public -/
 def mlkem512.portable.generate_key_pair
   (randomness : Array Std.U8 64#usize) :
@@ -9445,7 +9399,7 @@ def mlkem512.portable.generate_key_pair
   ok result
 
 /-- [libcrux_ml_kem::mlkem512::portable::encapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 139:12-160:13
+    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 139:12-160:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem512.rs', lines 439:0-439:115
     Visibility: public -/
 def mlkem512.portable.encapsulate
   (public_key : types.MlKemPublicKey 800#usize)
@@ -9462,7 +9416,7 @@ def mlkem512.portable.encapsulate
   ok result
 
 /-- [libcrux_ml_kem::mlkem512::portable::decapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 196:12-219:13
+    Source: 'libcrux-ml-kem/src/mlkem512.rs', lines 196:12-219:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem512.rs', lines 439:0-439:115
     Visibility: public -/
 def mlkem512.portable.decapsulate
   (private_key : types.MlKemPrivateKey 1632#usize)
@@ -9474,14 +9428,14 @@ def mlkem512.portable.decapsulate
     2#usize 128#usize 800#usize private_key ciphertext
 
 /-- [libcrux_ml_kem::mlkem768::portable::validate_public_key]:
-    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 72:12-77:13
+    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 72:12-77:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem768.rs', lines 443:0-443:81
     Visibility: public -/
 def mlkem768.portable.validate_public_key
   (public_key : types.MlKemPublicKey 1184#usize) : Result Bool := do
   ind_cca.instantiations.portable.validate_public_key 3#usize public_key.value
 
 /-- [libcrux_ml_kem::mlkem768::portable::validate_private_key]:
-    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 82:12-91:13
+    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 82:12-91:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem768.rs', lines 443:0-443:81
     Visibility: public -/
 def mlkem768.portable.validate_private_key
   (private_key : types.MlKemPrivateKey 2400#usize)
@@ -9492,7 +9446,7 @@ def mlkem768.portable.validate_private_key
     ciphertext
 
 /-- [libcrux_ml_kem::mlkem768::portable::generate_key_pair]:
-    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 106:12-119:13
+    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 106:12-119:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem768.rs', lines 443:0-443:81
     Visibility: public -/
 def mlkem768.portable.generate_key_pair
   (randomness : Array Std.U8 64#usize) :
@@ -9507,7 +9461,7 @@ def mlkem768.portable.generate_key_pair
   ok result
 
 /-- [libcrux_ml_kem::mlkem768::portable::encapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 144:12-165:13
+    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 144:12-165:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem768.rs', lines 443:0-443:81
     Visibility: public -/
 def mlkem768.portable.encapsulate
   (public_key : types.MlKemPublicKey 1184#usize)
@@ -9524,7 +9478,7 @@ def mlkem768.portable.encapsulate
   ok result
 
 /-- [libcrux_ml_kem::mlkem768::portable::decapsulate]:
-    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 201:12-223:13
+    Source: 'libcrux-ml-kem/src/mlkem768.rs', lines 201:12-223:13; this code is generated from a macro invocation at: 'libcrux-ml-kem/src/mlkem768.rs', lines 443:0-443:81
     Visibility: public -/
 def mlkem768.portable.decapsulate
   (private_key : types.MlKemPrivateKey 2400#usize)

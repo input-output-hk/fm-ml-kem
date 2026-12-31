@@ -55,9 +55,17 @@ theorem down (a : I16) : Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u
   have e : a.bv.signExtend 8 = a.bv.setWidth 8 := by
     exact BitVec.signExtend_eq_setWidth_of_le _ (by decide)
   rw [← e]
+  simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
   rfl
+
 theorem up (a : U8) : Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16 a =
-    .ok ⟨a.bv.setWidth 16⟩ := by rfl
+    .ok ⟨a.bv.setWidth 16⟩ := by
+  simp only [Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
+  rfl
 
 theorem laneBv (w x : Nat) : (lane w x).bv = (BitVec.ofNat w x).setWidth 16 := rfl
 theorem octetBv (x : Nat) : (octet x).bv = BitVec.ofNat 8 x := rfl

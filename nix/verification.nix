@@ -1,4 +1,4 @@
-{ pkgs, lean, extract, libcrux, aeneasRelease }:
+{ pkgs, lean, extract, libcrux }:
 let
   inherit (pkgs) lib;
   manifest = lib.importJSON ../lake-manifest.json;
@@ -22,7 +22,7 @@ let
 
   env = {
     nativeBuildInputs = [ lean pkgs.python3 ];
-    LEAN_NUM_THREADS = "4";
+    LEAN_NUM_THREADS = "2";
   };
   setup = ''
     export HOME="$TMPDIR/home"
@@ -63,7 +63,6 @@ let
     ${setup}
     export MATHLIB_CACHE_DIR=${mathlibCache}
     lake env lean --run RunCache.lean unpack
-    tar -xf ${aeneasRelease} -C .lake/packages/aeneas backends/lean/.lake/build
 
     # Compile the generated models together with the handwritten proofs.
     tar -C ${../MLKEM} --exclude=Models/Libcrux/Portable.lean \

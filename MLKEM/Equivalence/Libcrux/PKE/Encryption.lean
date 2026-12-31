@@ -57,12 +57,12 @@ theorem fromCore (correct : CoreSpec) : EncryptSpec := by
   cases eq : Models.Functional.matrix pk.2 true with
   | none =>
     rw [eq] at pre
-    rw [pre]
+    rw [pre, bind_div]
     rfl
   | some a =>
     rw [eq] at pre
     obtain ⟨y, ret, rep⟩ := pre
-    rw [ret, bind_tc_ok]
+    rw [ret, bind_ok]
     exact correct h pk.1 a y m coins rep
 
 end MLKEM.Equivalence.Libcrux.Encryption

@@ -11,14 +11,16 @@ variable {k : Usize}
 
 theorem fromSlice (s : Slice I16) (h : s.val.length = 16) :
     ops.from_i16_array s ⦃ r => r.elements.val = s.val ⦄ := by
-  change vector_type.from_i16_array s ⦃ r => r.elements.val = s.val ⦄
+  change vector_type.PortableVector.Insts.Libcrux_ml_kemVectorTraitsOperations.from_i16_array s ⦃ r => r.elements.val = s.val ⦄
+  simp only [vector_type.PortableVector.Insts.Libcrux_ml_kemVectorTraitsOperations.from_i16_array,
+    SharedASlice.Insts.Libcrux_secretsTraitsClassifyRefSharedASlice.classify_ref, bind_ok]
   unfold vector_type.from_i16_array
   step as ⟨t, ht, len⟩
   step as ⟨r, hr⟩
   cases r with
   | Err err => cases err; exact False.elim (hr len)
   | Ok a =>
-    simp only [core.result.Result.unwrap, bind_tc_ok, spec_ok]
+    simp only [core.result.Result.unwrap, bind_ok, spec_ok]
     simpa [ht, List.slice, List.take_of_length_le (le_of_eq h)] using hr.1
 
 def Row (p : Poly) (i : Nat) := Lanes fun j x => x.val = ↑(p.getD (i*16+j) 0).val
@@ -31,16 +33,16 @@ theorem packIntegers (f : Nat → Int) (a : Slice I16) (len : a.val.length = 256
     (read : ∀ j < 256, a.val[j]!.val = f j) :
     polynomial.from_i16_array ops a ⦃ r => Filled (IntegerRow f) 16 r.coefficients.val ⦄ := by
   unfold polynomial.from_i16_array polynomial.from_i16_array_loop
-  have hz : polynomial.ZERO ops = .ok zeroRE := rfl
-  rw [hz, bind_tc_ok]
+  have hz : polynomial.ZERO ops = .ok zeroRE := zero
+  rw [hz, bind_ok]
   unfold polynomial.VECTORS_IN_RING_ELEMENT
   apply forRange 16#usize _ (fun n (x : RE) => Filled (IntegerRow f) n x.coefficients.val)
     _ _ (by intro j hj; omega)
   · rintro r y _ _ hn h
-    simp only [polynomial.from_i16_array_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.from_i16_array_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, h⟩
   · intro r r' y lt _ hn h
-    simp only [polynomial.from_i16_array_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.from_i16_array_loop.body, hn, bind_ok, uncurry_apply_pair]
     change r.start.val < 16 at lt
     step as ⟨i, hi⟩
     step as ⟨j, hj⟩
@@ -94,7 +96,7 @@ theorem convertList (k : Usize) (xs : List Slots) (f : Fin xs.length → Option 
     obtain ⟨⟨y, _⟩, eq, hy⟩ := spec_imp_exists (onePoly (k := k) p x hx)
     obtain ⟨ys, ret, len, ok⟩ := ih (fun i => f i.succ) (fun i => h i.succ)
     refine ⟨y :: ys, ?_, by simp [len], ?_⟩
-    · rw [Externals.mapMut, eq, bind_tc_ok]
+    · rw [Externals.mapMut, eq, bind_ok]
       change (Externals.mapMut (convert k) () xs >>= fun zs => Result.ok (y :: zs)) = _
       rw [ret, bind_tc_ok]
     · rintro ⟨_|i, hi⟩
@@ -105,9 +107,12 @@ theorem convertAll (xs : Buffers k) (f : Fin k.val → Option Poly) (h : Outputs
     ∃ ys, core.array.Array.map (convert k) xs () = .ok ys ∧ Outputs f Rep ys := by
   obtain ⟨ys, eq, len, ok⟩ := convertList k xs.val (fun i => f (i.cast xs.property))
     (fun i => h (i.cast xs.property))
-  refine ⟨⟨ys, len.trans xs.property⟩, ?_, fun i => ok (i.cast xs.property.symm)⟩
-  simp only [core.array.Array.map, Externals.arrayMap, eq, bind_tc_ok, Externals.intoArray,
+  refine ⟨.from ys (len.trans xs.property), ?_, ?_⟩
+  simp only [core.array.Array.map, Externals.arrayMap, eq, bind_ok, Externals.intoArray,
     dif_pos (len.trans xs.property)]
+  intro i
+  simp only [atIdx, Array.from_val]
+  exact ok (i.cast xs.property.symm)
 
 theorem sampleXof [Keccak] (hashes : Shake128Agreement) (hk : Valid k)
     (seeds : Batch k 34#usize) (s : States k)
@@ -116,7 +121,7 @@ theorem sampleXof [Keccak] (hashes : Shake128Agreement) (hk : Valid k)
   obtain ⟨rel, state, rand, st, link, hinit, first, ready⟩ := initialBatch hashes hk seeds s hs
   obtain ⟨d, c, v, eq, ok⟩ := startBatch hk link s rand st ready
   unfold sampling.sample_from_xof
-  rw [hinit, bind_tc_ok, first, bind_tc_ok]
+  rw [hinit, bind_ok, first, bind_ok]
   change Sim _ Rep (sampling.sample_from_uniform_distribution_next ops rand
     (Array.repeat k 0#usize) (initBuffers k) >>= fun u =>
     sampling.sample_from_xof_loop ops (hasher k) u.2.1 u.2.2 st u.1 >>= fun a =>
@@ -124,7 +129,7 @@ theorem sampleXof [Keccak] (hashes : Shake128Agreement) (hk : Valid k)
   rw [eq, bind_tc_ok]
   dsimp only
   rcases ok with ⟨div, hn⟩ | ⟨a, ret, hout⟩
-  · exact Or.inl ⟨by rw [div]; rfl, hn⟩
+  · exact Or.inl ⟨by rw [div, bind_tc_div], hn⟩
   · rw [ret, bind_tc_ok]
     exact Or.inr (convertAll a _ hout)
 

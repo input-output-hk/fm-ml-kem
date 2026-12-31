@@ -19,7 +19,8 @@ theorem packBijective {n : Nat} {size : Usize} (h : n = size.val) :
     simpa [pack,List.map_map,left] using e
   · intro b
     let x : Bytes n := ⟨(b.val.map read).toArray, by simp [h]⟩
-    refine ⟨x,Subtype.ext ?_⟩
+    refine ⟨x, ?_⟩
+    apply Aeneas.Std.Array.ext
     simp [pack,x,List.map_map,right]
 
 theorem joinBijective (m n : Nat) :

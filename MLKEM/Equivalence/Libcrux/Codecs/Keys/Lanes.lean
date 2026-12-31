@@ -29,18 +29,17 @@ theorem sweep {α : Type} (n : Nat) (inv : Nat → α → Prop)
   · rintro ⟨r,v⟩ ⟨hr, hi, h⟩
     simp only [RangeBody] at *
     obtain ⟨⟨o,r'⟩, eqNext, hnext, hend⟩ := spec_imp_exists (core.iter.range.IteratorRange.next_Usize_spec r)
-    rw [eqNext, bind_tc_ok]
+    rw [eqNext, bind_ok, uncurry_apply_pair]
     split at hnext
     · obtain ⟨ho, hstart⟩ := hnext
       simp only [ho]
       obtain ⟨_, eq, w, rfl, hw⟩ := spec_imp_exists (advance r.start r' v (by omega) h)
-      conv => lhs; whnf
       rw [eq, spec_ok]
       dsimp only
       exact ⟨⟨by rw [hend, hr], by omega, by rw [hstart]; exact hw⟩, by omega⟩
     · obtain ⟨ho, _⟩ := hnext
       simp only [ho]
-      rwa [show n = r.start.val by omega]
+      rwa [show n = r.start.val by omega, spec_ok]
   · simpa [he] using ha
 
 def Partial (P Q : Nat → I16 → Prop) (i : Nat) (v : PV) : Prop :=
@@ -175,7 +174,8 @@ theorem reduce (b : PKVec) (o : Nat) (v : PV) (hv : Lanes (fun j => Raw b (16*o+
     ops.cond_subtract_3329 v ⦃ y => Lanes (fun j => Good b (16*o+j)) y ⦄ := by
   apply mapLanes _ _ v hv (fun i r x => do
     let a ← Array.index_usize x.elements i
-    if a ≥ 3329#i16 then
+    let a₀ ← libcrux_secrets.traits.Declassify.Blanket.declassify I16.Insts.Libcrux_secretsTraitsScalar a
+    if a₀ ≥ 3329#i16 then
       let d ← a - 3329#i16
       let t ← Array.update x.elements i d
       .ok (.cont (r, ⟨t⟩))
@@ -187,6 +187,7 @@ theorem reduce (b : PKVec) (o : Nat) (v : PV) (hv : Lanes (fun j => Raw b (16*o+
   rw [ha'] at hp
   obtain ⟨hl,hu,hd⟩ := hp
   unfold q at hd
+  simp only [libcrux_secrets.traits.Declassify.Blanket.declassify, bind_ok]
   split
   · step as ⟨d,hd'⟩
     step as ⟨t,ht⟩

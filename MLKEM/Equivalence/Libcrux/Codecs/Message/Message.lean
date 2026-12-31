@@ -33,7 +33,7 @@ theorem write (m : Poly) (x : RE) (hx : Binomial.Centered 1664 m x) :
   suffices serialize.compress_then_serialize_message ops x ⦃ r => inv 16 r ⦄ by
     obtain ⟨r,eq,hr⟩ := spec_imp_exists this
     refine eq.trans (congrArg Result.ok ?_)
-    apply Subtype.ext
+    apply Aeneas.Std.Array.ext
     apply List.ext_getElem (by rw [r.property, (packSeed _).property])
     intro j hj hj'
     have lt : j < 32 := by scalar_tac
@@ -44,11 +44,11 @@ theorem write (m : Poly) (x : RE) (hx : Binomial.Centered 1664 m x) :
   unfold serialize.compress_then_serialize_message serialize.compress_then_serialize_message_loop
   refine Matrix.forRange 16#usize _ inv _ _ (by intro j hj;omega) ?_ ?_
   · intro r y _ _ hn h
-    simp only [serialize.compress_then_serialize_message_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_message_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_,rfl,h⟩
   · intro r r' y lt _ hn h
     change r.start.val < 16 at lt
-    simp only [serialize.compress_then_serialize_message_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_message_loop.body, hn, bind_ok]
     step as ⟨v,hv⟩
     have input : Transform.Block 1664 (Transform.values m r.start.val) v := by
       rw [hv]
@@ -64,7 +64,7 @@ theorem write (m : Poly) (x : RE) (hx : Binomial.Centered 1664 m x) :
     refine ⟨_,rfl,?_⟩
     have len : bytes.val.length = 2 := bytes.property
     intro k hk
-    rw [hback,hout,hsrc,hlo]
+    rw [hback,hout,hsrc,hlo,Array.val_to_slice]
     exact Message.extend f (2*r.start.val) y.val bytes.val (by scalar_tac) h
       (fun j hj => hb j (by omega)) k (by omega)
 

@@ -41,14 +41,14 @@ theorem nextI (i : Nat) (hi : i < 24) :
     scalar_tac
   change core.iter.range.IteratorRange.next core.iter.range.StepI32 (rng i) = _
   unfold core.iter.range.IteratorRange.next
-  simp only [core.iter.range.StepI32, core.iter.range.IScalarStep, rng, cmp, bind_tc_ok,
+  simp only [core.iter.range.StepI32, core.iter.range.IScalarStep, rng, cmp, bind_ok,
     if_true, inc]
 
 theorem skipI (m i : Nat) (h : i+m ≤ 24) : skipN iterI (rng i) m = .ok (rng (i+m)) := by
   induction m generalizing i with
   | zero => rfl
   | succ m ih =>
-    rw [skipN, nextI _ (by omega), bind_tc_ok]
+    rw [skipN, nextI _ (by omega), bind_ok]
     exact (ih (i+1) (by omega)).trans (by rw [show i+1+m = i+(m+1) by omega])
 
 theorem next3 (j : Nat) (hj : j < 4) :
@@ -57,13 +57,21 @@ theorem next3 (j : Nat) (hj : j < 4) :
   unfold IteratorStepBy.next
   have nxt := nextI (6*j) (by omega)
   dsimp only at nxt ⊢
-  rw [nxt, bind_tc_ok]
+  rw [nxt, bind_ok]
   change (skipN iterI (rng (6*j+1)) 5 >>= fun r =>
     Result.ok (some (pos (6*j)), (⟨r, 6#usize⟩ : Items I32))) = _
   rw [skipI _ _ (by omega), bind_tc_ok, show 6*j+1+5 = 6*(j+1) by omega]
   rfl
 
-theorem done3 : IteratorStepBy.next iterI (it3 4) = .ok (none, it3 4) := by rfl
+theorem done3 : IteratorStepBy.next iterI (it3 4) = .ok (none, it3 4) := by
+  have done : iterI.next (it3 4).iter = .ok (none, (it3 4).iter) := by
+    change core.iter.range.IteratorRange.next core.iter.range.StepI32 (it3 4).iter = _
+    unfold core.iter.range.IteratorRange.next
+    change Aeneas.Std.bind (Result.ok false) _ = _
+    rw [bind_ok]
+    rfl
+  rw [IteratorStepBy.next, done, bind_ok]
+  rfl
 
 theorem idxVal (j : Nat) (hj : j ≤ 8) : (idx2 j).val = 4*j := by
   change (BitVec.ofNat 32 (4*j)).toNat = _
@@ -85,6 +93,14 @@ theorem next2 (j : Nat) (hj : j < 8) :
   rw [e, ho]
   rfl
 
-theorem done2 : IteratorStepBy.next iterU (it2 8) = .ok (none, it2 8) := by rfl
+theorem done2 : IteratorStepBy.next iterU (it2 8) = .ok (none, it2 8) := by
+  have done : iterU.next (it2 8).iter = .ok (none, (it2 8).iter) := by
+    change core.iter.range.IteratorRange.next core.iter.range.StepU32 (it2 8).iter = _
+    unfold core.iter.range.IteratorRange.next
+    change Aeneas.Std.bind (Result.ok false) _ = _
+    rw [bind_ok]
+    rfl
+  rw [IteratorStepBy.next, done, bind_ok]
+  rfl
 
 end MLKEM.Equivalence.Libcrux.Binomial

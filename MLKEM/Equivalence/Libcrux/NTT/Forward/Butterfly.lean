@@ -24,7 +24,7 @@ theorem butterfly {n : Nat} {x y z : Coeff} (v : PV) (b : I16) (i j : Usize)
     vector.portable.ntt.ntt_step v b i j ⦃ r => Butterfly n x y z v i j r ⦄ := by
   obtain ⟨hl, hu, he⟩ := hz
   unfold vector.portable.ntt.ntt_step
-  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok]
+  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
   step as ⟨a, ha⟩
   unfold At at hx hy
   rw [getElem!_pos v.elements.val j.val (by scalar_tac), ← ha] at hy

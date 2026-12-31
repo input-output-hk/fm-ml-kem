@@ -18,9 +18,8 @@ theorem entropy (k : Usize) (m : Seed) :
     exact eq
   unfold variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.entropy_preprocess
   step*
-  · simp [Slice.length, s_post1]
-  rw [s_post2, s1_post, Array.from_slice, dif_pos (by scalar_tac)]
-  rfl
+  apply Aeneas.Std.Array.ext
+  rw [to_slice_mut_back_post, s1_post, Array.from_slice_val _ _ (by scalar_tac), Array.val_to_slice]
 
 omit p in
 theorem kdf {n : Usize} (k : Usize) (m : Seed) (ct : Equivalence.Statements.Buffer n) :
@@ -44,7 +43,7 @@ theorem publicHash (h : Hash256Agreement) (pk : PublicKey) :
     (hasher K).H ((portable p).packEk pk).value.to_slice = .ok (packSeed (hPk pk)) := by
   have eq := hashWrapper h ((portable p).packEk pk).value.to_slice
   have src : readBytes ((portable p).packEk pk).value.to_slice = pk.1.toList ++ pk.2.toList := by
-    change ((publicBytes pk).toList.map byte).map _ = _
+    simp only [readBytes, Array.val_to_slice, Equivalence.Statements.Portable.packEk, pack, Array.from_val]
     rw [publicBytes, Vector.toList_append, List.map_map]
     exact List.map_id _
   rw [src] at eq
@@ -56,7 +55,7 @@ theorem derive (h : HashAgreement) (k : Usize) (m dig : Seed) :
       .ok (pack (Keccak.sha3_512 (m.toList ++ dig.toList)) (by scalar_tac)) := by
   have eq := hash512 h (packCoins m dig).to_slice k
   have src : readBytes (packCoins m dig).to_slice = m.toList ++ dig.toList := by
-    change ((m ++ dig).toList.map byte).map _ = _
+    simp only [readBytes, Array.val_to_slice, packCoins, pack, Array.from_val]
     rw [Vector.toList_append, List.map_map]
     exact List.map_id _
   rw [src] at eq
@@ -77,9 +76,9 @@ theorem suffix (m dig : Seed) (a : Equivalence.Statements.Buffer 64#usize)
         ⦃ r => r.1.length = 32 ∧ r.2 (packSeed dig).to_slice = packCoins m dig ⦄ := by
     step as ⟨s, back, hs, hb⟩
     refine ⟨by scalar_tac, ?_⟩
-    apply Subtype.ext
+    apply Aeneas.Std.Array.ext
     rw [hb]
-    simp [List.setSlice!, packCoins, pack, packSeed, Array.to_slice, ha, ← List.map_take]
+    simp [List.setSlice!, packCoins, pack, packSeed, Array.val_to_slice, Array.from_val, ha, ← List.map_take]
     change _ = (m ++ dig).toList.map byte
     rw [Vector.toList_append, List.map_append, List.take_of_length_le (by simp)]
   obtain ⟨⟨s, back⟩, eq, len, ok⟩ := spec_imp_exists sp
@@ -113,16 +112,16 @@ theorem wrapperAt (h : HashAgreement) (pk : PublicKey) (m : Seed)
   have digest := derive h K m (hPk pk)
   rw [entry]
   unfold ind_cca.encapsulate constants.H_DIGEST_SIZE constants.SHARED_SECRET_SIZE
-  rw [show lift (packSeed m).to_slice = Result.ok (packSeed m).to_slice by rfl, bind_tc_ok,
-    entropy, bind_tc_ok]
-  simp only [lift, bind_tc_ok, pad, hs, types.MlKemPublicKey.as_slice]
+  rw [show lift (packSeed m).to_slice = Result.ok (packSeed m).to_slice by rfl, bind_ok,
+    entropy, bind_ok]
+  simp only [lift, bind_ok, pad, hs, types.MlKemPublicKey.as_slice]
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.H K
     (api.packEk pk).value.to_slice = _ at pub
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.G K
     (packCoins m (hPk pk)).to_slice = _ at digest
-  conv => lhs; arg 1; whnf
+  simp only [uncurry_apply_pair]
   rw [pub]
-  simp only [cp, put, digest, bind_tc_ok, splitDigest]
+  simp only [cp, put, digest, bind_ok, splitDigest, uncurry_apply_pair]
   have clear {n : Usize} (a : Equivalence.Statements.Buffer n) := spec_imp_exists (wipe a)
   obtain ⟨_, hm, _⟩ := clear (packSeed m)
   obtain ⟨_, hc, _⟩ := clear (packCoins m (hPk pk))
@@ -133,16 +132,15 @@ theorem wrapperAt (h : HashAgreement) (pk : PublicKey) (m : Seed)
   obtain ⟨key, coins⟩ := kr
   have enc := inner coins
   unfold encrypt at enc
-  conv => lhs; arg 1; whnf
-  rw [enc]
   dsimp only
+  rw [enc]
   cases Models.Functional.KPKE.encrypt pk m coins with
-  | none => rfl
+  | none => rw [rustResult, bind_div, bind_div]; rfl
   | some ct =>
     have hk : variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.kdf
         (hasher K) (packSeed key).to_slice ((portable p).packCt ct).value = _ :=
       kdf K key ((portable p).packCt ct).value
-    simp only [rustResult, hk, hm, hc, hd, bind_tc_ok,
+    simp only [rustResult, hk, hm, hc, hd, bind_ok,
       types.MlKemCiphertext.Insts.CoreConvertFromArrayU8SIZE.from]
     rfl
 
@@ -162,8 +160,7 @@ theorem encryptDiverges (h : Shake128Agreement) (pk : PublicKey) (m r : Seed)
   rw [div] at pre
   unfold unpack at pre
   unfold encrypt ind_cpa.encrypt
-  rw [pre]
-  rfl
+  rw [pre, bind_div]
 
 theorem encapsDiverges (h : HashAgreement) (pk : PublicKey) (m : Seed)
     (div : Models.Functional.matrix pk.2 true = none) :

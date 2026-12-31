@@ -32,9 +32,9 @@ private theorem getWord (s : Models.Gaudi.State) (i j k : Usize)
   change _ = 5 * j.val at h1
   have h2 := wrapAdd (Usize.wrapping_mul 5#usize j) k (by omega)
   have he : (Usize.wrapping_add (Usize.wrapping_mul 5#usize j) k).val = i.val := by omega
-  simp only [traits.get_ij, lift, bind_tc_ok]
+  simp only [traits.get_ij, lift, bind_ok]
   rw [Matrix.readAt _ _ (by rw [he]; exact hi)]
-  simp only [Matrix.atIdx, encode, List.getElem_ofFn, he]
+  simp only [Matrix.atIdx, encode, Array.from_val, List.getElem_ofFn, he]
 
 private theorem prefix_set (xs ys : List U8) (i : Nat) (h : i+ys.length ≤ xs.length) :
     (xs.setSlice! i ys).take (i+ys.length) = xs.take i ++ ys := by
@@ -52,7 +52,7 @@ private theorem bytes_word (s : Models.Gaudi.State) (i n : Nat) (hi : i < 25) (h
   simp only [output, Vector.getElem_ofFn]
   simp only [Nat.mul_add_div (by decide : 8 > 0), Nat.div_eq_of_lt lt, Nat.add_zero,
     Nat.mul_add_mod, Nat.mod_eq_of_lt lt, Packing.getD s 0 hi, byte, core.num.U64.to_le_bytes,
-    List.getElem_map, word]
+    Array.from_val, List.getElem_map, word]
   congr 1
   apply BitVec.eq_of_getElem_eq
   intro k hk
@@ -81,7 +81,7 @@ private theorem storeLoop (s : Models.Gaudi.State) (dst : Equivalence.Statements
     unfold Matrix.Next at h
     have lt : r.start.val < 25 := by omega
     obtain ⟨j, hj, ej⟩ := UScalar.div_spec r.start (y := 5#usize) (by decide)
-    obtain ⟨k, hk, ek⟩ := WP.spec_imp_exists (UScalar.rem_spec r.start (y := 5#usize) (by decide))
+    obtain ⟨k, hk, ek⟩ := spec_imp_exists (UScalar.rem_spec r.start (y := 5#usize) (by decide))
     have get := getWord s r.start j k lt ej ek
     let lo := Usize.wrapping_add off (Usize.wrapping_mul 8#usize r.start)
     let stop := Usize.wrapping_add lo 8#usize
@@ -95,9 +95,9 @@ private theorem storeLoop (s : Models.Gaudi.State) (dst : Equivalence.Statements
     step as ⟨t,back,ht,ls,hback⟩
     step as ⟨u,hu⟩
     refine ⟨_,rfl,?_,?_⟩
-    · rw [hback]
+    · rw [hback, Slice.setSlice!_val]
       exact (List.length_setSlice! _ _ _).trans bl
-    rw [hback, hu]
+    rw [hback, hu, Slice.setSlice!_val, Array.val_to_slice]
     let a := core.num.U64.to_le_bytes (word s[r.start.val].toBitVec)
     have al : a.val.length = 8 := a.property
     change (b.val.setSlice! lo.val a.val).take _ = _
@@ -112,12 +112,12 @@ theorem storeAligned (s : Models.Gaudi.State) (dst : Equivalence.Statements.Byte
       out.val.length = dst.val.length ∧
       out.val.take (off.val + len.val) = dst.val.take off.val ++ (output len.val s).toList.map byte := by
   obtain ⟨j, hj, ej⟩ := UScalar.div_spec len (y := 8#usize) (by decide)
-  obtain ⟨k, hk, ek⟩ := WP.spec_imp_exists (UScalar.rem_spec len (y := 8#usize) (by decide))
+  obtain ⟨k, hk, ek⟩ := spec_imp_exists (UScalar.rem_spec len (y := 8#usize) (by decide))
   change j.val = len.val / 8 at ej
   change k.val = len.val % 8 at ek
   have eq : 8*j.val = len.val := by omega
   have hz : k = 0#usize := UScalar.eq_of_val_eq (ek.trans hal)
-  obtain ⟨out, ho, hl, hv⟩ := WP.spec_imp_exists (storeLoop s dst off j len.val eq.le le hf)
+  obtain ⟨out, ho, hl, hv⟩ := spec_imp_exists (storeLoop s dst off j len.val eq.le le hf)
   refine ⟨out, ?_, hl, ?_⟩
   · simp [simd.portable.store_block, hj, ho, hk, hz]
   · rw [eq, List.take_of_length_le (show ((output len.val s).toList.map byte).length ≤ len.val by simp)] at hv
@@ -145,24 +145,26 @@ theorem storeBlock (s : Models.Gaudi.State) (dst : Equivalence.Statements.ByteSl
   by_cases al : len.val % 8 = 0
   · exact storeAligned s dst off rate len al le hf
   obtain ⟨j, hj, ej⟩ := UScalar.div_spec len (y := 8#usize) (by decide)
-  obtain ⟨k, hk, ek⟩ := WP.spec_imp_exists (UScalar.rem_spec len (y := 8#usize) (by decide))
+  obtain ⟨k, hk, ek⟩ := spec_imp_exists (UScalar.rem_spec len (y := 8#usize) (by decide))
   change j.val = len.val / 8 at ej
   change k.val = len.val % 8 at ek
   have lt : j.val < 25 := by omega
   have gt : k > 0#usize := by scalar_tac
-  obtain ⟨d,hd,ld,vd⟩ := WP.spec_imp_exists (storeLoop s dst off j len.val (by omega) le hf)
-  apply WP.spec_imp_exists
-  simp only [simd.portable.store_block, hj, hd, hk, bind_tc_ok, if_pos gt]
+  obtain ⟨d,hd,ld,vd⟩ := spec_imp_exists (storeLoop s dst off j len.val (by omega) le hf)
+  apply spec_imp_exists
+  simp only [simd.portable.store_block, hj, hd, hk, bind_ok, if_pos gt]
   obtain ⟨r, hr, er⟩ := UScalar.div_spec j (y := 5#usize) (by decide)
-  obtain ⟨c, hc, ec⟩ := WP.spec_imp_exists (UScalar.rem_spec j (y := 5#usize) (by decide))
-  simp only [hr, hc, getWord s j r c lt er ec, bind_tc_ok, lift]
+  obtain ⟨c, hc, ec⟩ := spec_imp_exists (UScalar.rem_spec j (y := 5#usize) (by decide))
+  simp only [hr, hc, getWord s j r c lt er ec, bind_ok, lift]
   let lo := Usize.wrapping_sub (Usize.wrapping_add off len) k
   let stop := Usize.wrapping_add lo k
   have mx := sliceBound dst
   have endp := wrapAdd off len (by omega)
   have hlo : lo.val = off.val + 8*j.val := by
-    change ((Usize.wrapping_add off len).bv - k.bv).toNat = _
-    rw [BitVec.toNat_sub_of_le (by exact (show k.val ≤ (Usize.wrapping_add off len).val by omega))]
+    unfold lo
+    unfold Usize.wrapping_sub UScalar.wrapping_sub
+    change (BitVec.sub (Usize.wrapping_add off len).bv k.bv).toNat = _
+    erw [BitVec.toNat_sub_of_le (by exact (show k.val ≤ (Usize.wrapping_add off len).val by omega))]
     change (Usize.wrapping_add off len).val - k.val = _
     omega
   have hstop : stop.val = off.val + len.val := by unfold stop; rw [wrapAdd _ _ (by omega)]; omega
@@ -171,11 +173,11 @@ theorem storeBlock (s : Models.Gaudi.State) (dst : Equivalence.Statements.ByteSl
   step as ⟨v,hv⟩
   · change t.length = stop.val - lo.val at ls
     omega
-  rw [hback, hv]
+  rw [hback, hv, Slice.setSlice!_val]
   change (d.val.setSlice! lo.val u.val).length = _ ∧ (d.val.setSlice! lo.val u.val).take _ = _
   change u.val.length = k.val at lu
   have he : u.val = ((output len.val s).toList.map byte).drop (8*j.val) := by
-    rw [hu, List.slice, List.drop_zero, Nat.sub_zero]
+    rw [hu, Array.val_to_slice, List.slice, List.drop_zero, Nat.sub_zero]
     rw [show k.val = len.val - 8*j.val by omega]
     exact endWord s j.val len.val lt (by omega) (by omega)
   rw [List.length_setSlice!, show off.val+len.val = lo.val+u.val.length by omega,

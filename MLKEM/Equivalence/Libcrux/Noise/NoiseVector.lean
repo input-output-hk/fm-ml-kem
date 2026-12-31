@@ -33,23 +33,23 @@ theorem sampleLoop (cbd : CBD B) (forward : Forward B R)
   unfold ind_cpa.sample_vector_cbd_then_ntt_loop
   apply forRange K _ inv _ _ (by intro j hj; omega)
   · rintro r y _ _ hn hy
-    simp only [ind_cpa.sample_vector_cbd_then_ntt_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.sample_vector_cbd_then_ntt_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     refine ⟨_, rfl, ?_⟩
     intro j
     simpa [nttv, noiseVec] using hy j j.isLt
   · intro r r' y lt _ hn hy
-    simp only [ind_cpa.sample_vector_cbd_then_ntt_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.sample_vector_cbd_then_ntt_loop.body, hn, bind_ok]
     step as ⟨a, ha⟩
     let j : Fin K.val := ⟨r.start.val, lt⟩
     change a = atIdx src j at ha
-    obtain ⟨x, eq, bx⟩ := cbd (prf eta1 sigma (start+j.val)) a.to_slice (by rw [ha]; exact hs j)
+    obtain ⟨x, eq, bx⟩ := cbd (prf eta1 sigma (start+j.val)) a.to_slice (by rw [ha, Array.val_to_slice]; exact hs j)
     obtain ⟨z, ret, hz⟩ := forward _ _ bx
-    simp only [lift, bind_tc_ok, eq]
+    simp only [lift, bind_ok, eq]
     step as ⟨v, hv⟩
     step as ⟨b, back, hb, hback⟩
     change b = atIdx v j at hb
     simp only [hv, atSet, j, if_true] at hb
-    simp only [hb, ret, bind_tc_ok, spec_ok, hback, hv]
+    simp only [hb, ret, bind_ok, spec_ok, hback, hv]
     refine ⟨_, rfl, ?_⟩
     intro i hi
     simp only [atSet]
@@ -91,14 +91,13 @@ theorem vector (cbd : CBD B) (forward : Forward B R) : NoiseSpec (VecRep R) := b
   obtain ⟨_, hd⟩ := wipeBatch dst
   refine ⟨x, ?_, hx⟩
   unfold ind_cpa.sample_vector_cbd_then_ntt
-  rw [clone, bind_tc_ok]
+  rw [clone, bind_ok]
   dsimp only
-  rw [inc, bind_tc_ok]
-  conv => lhs; whnf
+  rw [inc, bind_ok, uncurry_apply_pair]
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.PRFxN
     (config p).randomSize src = .ok dst at prfs
   rw [prfs]
-  simp only [eq, bind_tc_ok, hs, hd, rankEq]
+  simp only [eq, bind_ok, hs, hd, rankEq]
 
 theorem keygen {T : KeyGeneration.Relation} (cbd : CBD B) (forward : Forward B R)
     (mul : ComputeSpec (VecRep R) T) (ser : SerializeSpec (VecRep R) T) : Keygen :=

@@ -17,10 +17,10 @@ theorem readSecretRing (b : PKVec) (i : Nat) (hi : i < kvec) (s : Slice U8)
     (hs : s.val.length = 384) (hr : Reads b (384*i) s) :
     serialize.deserialize_to_uncompressed_ring_element ops s ⦃ r => RawRing b i r ⦄ := by
   unfold serialize.deserialize_to_uncompressed_ring_element
-  rw [zero, bind_tc_ok]
+  rw [zero, bind_ok]
   step with makeChunks s 24#usize (by scalar_tac) as ⟨u, hu⟩
   simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default, bind_tc_ok]
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   let f : Usize → Slice U8 → Enum Chunks → RE → Result (EnumFlow Chunks RE) :=
     (fun j bytes r x => do
       let v ← ops.deserialize_12 bytes
@@ -59,7 +59,7 @@ theorem readSecret (s : PKVec) (initial : KeyGeneration.Rings) :
     ind_cpa.deserialize_vector ops (pack s (config p).size).to_slice initial
       ⦃ r => SecretRep s r ⦄ := by
   let src := (pack s (config p).size).to_slice
-  have layout : src.val = s.toList.map byte := rfl
+  have layout : src.val = s.toList.map byte := by simp [src, pack]
   have len : src.val.length = 384*kvec := by simp [layout]
   have read : Reads s 0 src := by
     intro i hi
@@ -72,10 +72,10 @@ theorem readSecret (s : PKVec) (initial : KeyGeneration.Rings) :
   apply Matrix.forRange K _ (fun n (x : KeyGeneration.Rings) => Filled (RawRing s) n x.val)
     _ _ (by intro i hi; omega)
   · intro r y _ _ hn h
-    simp only [ind_cpa.deserialize_vector_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.deserialize_vector_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun i hi => h i (by rw [rankEq]; exact hi)⟩
   · intro r r' y lt _ hn h
-    simp only [ind_cpa.deserialize_vector_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.deserialize_vector_loop.body, hn, bind_ok, uncurry_apply_pair]
     have hi : r.start.val < kvec := by rw [← rankEq]; exact lt
     have size := (config p).size
     step with bytesPer as ⟨w, hw⟩
@@ -109,7 +109,7 @@ theorem fromUnpacked (correct : UnpackedSpec) : DecryptSpec := by
         K (portable p).ctSize sizes.c1 sizes.u sizes.v ops) () = .ok emptyRings := initError
   obtain ⟨a, eq, ok⟩ := spec_imp_exists (readSecret s emptyRings)
   unfold ind_cpa.decrypt
-  rw [init, bind_tc_ok, eq, bind_tc_ok]
+  rw [init, bind_ok, eq, bind_ok]
   exact correct s a ct ok
 
 end MLKEM.Equivalence.Libcrux.Decapsulation

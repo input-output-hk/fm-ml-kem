@@ -49,7 +49,7 @@ def success {α : Type} (r : Result α) (ok : ∃ v, r = .ok v) : α := Classica
 
 omit p [Keccak] in
 theorem success_eq {α : Type} {r : Result α} {v : α} (e : r = .ok v) (ok : ∃ v, r = .ok v) :
-    success r ok = v := Result.ok.inj ((Classical.choose_spec ok).symm.trans e)
+    success r ok = v := Result.ok_injective ((Classical.choose_spec ok).symm.trans e)
 
 def rust (h : HashAgreement) (t : MatrixTotal) : Operations where
   keygen d z := unpackPair (success ((portable p).keygen (packCoins d z))

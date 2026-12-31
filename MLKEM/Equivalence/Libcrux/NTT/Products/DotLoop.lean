@@ -48,7 +48,7 @@ theorem dotLoop (a b : PolyVec) (row x init : KeyGeneration.Rings)
   · rintro j hj r ⟨t,p⟩ ⟨cur,rest⟩
     have le : j.val < kvec := by rwa [← rankEq]
     have up := rank
-    simp only [addTerm, Matrix.readAt x j hj, Matrix.mutAt t i hi, bind_tc_ok]
+    simp only [addTerm, Matrix.readAt x j hj, Matrix.mutAt t i hi, bind_ok]
     step with product (canonical (ha ⟨j.val,hj⟩)) (hb ⟨j.val,hj⟩) (by decide) as ⟨u,hu⟩
     step with add K cur hu (by omega) as ⟨v,hv⟩
     refine ⟨_,rfl,?_,?_⟩

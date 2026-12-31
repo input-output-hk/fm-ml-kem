@@ -28,7 +28,7 @@ theorem write10 (s : Slice I16) (f : Nat → Nat) (hs : s.val.length = 4)
       Result.ok (⟨x.bv.sshiftRight 4⟩ : I16) := rfl
   have op6 (x : I16) : x >>> 2#i32 =
       Result.ok (⟨x.bv.sshiftRight 2⟩ : I16) := rfl
-  simp only [vector.portable.serialize.serialize_10_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.serialize_10_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),
@@ -68,7 +68,7 @@ theorem read10 (s : Slice U8) (f : Nat → Nat) (hs : s.val.length = 10)
       Result.ok (⟨x.bv <<< 2⟩ : I16) := rfl
   have op6 (x : I16) : x >>> 6#i32 =
       Result.ok (⟨x.bv.sshiftRight 6⟩ : I16) := rfl
-  simp only [vector.portable.serialize.deserialize_10_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.deserialize_10_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),
@@ -79,7 +79,9 @@ theorem read10 (s : Slice U8) (f : Nat → Nat) (hs : s.val.length = 10)
     readAt s 7#usize (by scalar_tac) _ (hf 7 (by decide)),
     readAt s 8#usize (by scalar_tac) _ (hf 8 (by decide)),
     readAt s 9#usize (by scalar_tac) _ (hf 9 (by decide)),
-    up, op0, op1, op2, op3, op4, op5, op6]
+    Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, up, op0, op1, op2, op3, op4, op5, op6, spec_ok]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals
     apply iEq

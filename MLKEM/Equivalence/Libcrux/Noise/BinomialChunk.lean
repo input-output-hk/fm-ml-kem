@@ -100,12 +100,12 @@ theorem process2_spec (xs : Bytes n) (k : Usize) (s : Slice U8) (r : Enum Chunks
     process2 k s r a ⦃ z => ∃ a', z = .cont (r, a') ∧ Prefix (delta xs 2) (8*(k.val+1)) a' ⦄ := by
   unfold process2
   step*
-  · rw [even_bits_post1, odd_bits_post1, andVal, andVal]
+  · rw [even_bits_post, odd_bits_post, andVal, andVal]
     have h₀ : (random_bits_as_u32.val &&& (1431655765#u32).val) ≤ 1431655765 := Nat.and_le_right
     have h₁ : (i13.val &&& (1431655765#u32).val) ≤ 1431655765 := Nat.and_le_right
     scalar_tac
   · have hc : coin_toss_outcomes.val = sum2 random_bits_as_u32.val := by
-      rw [coin_toss_outcomes_post, even_bits_post1, odd_bits_post1, andVal, andVal, i13_post1]
+      rw [coin_toss_outcomes_post, even_bits_post, odd_bits_post, andVal, andVal, i13_post]
       rfl
     let b := chunk xs (4*k.val)
     have lt (i) : b i < 256 := UInt8.toNat_lt _
@@ -114,18 +114,18 @@ theorem process2_spec (xs : Bytes n) (k : Usize) (s : Slice U8) (r : Enum Chunks
       exact base b (lt _)
     have y : Joined b 2 i5.val :=
       appendByte (t := i3) (v := i4) x (by decide) (lt 1) (by rw [i3_post]; exact getByte hs 1 (by omega) i2 i2_post)
-        i4_post1 i5_post1
+        i4_post i5_post
     have z : Joined b 3 i9.val :=
       appendByte (t := i7) (v := i8) y (by decide) (lt 2) (by rw [i7_post]; exact getByte hs 2 (by omega) i6 i6_post)
-        i8_post1 i9_post1
+        i8_post i9_post
     have w : Joined b 4 random_bits_as_u32.val :=
       appendByte (t := i11) (v := i12) z (by decide) (lt 3)
         (by rw [i11_post]; exact getByte hs 3 (by omega) i10 i10_post)
-        i12_post1 random_bits_as_u32_post1
+        i12_post random_bits_as_u32_post
     have it : iter2 = it2 0 := by
       cases iter2 with
       | mk u m =>
-        simp only at iter2_post1 iter2_post2
+        simp only at iter2_post iter2_post1
         subst u m
         rfl
     rw [it]
@@ -138,18 +138,18 @@ theorem process3_spec (xs : Bytes n) (k : Usize) (s : Slice U8) (r : Enum Chunks
     process3 k s r a ⦃ z => ∃ a', z = .cont (r, a') ∧ Prefix (delta xs 3) (4*(k.val+1)) a' ⦄ := by
   unfold process3
   step*
-  · rw [first_bits_post1, second_bits_post1, andVal, andVal]
+  · rw [first_bits_post, second_bits_post, andVal, andVal]
     have h₀ : (random_bits_as_u24.val &&& (2396745#u32).val) ≤ 2396745 := Nat.and_le_right
     have h₁ : (i9.val &&& (2396745#u32).val) ≤ 2396745 := Nat.and_le_right
     scalar_tac
-  · rw [i11_post, first_bits_post1, second_bits_post1, third_bits_post1, andVal, andVal, andVal]
+  · rw [i11_post, first_bits_post, second_bits_post, third_bits_post, andVal, andVal, andVal]
     have h₀ : (random_bits_as_u24.val &&& (2396745#u32).val) ≤ 2396745 := Nat.and_le_right
     have h₁ : (i9.val &&& (2396745#u32).val) ≤ 2396745 := Nat.and_le_right
     have h₂ : (i10.val &&& (2396745#u32).val) ≤ 2396745 := Nat.and_le_right
     scalar_tac
   · have hc : coin_toss_outcomes.val = sum3 random_bits_as_u24.val := by
-      rw [coin_toss_outcomes_post, i11_post, first_bits_post1, second_bits_post1,
-        third_bits_post1, andVal, andVal, andVal, i9_post1, i10_post1]
+      rw [coin_toss_outcomes_post, i11_post, first_bits_post, second_bits_post,
+        third_bits_post, andVal, andVal, andVal, i9_post, i10_post]
       rfl
     let b := chunk xs (3*k.val)
     have lt (i) : b i < 256 := UInt8.toNat_lt _
@@ -158,14 +158,14 @@ theorem process3_spec (xs : Bytes n) (k : Usize) (s : Slice U8) (r : Enum Chunks
       exact base b (lt _)
     have y : Joined b 2 i5.val :=
       appendByte (t := i3) (v := i4) x (by decide) (lt 1) (by rw [i3_post]; exact getByte hs 1 (by omega) i2 i2_post)
-        i4_post1 i5_post1
+        i4_post i5_post
     have z : Joined b 3 random_bits_as_u24.val :=
       appendByte (t := i7) (v := i8) y (by decide) (lt 2) (by rw [i7_post]; exact getByte hs 2 (by omega) i6 i6_post)
-        i8_post1 random_bits_as_u24_post1
+        i8_post random_bits_as_u24_post
     have it : iter2 = it3 0 := by
       cases iter2 with
       | mk u m =>
-        simp only at iter2_post1 iter2_post2
+        simp only at iter2_post iter2_post1
         subst u m
         rfl
     rw [it]

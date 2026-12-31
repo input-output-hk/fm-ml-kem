@@ -15,7 +15,7 @@ theorem sample2 (xs : Bytes (64*2)) (s : Slice U8) (hs : s.val = xs.toList.map b
     sampling.sample_from_binomial_distribution 2#usize ops s
       ⦃ r => Binomial.Centered 2 (samplePolyCBD 2 xs) r ⦄ := by
   have e : UScalar.cast .U32 2#usize = 2#u32 := by scalar_tac
-  simp only [sampling.sample_from_binomial_distribution, lift, bind_tc_ok, e]
+  simp only [sampling.sample_from_binomial_distribution, lift, bind_ok, e]
   exact Binomial.sample2Spec xs s hs
 
 theorem errorLoop (sigma : Seed) (src : Batch K 128#usize)
@@ -27,18 +27,18 @@ theorem errorLoop (sigma : Seed) (src : Batch K 128#usize)
   unfold ind_cpa.sample_ring_element_cbd_loop
   apply forRange K _ inv _ _ (by intro j hj; omega)
   · rintro r y _ _ hn hy
-    simp only [ind_cpa.sample_ring_element_cbd_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.sample_ring_element_cbd_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     refine ⟨_, rfl, ?_⟩
     intro j
     simpa [eta2, noiseVec] using hy j j.isLt
   · intro r r' y lt _ hn hy
-    simp only [ind_cpa.sample_ring_element_cbd_loop.body, hn, bind_tc_ok]
+    simp only [ind_cpa.sample_ring_element_cbd_loop.body, hn, bind_ok]
     step as ⟨a, ha⟩
     let j : Fin K.val := ⟨r.start.val, lt⟩
     change a = atIdx src j at ha
     obtain ⟨x, eq, bx⟩ := spec_imp_exists
-      (sample2 (prf 2 sigma (kvec+j.val)) a.to_slice (by rw [ha]; exact hs j))
-    simp only [lift, bind_tc_ok, eq]
+      (sample2 (prf 2 sigma (kvec+j.val)) a.to_slice (by rw [ha, Array.val_to_slice]; exact hs j))
+    simp only [lift, bind_ok, eq]
     step as ⟨v, hv⟩
     subst v
     refine ⟨_,rfl,?_⟩
@@ -64,14 +64,14 @@ theorem errors (h : HashAgreement) (sigma : Seed) :
   obtain ⟨_, hd⟩ := wipeBatch dst
   refine ⟨x, ?_, hx⟩
   unfold ind_cpa.sample_ring_element_cbd
-  rw [Noise.clone, bind_tc_ok]
+  rw [Noise.clone, bind_ok]
   dsimp only
-  rw [inc, bind_tc_ok]
-  conv => lhs; whnf
+  rw [inc, bind_ok]
+  rw [uncurry_apply_pair]
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.PRFxN
     128#usize src = .ok dst at prfs
   rw [prfs]
-  simp only [eq, bind_tc_ok, hs, hd, rankEq, two_mul]
+  simp only [eq, bind_ok, hs, hd, rankEq, two_mul]
 
 theorem lastError (h : HashAgreement) (sigma : Seed) :
     ∃ (a : PrfSeed) (b : Buffer 128#usize) (x : RE), Array.update (prfInput sigma) 32#usize (byte (2*kvec).toUInt8) = .ok a ∧
@@ -80,7 +80,8 @@ theorem lastError (h : HashAgreement) (sigma : Seed) :
       Binomial.Centered 2 (noise eta2 sigma (2*kvec)) x := by
   let a := (prfInput sigma).set 32#usize (byte (2*kvec).toUInt8)
   have read : readBytes a.to_slice = sigma.toList ++ [(2*kvec).toUInt8] := by
-    change a.val.map _ = _
+    unfold readBytes
+    rw [Array.val_to_slice]
     have eq : a.val = (sigma.toList ++ [(2*kvec).toUInt8]).map byte := by
       simp [a, Array.set_val_eq, prfInput, List.set_append_right]
     rw [eq, List.map_map]
@@ -93,10 +94,10 @@ theorem lastError (h : HashAgreement) (sigma : Seed) :
     have dst : s.val.length = 64*2 := by rw [hs, Array.repeat_val, List.length_replicate]; rfl
     rw [read, dst] at bytes
     have sizeEq : out.val.length = (128#usize).val := by rw [bytes, List.length_map, Vector.length_toList]; rfl
-    simp only [eq, bind_tc_ok, spec_ok, hb]
-    simpa only [BytesFor, Array.from_slice, dif_pos sizeEq, prf] using bytes
+    simp only [eq, bind_ok, spec_ok, hb]
+    simpa only [BytesFor, Array.from_slice, dite_eq_left sizeEq, Array.from_val, prf] using bytes
   obtain ⟨b,eq,bytes⟩ := spec_imp_exists pr
-  obtain ⟨x,ret,hx⟩ := spec_imp_exists (sample2 (prf 2 sigma (2*kvec)) b.to_slice bytes)
+  obtain ⟨x,ret,hx⟩ := spec_imp_exists (sample2 (prf 2 sigma (2*kvec)) b.to_slice (by rw [Array.val_to_slice]; exact bytes))
   exact ⟨a,b,x,Matrix.updateAt _ _ (by decide) _,eq,ret,hx⟩
 
 end MLKEM.Equivalence.Libcrux.Cipher

@@ -19,7 +19,7 @@ check_revision() {
         exit 1
     fi
 }
-check_revision "$aeneas_dir" 74a460a2f80ecea481bbdf1a08f881633c3bb097
-check_revision "$charon_dir" a1d989057b50b0429ccd96c5b4c4428b9b218b21
+check_revision "$aeneas_dir" e70d34ee2348bcac07f69e6ae5b0c874781d2965
+check_revision "$charon_dir" bea3fcc27f625ee05ffe2a1acd1d761e8d2f32b9
 check_revision libcrux 5669b5db513996f66559c02ce943b7c7873f1fb2
 bash extraction/generate.sh "$charon" "$aeneas" "$work"

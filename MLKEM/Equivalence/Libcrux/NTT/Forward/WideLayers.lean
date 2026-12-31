@@ -21,14 +21,14 @@ theorem wideLoop (h : Layer n (16*s) f g) (bound : m+3328 ≤ 32767)
   · rintro r ⟨t, y⟩ _ _ hn ⟨ht, hy⟩
     change t.val+1 = n+rounds.val at ht
     rw [hr, size] at hy
-    simp only [ntt.ntt_at_layer_4_plus_loop0.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_4_plus_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, by dsimp; omega, rowsEnd hy⟩
   · rintro r r' ⟨t, y⟩ lt _ hn ⟨ht, hy⟩
     change t.val+1 = n+r.start.val at ht
     have hi : r.start.val < n := by omega
     have endIdx := Nat.mul_le_mul_left (2*s) hi
     rw [Nat.mul_succ, size] at endIdx
-    simp only [ntt.ntt_at_layer_4_plus_loop0.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_4_plus_loop0.body, hn, bind_ok]
     step as ⟨z', hz'⟩
     have e : r.start.val * stepSize.val = 8*(2*s*r.start.val) := by rw [hs]; ring
     step as ⟨i, hi'⟩

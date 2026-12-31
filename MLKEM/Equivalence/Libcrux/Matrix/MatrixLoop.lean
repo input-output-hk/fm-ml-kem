@@ -38,7 +38,7 @@ theorem advanceStep {rel : KS → State → Prop} (hk : Valid k) (link : Linked 
       (fun i => ⟨_, (ready i).2, by rw [show 8*7 = 56 by decide, scanBlock]; rfl⟩))
   refine ⟨(c', v', st', d'), ?_, hout, fun i => (ready i).1⟩
   unfold body sampling.sample_from_xof_loop.body
-  rw [if_neg stop, eq, bind_tc_ok]
+  rw [if_neg stop, eq, bind_ok]
   change (sampling.sample_from_uniform_distribution_next ops rand c v >>= fun r =>
     Result.ok (ControlFlow.cont (β := Buffers k) (r.2.1, r.2.2, st', r.1))) = _
   rw [ret, bind_tc_ok]
@@ -121,36 +121,38 @@ theorem success {rel : KS → State → Prop} (hk : Valid k) (link : Linked rel)
     ∃ a, loop body m = .ok a ∧ Outputs (answer p) FlatOk a := by
   induction n generalizing p m with
   | zero =>
-    rw [loop.eq_1, doneStep p m h done]
+    rw [loop.eq_1, doneStep p m h done, bind_ok]
     exact ⟨_, rfl, finished p m h done⟩
   | succ n ih =>
     rw [loop.eq_1]
     by_cases full : Full p.2
-    · rw [doneStep p m h full]
+    · rw [doneStep p m h full, bind_ok]
       exact ⟨_, rfl, finished p m h full⟩
     obtain ⟨m', eq, hm⟩ := advanceStep hk link p m h full
-    rw [eq, ← unchanged p]
+    rw [eq, bind_ok, ← unchanged p]
     rw [Function.iterate_succ_apply] at done
     exact ih _ _ hm done
 
 def Bad (rel : KS → State → Prop) (m : Machine k) :=
   ∃ p, matchesFeed rel p m ∧ ∃ i, answer p i = none
 
+unseal Aeneas.Std.Result in
 theorem divergence {rel : KS → State → Prop} (hk : Valid k) (link : Linked rel) :
     ∀ m : Machine k, Bad rel m → loop body m = .div := by
   apply loop.fixpoint_induct body (fun f => ∀ m : Machine k, Bad rel m → f m = .div)
   · refine Lean.Order.admissible_pi_apply (β := fun _ : Machine k => Result (Buffers k))
       (fun m r => Bad rel m → r = .div) ?_
-    intro m
-    exact Lean.Order.admissible_flatOrder (b := (Result.div : Result (Buffers k)))
-      (fun r => Bad rel m → r = .div) (fun _ => rfl)
+    intro m c hc closed bad
+    have le := Lean.Order.csup_le hc (x := (Result.div : Result (Buffers k)))
+      (fun x hx => Lean.Order.PartialOrder.rel_of_eq (closed x hx bad))
+    exact Aeneas.Data.Coinductive.ITree.le_div_is_div (E := RustEffect) (R := Buffers k) (Lean.Order.CCPO.csup hc) le
   · rintro f ih m ⟨p, h, i, hi⟩
     have more : ¬Full p.2 := by
       intro done
       rw [answer, FIPS203.fillPoly.eq_1, dif_pos (done i)] at hi
       contradiction
     obtain ⟨m', eq, hm⟩ := advanceStep hk link p m h more
-    simp only [eq]
+    simp only [eq, bind_ok]
     exact ih m' ⟨_, hm, i, by rw [unchanged, hi]⟩
 
 def Sim {X : Type} (f : Fin k.val → Option Poly) (P : Poly → X → Prop)

@@ -16,9 +16,12 @@ theorem hash512 (h : HashAgreement) (src : Slice U8) (k : Usize) :
   have len : out.val.length = (64#usize).val := by
     rw [bytes, List.length_map, Vector.length_toList]
     scalar_tac
-  change (Models.Libcrux.libcrux_sha3.portable.sha512 buf.to_slice src >>= fun s => Result.ok (buf.from_slice s)) = _
-  rw [eq, bind_tc_ok, Array.from_slice, dif_pos len]
-  exact congrArg Result.ok (Subtype.ext bytes)
+  change hash_functions.portable.G src = _
+  simp only [hash_functions.portable.G, lift, Array.to_slice_mut, bind_ok, uncurry_apply_pair]
+  rw [eq, bind_ok]
+  apply congrArg Result.ok
+  apply Aeneas.Std.Array.ext
+  rw [Array.from_slice_val _ _ len, bytes, pack, Array.from_val]
 
 variable [p : Params]
 
@@ -38,10 +41,9 @@ theorem derive (h : HashAgreement) (d : Seed) :
     rcases p with ⟨_ | _ | _⟩ <;> simp [config, kvec, byte, UScalar.cast]
   have input : readBytes s2 = d.toList ++ [kvec.toUInt8] := by
     have hs : s2.val = (d.toList ++ [kvec.toUInt8]).map byte := by
-      rw [s2_post]
-      change seed2.val = _
-      rw [seed2_post, Array.set_val_eq, s_post3, s1_post, hi, Array.repeat_val]
-      change ((List.replicate _ _).setSlice! 0 (d.toList.map byte)).set _ _ = _
+      rw [s2_post, Array.val_to_slice]
+      rw [seed2_post, Array.set_val_eq, s_post2, s1_post, hi, Array.repeat_val]
+      rw [Array.val_to_slice, packSeed, pack, Array.from_val]
       simp [List.setSlice!, List.set_append_right]
     unfold readBytes
     rw [hs, List.map_map]
@@ -49,7 +51,7 @@ theorem derive (h : HashAgreement) (d : Seed) :
   have g : hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.G
       (config p).rank s2 = .ok (pack (Keccak.sha3_512 (readBytes s2)) (by scalar_tac)) :=
     hash512 h s2 (config p).rank
-  rw [g, input, bind_tc_ok]
+  rw [g, input, bind_ok]
   step with wipe
 
 omit p [Keccak] in
@@ -68,7 +70,7 @@ theorem splitDigest (digest : Bytes 64) :
   unfold core.slice.Slice.split_at
   rw [dif_pos (by rw [Array.length_to_slice]; simp)]
   apply congrArg Result.ok
-  apply Prod.ext <;> apply Subtype.ext <;>
+  apply Prod.ext <;> apply Slice.ext <;>
     simp [packSeed, pack, Array.to_slice, List.splitAt_eq, hx]
 
 
@@ -78,7 +80,7 @@ theorem splitSeeds (h : HashAgreement) (d : Seed) :
       let s ← lift (Array.to_slice buf)
       core.slice.Slice.split_at s 32#usize) =
     .ok ((packSeed (gCoinsDS d).1).to_slice, (packSeed (gCoinsDS d).2).to_slice) := by
-  rw [derive h d, bind_tc_ok]
+  rw [derive h d, bind_tc_ok, lift, bind_tc_ok]
   unfold gCoinsDS
   exact splitDigest _
 

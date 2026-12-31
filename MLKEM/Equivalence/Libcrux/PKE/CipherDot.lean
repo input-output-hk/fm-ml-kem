@@ -48,14 +48,14 @@ theorem dot {m : Nat} (hm : m ≤ 4095) {s u : PolyVec} {a b : Vec}
   unfold matrix.compute_message_loop
   refine Matrix.forRange K _ inv _ _ (Product.zero s u) ?_ ?_
   · intro r p _ _ hn h
-    simp only [matrix.compute_message_loop.body, hn, bind_tc_ok]
+    simp only [matrix.compute_message_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     unfold inv at h
     rw [Product.dotEnd] at h
     exact ⟨_,rfl,limit h⟩
   · rintro r r' ⟨sum,prod⟩ lt _ hn h
     have le : r.start.val < kvec := by rwa [← rankEq]
     have up := rank
-    simp only [matrix.compute_message_loop.body, hn, bind_tc_ok]
+    simp only [matrix.compute_message_loop.body, hn, bind_ok]
     step as ⟨x,hx⟩
     step as ⟨y,hy⟩
     have hx' : x = atIdx a ⟨r.start.val, lt⟩ := hx
@@ -74,11 +74,11 @@ theorem recover (b : PKVec) {s : Vec} (hs : Decapsulation.SecretRep b s)
     matrix.compute_message ops y s a ⦃ r => Binomial.Centered 1664
       (polyAdd v (polyNeg (invntt (nttDotp (decode12Vec b) u)))) r ⦄ := by
   unfold matrix.compute_message
-  rw [Portable.zero, bind_tc_ok]
+  rw [Portable.zero, bind_ok]
   step with dot (by decide) (raw b s hs) hu as ⟨w,p,hw⟩
   obtain ⟨clean, eq⟩ := KeyGeneration.wipePoly p
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops p = .ok clean at eq
-  rw [eq, bind_tc_ok]
+  rw [eq, bind_ok]
   step with Inverse.transform K _ w hw as ⟨t,ht⟩
   exact Inverse.subtract ht hv
 
@@ -90,14 +90,14 @@ theorem second {s u : PolyVec} {a b : Vec} (hs : Noise.VecRep Matrix.Rep s a)
   have canon : Noise.VecRep (Binomial.Centered 3328) s a := fun j => Product.canonical (hs j)
   have run := dot (by decide) canon hu
   unfold matrix.compute_ring_element_v
-  rw [Portable.zero, bind_tc_ok]
+  rw [Portable.zero, bind_ok]
   have same : matrix.compute_ring_element_v_loop ops ⟨0#usize,K⟩ a b zeroRE zeroRE =
       matrix.compute_message_loop ops ⟨0#usize,K⟩ a b zeroRE zeroRE := rfl
   rw [same]
   step with run as ⟨w,p,hw⟩
   obtain ⟨clean, eq⟩ := KeyGeneration.wipePoly p
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops p = .ok clean at eq
-  rw [eq, bind_tc_ok]
+  rw [eq, bind_ok]
   step with Inverse.transform K _ w hw as ⟨t,ht⟩
   exact Inverse.messageError ht he hm
 

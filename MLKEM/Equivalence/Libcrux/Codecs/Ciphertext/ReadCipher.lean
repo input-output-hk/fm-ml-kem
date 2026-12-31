@@ -20,7 +20,7 @@ theorem dispatchV : ReadPoly dv (serialize.deserialize_then_decompress_ring_elem
   have v4 : UScalar.cast .U32 4#usize = 4#u32 := by scalar_tac
   have v5 : UScalar.cast .U32 5#usize = 5#u32 := by scalar_tac
   rcases p with ⟨_ | _ | _⟩ <;> intro s f len h <;>
-    simp only [serialize.deserialize_then_decompress_ring_element_v,sizes,lift,bind_tc_ok,v4,v5]
+    simp only [serialize.deserialize_then_decompress_ring_element_v,sizes,lift,bind_ok,v4,v5]
   · exact decode4 s f len h
   · exact decode4 s f len h
   · exact decode5 s f len h
@@ -29,7 +29,7 @@ theorem dispatchU : ReadPoly du (serialize.deserialize_then_decompress_ring_elem
   have v10 : UScalar.cast .U32 10#usize = 10#u32 := by scalar_tac
   have v11 : UScalar.cast .U32 11#usize = 11#u32 := by scalar_tac
   rcases p with ⟨_ | _ | _⟩ <;> intro s f len h <;>
-    simp only [serialize.deserialize_then_decompress_ring_element_u,sizes,lift,bind_tc_ok,v10,v11]
+    simp only [serialize.deserialize_then_decompress_ring_element_u,sizes,lift,bind_ok,v10,v11]
   · exact decode10 s f len h
   · exact decode10 s f len h
   · exact decode11 s f len h
@@ -89,7 +89,7 @@ theorem chunksU (ct : Ciphertext) (w : Usize) (hw : 0 < w.val) (eq : w.val = 32*
     (u : Chunks) (h : remaining ((portable p).packCt ct).value.to_slice w hw 0 u) :
     remaining (Equivalence.Statements.pack ct.1 Cipher.lengthU.symm).to_slice w hw 0 u := by
   simp only [remaining,Nat.mul_zero,List.drop_zero,Equivalence.Statements.Portable.packCt,Equivalence.Statements.pack,
-    Array.to_slice,Vector.toList_append,List.map_append] at h ⊢
+    Array.val_to_slice,Array.from_val,Vector.toList_append,List.map_append] at h ⊢
   rw [h]
   apply shortTail hw _ _ kvec
   · simp [eq]
@@ -127,7 +127,7 @@ theorem vectorLoop (ct : Ciphertext) (w : Usize) (hw : 0 < w.val) (eq : w.val = 
   unfold ind_cpa.deserialize_then_decompress_u_loop
   rw [body]
   apply spec_mono (chunksBy (source ct.1) 0 K.val (by rw [rankEq]; exact rank.trans (by decide))
-    s w hw len (sourceReads _ _ rfl) u (chunksU ct w hw eq u h) inv KeyGeneration.emptyRings
+    s w hw len (sourceReads _ _ (by simp [s, Equivalence.Statements.pack])) u (chunksU ct w hw eq u h) inv KeyGeneration.emptyRings
     (by intro j hj;omega) readOne ?_)
   · intro y hy j
     exact hy j j.isLt
@@ -138,7 +138,7 @@ theorem vectorLoop (ct : Ciphertext) (w : Usize) (hw : 0 < w.val) (eq : w.val = 
     (by intro j hj; rw [Nat.zero_add]; exact ht _ hj)
   unfold readOne
   step with read as ⟨a,ha⟩
-  simp only [Matrix.updateAt x i hi, Matrix.mutAt (x.set i a) i hi, bind_tc_ok,
+  simp only [Matrix.updateAt x i hi, Matrix.mutAt (x.set i a) i hi, bind_ok,
     Matrix.atSet,if_true]
   step with Transform.vectorU sizes.u _ a ha as ⟨v,hv⟩
   refine ⟨_,rfl,?_⟩
@@ -159,8 +159,8 @@ theorem readU (ct : Ciphertext) : ∃ x,
         K (portable p).ctSize sizes.u ops) () = .ok KeyGeneration.emptyRings := KeyGeneration.initError
   apply spec_imp_exists
   unfold ind_cpa.deserialize_then_decompress_u constants.COEFFICIENTS_IN_RING_ELEMENT
-  rw [init,bind_tc_ok]
-  simp only [lift,bind_tc_ok]
+  rw [init,bind_ok]
+  simp only [lift,bind_ok]
   have hw := width
   have widths' := widths
   have upper : sizes.u.val ≤ 11 := by omega
@@ -168,6 +168,8 @@ theorem readU (ct : Ciphertext) : ∃ x,
   step as ⟨w,he⟩
   have pos : 0 < w.val := by omega
   step with makeChunks _ w pos as ⟨u,hu⟩
+  simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   exact vectorLoop ct w pos (by omega) u hu
 
 theorem readers : Cipher.Readers := ⟨readU, readV⟩

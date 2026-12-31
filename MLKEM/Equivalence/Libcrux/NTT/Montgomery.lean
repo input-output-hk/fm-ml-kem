@@ -35,8 +35,12 @@ theorem montgomery (x : I32) (lo : -1073741824 ≤ x.val) (hi : x.val ≤ 107374
     vector.traits.FIELD_MODULUS vector.traits.INVERSE_OF_MODULUS_MOD_MONTGOMERY_R
   step with truncate x as ⟨i, hi'⟩
   step with widen i as ⟨j, hj⟩
-  have cast : Models.Libcrux.U32.Insts.Libcrux_secretsIntCastOps.as_i32 62209#u32 = .ok 62209#i32 := rfl
-  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok, cast]
+  have cast : Models.Libcrux.U32.Insts.Libcrux_secretsIntCastOps.as_i32 62209#u32 = .ok 62209#i32 := by
+    simp only [Models.Libcrux.U32.Insts.Libcrux_secretsIntCastOps.as_i32,
+      libcrux_secrets.traits.Declassify.Blanket.declassify,
+      libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
+    rfl
+  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_ok, cast]
   step as ⟨prod, hp⟩
   step with truncate prod as ⟨a, ha⟩
   step with widen a as ⟨b, hb⟩

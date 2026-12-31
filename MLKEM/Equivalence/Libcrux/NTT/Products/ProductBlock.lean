@@ -77,9 +77,9 @@ theorem block (ha : Block m (values f k) a) (hb : Block n (values g k) b) (bound
       ⦃ r => Block 2200 (values (scalePoly (basemul f g)) k) r ⦄ := by
   change vector.portable.ntt.ntt_multiply a b c0 c1 c2 c3 ⦃ _ ⦄
   have zero : vector.portable.vector_type.zero =
-      Result.ok (⟨Array.repeat 16#usize 0#i16⟩ : PV) := rfl
+      Result.ok (⟨Array.repeat 16#usize 0#i16⟩ : PV) := Portable.zeroVector
   simp only [vector.portable.ntt.ntt_multiply, zero,
-    libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok]
+    libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
   obtain ⟨z0, neg0⟩ := signed h0 (by omega)
   step with neg0 as ⟨d0, z1⟩
   obtain ⟨z2, neg1⟩ := signed h1 (by omega)

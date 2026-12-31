@@ -65,11 +65,18 @@ the compiled modules with Lean’s kernel.
 
 ### Check the EasyCrypt proof index
 
-After `lake build`, run `python3 scripts/check_fidelity.py`. This checks the
-Lean links in the [proof index](MLKEM/Security/Specification/Mapping.md)
-and applies Gaudi's pinned SHA-3 fidelity checker to the directly matched
-lemmas. To check the EasyCrypt source names and line numbers as CI does,
-use a checkout of the pinned revision.
+The [proof index](MLKEM/Security/Specification/Mapping.md) check uses the
+[fidelity analyzer from fm-sha3](https://github.com/dfirsov/fm-sha3/blob/e8f24ef9e5a7354bc1ad883f65a06f4f797fa42e/scripts/ec_fidelity.py).
+Check out the pinned analyzer and run the local Lean link and proof-style checks.
+
+```sh
+git clone --sparse --filter=blob:none https://github.com/dfirsov/fm-sha3.git .work/fm-sha3
+git -C .work/fm-sha3 sparse-checkout set scripts
+git -C .work/fm-sha3 checkout --detach e8f24ef9e5a7354bc1ad883f65a06f4f797fa42e
+python3 scripts/check_fidelity.py
+```
+
+To check the EasyCrypt source names and line numbers as CI does, also run
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/formosa-crypto/formosa-libjade.git .work/formosa-libjade

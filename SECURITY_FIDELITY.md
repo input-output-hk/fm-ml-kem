@@ -8,6 +8,12 @@ by scope. Lean gives them names and reserves them explicitly. A general
 proof translating every EasyCrypt adversary into a Lean module with
 fresh private names remains open.
 
+On Gaudí `5252fce` with Lean 4.37.1, the [security audit](GAUDI_PORT.md#security-statements-and-axioms)
+again found the same final statements and axiom sets. The six restriction
+sets and four Lean interface checks passed. EasyCrypt accepted both
+directions for the six public interfaces and seven counting oracle
+binders. The scope differences described below remain.
+
 See the [statement comparison](MLKEM/Security/Specification/README.md#statement-review-for-768-and-1024)
 for the expanded inequalities.
 
@@ -172,9 +178,10 @@ absolute rejection PRF gap and 2(2q + 2) / 2²⁵⁶.
 ## Reproduce the checks
 
 The Lean CI job checks the six sets and four interface properties after
-`lake build`. To run the same check locally, use
+`lake build`. To check the security specification alone, run
 
 ```sh
+lake build MLKEM.Security.Specification.Audit
 lake env lean tests/SecurityAdmissibility.lean
 ```
 
@@ -185,10 +192,10 @@ It requires EasyCrypt on `PATH` and the pinned libjade checkout.
 python3 tests/security_restrictions.py .work/formosa-libjade
 ```
 
-The Lean check took 24.67 s using cached imports. The six set equalities
+On Lean 4.37.1 the Lean check took 25.80 s using cached imports. The six set equalities
 and four interface results passed. All ten axiom reports contained only
 `propext`, `Classical.choice` and `Quot.sound`. The EasyCrypt check took
-9.42 s using one prover.
+11.40 s using one prover.
 
 The EasyCrypt test typechecks module applications against imported theories.
 The outer specification lists are compared as source text. The game behavior,

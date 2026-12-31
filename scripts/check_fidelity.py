@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the proof index and run the pinned Gaudi SHA-3 fidelity analysis on ML-KEM."""
+"""Check the proof index and run the pinned fm-sha3 fidelity analysis on ML-KEM."""
 
 import argparse
 from collections import Counter
@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "MLKEM/Security/Specification"
-GAUDI = ROOT / ".lake/packages/gaudis-crypt/scripts"
+SHA3 = ROOT / ".work/fm-sha3/scripts"
 REV = "519f154039dbc3af58d638c812843b274cce4552"
 BASE = f"https://github.com/formosa-crypto/formosa-libjade/blob/{REV}/proofs/mlkem/"
 THEORIES = {
@@ -96,9 +96,9 @@ def index(formosa):
 
 
 def check(rows):
-    if not (GAUDI / "ec_fidelity.py").is_file():
-        raise ValueError("Missing Gaudi checkout. Run lake build first.")
-    sys.path.insert(0, str(GAUDI))
+    if not (SHA3 / "ec_fidelity.py").is_file():
+        raise ValueError("Missing .work/fm-sha3/scripts/ec_fidelity.py. See VERIFICATION.md for the pinned checkout.")
+    sys.path.insert(0, str(SHA3))
     import ec_fidelity as sha3
 
     # Feed the analyzer its native index format without maintaining a second mapping.

@@ -11,8 +11,8 @@ open scoped Classical
 
 uu_variables
 
-noncomputable abbrev uuState : Finset VariableName :=
-  inversionVars ∪ (by ec_region H2BOWMod.crd) ∪ (by ec_region H2BOWMod.mf)
+noncomputable abbrev uuState : Finset VariableName := by
+  ec_region inversionVars, H2BOWMod.crd, H2BOWMod.mf
 
 noncomputable abbrev ttState : Finset VariableName := T.tightVars
 
@@ -21,7 +21,7 @@ noncomputable abbrev countState : Finset VariableName :=
     ec_region T.CO1.pk, T.CO1.sk, T.CO1.i, T.CO1.bad, T.CO1.queried, T.CO1.counter,
       T.CountO.c_h, T.CountO.c_cvo, T.CountO.c_pco)
 
-noncomputable abbrev corrState : Finset VariableName :=
-  countState ∪ (by ec_region T.RO.RO.m) ∪ (by ec_region T.RO.FRO.m)
+noncomputable abbrev corrState : Finset VariableName := by
+  ec_region countState, T.RO.RO.m, T.RO.FRO.m
 
 end MLKEM.Security.Specification.FO_UU

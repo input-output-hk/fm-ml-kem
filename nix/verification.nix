@@ -30,13 +30,14 @@ let
     cp ${../lakefile.toml} lakefile.toml
     cp ${../lean-toolchain} lean-toolchain
     cp ${../lake-manifest.json} lake-manifest.json
-    cp -R ${../lake} lake
     cp ${overrides} .lake/package-overrides.json
     ${lib.concatMapStringsSep "\n" (p: ''
       python3 -c 'import shutil; shutil.copytree("${source p}", ".lake/packages/${nameOf p}", symlinks=True)'
     '') (builtins.filter (p: p.type == "git") manifest.packages)}
     chmod -R u+w .lake
     lake --no-cache build Cache.Main
+    # Lean 4.37 needs the compiled module to interpret the cache CLI.
+    echo 'import Cache.Main' > RunCache.lean
   '';
 
   # Fetch only precompiled dependencies. Never put project proofs in the
@@ -44,11 +45,11 @@ let
   mathlibCache = pkgs.runCommand "mathlib-cache" (env // {
     nativeBuildInputs = env.nativeBuildInputs ++ [ pkgs.curl pkgs.cacert ];
     outputHashMode = "recursive";
-    outputHash = "sha256-Aqy6KLXhmCORIeRkTKsWSHuMpnw7QhG8/cMus55eGq4=";
+    outputHash = "sha256-xgbL8rDIMAkteqvCNe1EO1n5uLjPmNZmLbKgxpVJ3aY=";
   }) ''
     ${setup}
     export MATHLIB_CACHE_DIR="$out"
-    lake env lean --run .lake/packages/mathlib/Cache/Main.lean \
+    lake env lean --run RunCache.lean \
       --repo=leanprover-community/mathlib4 get- \
       Mathlib.Probability.Distributions.Uniform \
       Mathlib.Probability.ProbabilityMassFunction.Constructions \
@@ -61,7 +62,7 @@ let
   formalization = pkgs.runCommand "mlkem-formalization" env ''
     ${setup}
     export MATHLIB_CACHE_DIR=${mathlibCache}
-    lake env lean --run .lake/packages/mathlib/Cache/Main.lean unpack
+    lake env lean --run RunCache.lean unpack
     tar -xf ${aeneasRelease} -C .lake/packages/aeneas backends/lean/.lake/build
 
     # Compile the generated models together with the handwritten proofs.

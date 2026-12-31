@@ -126,7 +126,7 @@ theorem conclusion_fo_mlkem (mem : VariableAssignment) (qHK : ℤ)
   have sum : qHT + qHU = 2 * qHK := by rw [qt,qu,two_mul]
   rw [← sum]
   -- Preserve the entire caller region. B1x2 may use only part of it.
-  refine conclusion_cpa(B1x2, (Module.varset ((by ec_region A, RA) ∪ adapterGlobals)))
+  refine conclusion_cpa(B1x2, (Module.varset (by ec_region A, RA, adapterGlobals)))
     mem qh v0 p0 hc small ?_ ?_
   · -- EC: move => RO O;apply (countB1x2 RO O qHTHK qHUHK A_count) => //.
     intro H0 _ O0 _

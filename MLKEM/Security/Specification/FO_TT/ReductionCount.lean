@@ -24,6 +24,7 @@ declare module O <: RO.RO_T {-CountO.c_h, -CountO.c_cvo, -CountO.c_pco, -A,-Z, -
   -PKEROM.OW_PCVA.sk, -PKEROM.OW_PCVA.cc}
 
 variable [Countable ciphertext]
+set_option maxHeartbeats 450000 in
 theorem corr_red_count
     (A_count : PCVACount(A, Z)) :
     hoare[ A(CountH(H(CO1(O))),CountO(G2_O(CO1(O)))).find :

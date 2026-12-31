@@ -11,8 +11,9 @@ The flake runs two checks.
 - `extraction` compares the regenerated ML-KEM and SHA-3 models with the
   checked-in Lean sources.
 - `formalization` builds the project with the regenerated models, including all
-  three [axiom audits](MLKEM.lean). It runs the nested-oracle and Keccak tests,
-  then replays the compiled project modules with Lean’s kernel.
+  three [axiom audits](MLKEM.lean). It checks the [FIPS 203 interface](FIPS203.md),
+  runs the [30 ACVP smoke cases](FIPS203.md#nist-acvp-cases) and the nested-oracle
+  and Keccak tests, then replays the compiled project modules with Lean’s kernel.
 
 The first run downloads Lean, Rust, Aeneas and Charon. Nix uses
 [lake-manifest.json](lake-manifest.json) and [package hashes](nix/lake-hashes.json)
@@ -44,11 +45,16 @@ To regenerate the Lean models separately, see the
 After `lake build`, run these commands from the repository root with Python 3 installed.
 
 ```sh
+lake env lean tests/FIPS203Audit.lean
 lake env lean tests/SecurityAdmissibility.lean
 lake env lean tests/Lossless.lean
 python3 tests/keccak.py
-LEAN_NUM_THREADS=2 lake env leanchecker -v MLKEM
+LEAN_NUM_THREADS=2 lake env leanchecker -v FIPS203 MLKEM
 ```
+
+The [FIPS 203 audit](tests/FIPS203Audit.lean) checks the compiled imports, axioms,
+parameter sets and byte lengths. See the [specification guide](FIPS203.md) for
+the correspondence with the standard and the vector tests.
 
 The [admissibility test](tests/SecurityAdmissibility.lean) checks six sets of
 reserved variables and four properties of the adversary interface.
@@ -98,6 +104,11 @@ for the scope differences the test expects.
 
 ## Results
 
+[`MLKEM.Equivalence.rustFIPS203`](MLKEM/Equivalence/Concrete.lean) connects
+the extracted Rust functions directly to the [FIPS 203 byte interface](FIPS203/Bytes.lean).
+Its [statement](MLKEM/Equivalence/Libcrux/FIPS203.lean) covers all fixed-length
+inputs, with the validators stated separately.
+
 **Lean proves all 15 equivalences** in [Complete.lean](MLKEM/Equivalence/Complete.lean).
 The theorem `MLKEM.Equivalence.allVariants` covers key generation, encapsulation,
 decapsulation and both validators for ML-KEM-512, 768 and 1024. It connects
@@ -132,7 +143,7 @@ trace the reductions through the repository.
 
 | Layer | Where to start |
 | --- | --- |
-| [Models](MLKEM/Models/) | Compare the [Gaudi procedures](MLKEM/Models/Gaudi/MLKEM.lean), [functional specification](MLKEM/Models/Functional/MLKEM.lean) and [portable libcrux extraction](MLKEM/Models/Libcrux/Portable.lean). |
+| [Models](MLKEM/Models/) | Compare the [Gaudi procedures](MLKEM/Models/Gaudi/MLKEM.lean), [functional specification](FIPS203/MLKEM.lean) and [portable libcrux extraction](MLKEM/Models/Libcrux/Portable.lean). |
 | [Equivalence](MLKEM/Equivalence/) | Read the [agreement statements](MLKEM/Equivalence/Statements.lean) and [proof for all three variants](MLKEM/Equivalence/Complete.lean). |
 | [Specification security](MLKEM/Security/Specification/) | Inspect the [ML-KEM-768](MLKEM/Security/Specification/Security768.lean) and [ML-KEM-1024](MLKEM/Security/Specification/Security1024.lean) bounds alongside Formosa. |
 | [Libcrux security](MLKEM/Security/Libcrux/) | Start with the [expanded IND-CCA bounds](MLKEM/Security/Libcrux/RustSecurity.lean) for the extracted implementation. |
@@ -150,6 +161,7 @@ open MLKEM.Equivalence.Libcrux
 
 example : AllVariants := allVariants
 #print axioms allVariants
+#print axioms rustFIPS203
 #print axioms SHA3.hashAgreement
 #check @concreteAgreement params512
 #check @concreteAgreement params768

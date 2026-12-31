@@ -1,4 +1,4 @@
-{ pkgs, lean, extract, aeneasRelease }:
+{ pkgs, lean, extract, libcrux, aeneasRelease }:
 let
   inherit (pkgs) lib;
   manifest = lib.importJSON ../lake-manifest.json;
@@ -70,12 +70,16 @@ let
     chmod -R u+w MLKEM
     cp ${extract}/MLKEM/Models/Libcrux/*.lean MLKEM/Models/Libcrux/
     cp ${../MLKEM.lean} MLKEM.lean
+    cp -R ${../FIPS203} FIPS203
+    cp ${../FIPS203.lean} FIPS203.lean
     mkdir tests
     cp ${../tests}/* tests/
     lake --no-cache build
+    lake env lean tests/FIPS203Audit.lean
+    python3 tests/fips203_vectors.py ${libcrux}/crates/testing/kats/acvp/mlkem-1_1_0_43 --smoke --jobs 2
     lake env lean tests/Lossless.lean
     python3 tests/keccak.py
-    lake env leanchecker -v MLKEM
+    lake env leanchecker -v FIPS203 MLKEM
     touch "$out"
   '';
 in { inherit formalization; }

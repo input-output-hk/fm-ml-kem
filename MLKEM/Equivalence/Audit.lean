@@ -21,7 +21,7 @@ run_cmd do
       unless allowed.contains ax do
         throwError "Unexpected axiom {ax} in {decl}"
   for proof in #[``Libcrux.SHA3.keccakF_eq, ``Libcrux.SHA3.shake128_agreement, ``Libcrux.SHA3.hashAgreement,
-      ``concreteAgreement, ``allVariants, ``checkedEncapsulate, ``checkedDecapsulate, ``noFailure,
+      ``rustFIPS203, ``concreteAgreement, ``allVariants, ``checkedEncapsulate, ``checkedDecapsulate, ``noFailure,
       ``Equivalence.Statements.pairBijective] do
     for ax in ← Lean.collectAxioms proof do
       unless allowed.contains ax do

@@ -1,5 +1,5 @@
 import MLKEM.Security.Specification.FO_TT.Recovery.ChallengeGame
-import MLKEM.Security.Specification.Gaudi.UptoLeft
+import GaudisCrypt.Logic.ECCallUpto
 
 set_option ec.strict true
 namespace MLKEM.Security.Specification.FO_TT
@@ -58,9 +58,7 @@ theorem G2_G3 (mem : VariableAssignment)
   all_goals try (solve | islossless)
   -- EC: by move=> *; islossless. Keep the read-only key and
   -- challenge explicitly, including on the executions after bad.
-  case left =>
-    upto_left_oracles
-    all_goals hoare_proc; stmt_inline*; hoare_auto
+  all_goals try (solve | hoare_proc; stmt_inline*; hoare_auto)
   all_goals phoare_conseq (by islossless) (by
     hoare_proc; stmt_inline*; hoare_auto <;> intros <;> grind only [FMap.mem_set])
 

@@ -17,7 +17,7 @@ theorem prhlProc_and_hoare_left {s t : ProcedureSignature}
   intro a b g f ⟨hA,hP⟩
   obtain ⟨μ, m₁, m₂, sat⟩ := h a b g f hA
   have hQ : μ.satisfies fun w => Q w.1.1 w.1.2 :=
-    GaudisCrypt.Lib.RO.Instantiate.coupling_satisfies_fst (B := fun r : s.ret × VariableAssignment => Q r.1 r.2)
+    Instantiate.coupling_satisfies_fst (B := fun r : s.ret × VariableAssignment => Q r.1 r.2)
       (by rw [m₁]; exact hl.satisfies hP)
   exact ⟨μ, m₁, m₂, fun w hw => ⟨sat w hw, hQ w hw⟩⟩
 
@@ -32,7 +32,7 @@ theorem prhlProc_and_hoare_right {s t : ProcedureSignature}
   intro a b g f ⟨hA,hP⟩
   obtain ⟨μ, m₁, m₂, sat⟩ := h a b g f hA
   have hQ : μ.satisfies fun w => Q w.2.1 w.2.2 :=
-    GaudisCrypt.Lib.RO.Instantiate.coupling_satisfies_snd (B := fun r : t.ret × VariableAssignment => Q r.1 r.2)
+    Instantiate.coupling_satisfies_snd (B := fun r : t.ret × VariableAssignment => Q r.1 r.2)
       (by rw [m₂]; exact hl.satisfies hP)
   exact ⟨μ, m₁, m₂, fun w hw => ⟨sat w hw, hQ w hw⟩⟩
 

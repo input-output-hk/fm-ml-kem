@@ -2,7 +2,23 @@
 
 ## Gaudí on Lean 4.37.1
 
-The current pin is [`5252fce`](https://github.com/dominique-unruh/gaudis-crypt/commit/5252fce51110bfca880b6edb20b48f03bcf9df6c).
+The current pin is [`eb598da1`](https://github.com/dominique-unruh/gaudis-crypt/commit/eb598da10e8178c911565c82689ebaeb978cac60).
+This revision fixes [the section binder issue](#an-unused-restricted-module-becomes-a-parameter-of-another-module).
+The original reproducer now gives `Wrapped : String → Adv →ₘ Adv` with
+the unrelated adversary in scope. Gaudí’s `equiv_call` also splits left
+oracle preservation into individual `left_keep` goals. This replaces
+the local `upto_left_oracles` tactic in five proofs and the manual split
+in `queryB_inv`.
+
+A clean project build at this pin took **773.05 seconds** on three CPUs
+with third-party dependencies cached. Lake rebuilt all 339 project modules,
+including both generated models, the equivalence proofs, the specification
+and Rust security proofs, and the three axiom audits. The timing excludes
+regenerating the models from Rust. Available memory stayed above 21 GiB
+at the one-second samples. The printed types and axiom lists of all 361
+audited declarations matched the results at `5252fce` byte for byte.
+
+The initial Lean 4.37.1 port used [`5252fce`](https://github.com/dominique-unruh/gaudis-crypt/commit/5252fce51110bfca880b6edb20b48f03bcf9df6c).
 Gaudí moved its Rust examples and the SHA-3 fidelity checker out of the
 framework. This removes the SymCrypt name collision. The libcrux proofs
 now use a [separate Aeneas dependency](#libcrux-on-lean-4371).
@@ -352,7 +368,7 @@ against the pinned Gaudí revision. No Gaudí files were changed.
 
 | Helper | Reason to retain it |
 | --- | --- |
-| [`upto_left_oracles`](MLKEM/Security/Specification/Gaudi/UptoLeft.lean) | In five up-to-bad proofs the left oracle must preserve state after bad. Gaudí closes constant conditions automatically and leaves the other cases quantified over oracle procedures. This helper splits the goal using Gaudí's own procedure decomposition. |
+| [`upto_left_oracles`](https://github.com/input-output-hk/fm-ml-kem/blob/3b8e554dc4041ef2daa93c192697e06e44477d67/MLKEM/Security/Specification/Gaudi/UptoLeft.lean) | In five up-to-bad proofs the left oracle must preserve state after bad. Gaudí closes constant conditions automatically and leaves the other cases quantified over oracle procedures. This helper splits the goal using Gaudí's own procedure decomposition. |
 | [`byequiv_bad`](MLKEM/Security/Specification/Gaudi/Events.lean) | Gaudí's `byequiv` accepts a one-sided probability inequality. The EasyCrypt games use an absolute difference. Applying the probability rule directly triggered the fidelity check in two mapped hops. |
 | [Two-premise `hoare_conseq`](MLKEM/Security/Specification/Gaudi/HoareAnd.lean) | Six proofs split the counter invariant from the adversary bound. Applying the conjunction rule by hand triggered the fidelity check in two mapped proofs. |
 

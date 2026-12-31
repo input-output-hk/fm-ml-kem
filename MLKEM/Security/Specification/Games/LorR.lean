@@ -85,7 +85,7 @@ theorem pr_AdvLR_AdvRndLR (L R : A) (m : VariableAssignment)
         rintro ⟨⟩ g rfl
         rfl
   -- EC: rewrite Pr [mu_not] Hll /#.
-  rw [split, AdvAbsVal.Pr_mu_not, Hll]
+  rw [split, Procedure.toReal_Pr_not, Hll]
   rw [← abs_of_pos (by norm_num : (0 : ℝ) < 2), ← abs_mul]
   congr 1
   ring

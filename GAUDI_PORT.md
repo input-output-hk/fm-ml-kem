@@ -1,8 +1,210 @@
 # Port to Gaudí glob-definition2
 
-## Update to Gaudí main
+## Gaudí on Lean 4.37.1
 
-The current pin is [`98ff6bf`](https://github.com/dominique-unruh/gaudis-crypt/commit/98ff6bf767f76813659c80beadb215a80d6e876d).
+The current pin is [`5252fce`](https://github.com/dominique-unruh/gaudis-crypt/commit/5252fce51110bfca880b6edb20b48f03bcf9df6c).
+Gaudí moved its Rust examples and the SHA-3 fidelity checker out of the
+framework. This removes the SymCrypt name collision. The libcrux proofs
+now need a separate Aeneas dependency.
+
+### Initial compatibility check at ML-KEM `3b8e554`
+
+With two CPUs and the Mathlib cache, `lake build` failed after 374.6 seconds.
+At least 16 GiB remained available at the five-second sampling points.
+The first failures in the import graph blocked the security audit.
+The [security port](#security-port) below resolves the first three.
+
+| Module | Failure | Result of an isolated check |
+| --- | --- | --- |
+| [HybridRight](MLKEM/Security/Specification/Probability/HybridRight.lean#L50) | `all_goals try assumption` times out even at 600,000 heartbeats. | The file passes at 450,000 when `all_goals assumption` follows the explicit oracle cases. |
+| [NTTProduct](MLKEM/Security/Specification/Algebra/NTTProduct.lean#L102) | `simp` reaches its recursion limit. | Rewriting with `QuadraticAlgebra.mk_eq_add_smul_omega` and `Algebra.smul_def` passes. |
+| [KeccakPermutation](MLKEM/Models/Gaudi/KeccakPermutation.lean#L30) | The rotation lemma uses a propositional conditional. | Rewriting with `ite_eq_left` and `ite_eq_right` before `omega` passes. |
+| [Externals](MLKEM/Models/Libcrux/Externals.lean#L1) | Lake cannot resolve `Aeneas`. | The previous backend and the precompiled library used by Nix target Lean 4.31.0. |
+
+The three proof checks used temporary copies with unchanged statements.
+The FIPS 203 audit and kernel replay, all 112 Keccak comparisons and the
+nested-oracle test passed. The interpreted ACVP runner prints a new
+`linter.concreteInstances` warning before its count, which the Python
+driver rejects. Suppressing that one linter at the command line let all
+270 cases pass in 85 seconds. Nix flake evaluation passed with
+`--no-build`. At this point the fidelity script still expected Gaudí's old
+`scripts/ec_fidelity.py`. Running the checker from `98ff6bf` separately
+against libjade `519f154` gave 91/91 clean judgments.
+
+### Security port
+
+The security audit has its own build target and does not import Aeneas.
+Run these commands from the repository root after installing the Mathlib cache.
+
+```sh
+lake build MLKEM.Security.Specification.Audit
+lake env lean tests/SecurityAdmissibility.lean
+lake env lean tests/Lossless.lean
+lake env leanchecker -v MLKEM.Security.Specification
+```
+
+The hybrid proof now discharges the explicit oracle cases before the
+remaining losslessness assumptions. In the ciphertext validity game,
+`grind only [FMap.domE]` uses the domain rule without saturating the context
+with unrelated instances. The MLWE decryption proof reduces the local
+bindings before rewriting the NTT product. The adapter still accepts an
+arbitrary upper bound `RA` on adversary state.
+
+Gaudí now accepts named regions in `ec_region`. Four UU definitions and six
+wrapper applications use the same left-associated unions as before.
+The three eager-oracle reductions in `CCAPre` still need their local
+declarations. Omitting them leaves three unsolved `Module.Declared` goals.
+The `DG1` declaration in `EagerBound` is also needed. Direct `fp_disjoint`
+still fails to distinguish `RO2.RO.m` from `RO1.RO.m` under a variable clone
+prefix. Removing the two `DKK` bounds in `ParametricCCA` leaves both
+lazy-oracle comparisons without a dischargeable disjointness proof.
+
+The MLWE separation proofs now use typed abbreviations for the CPA and
+correctness coin sets. Lean 4.37 rejects the union in the old parameterized
+notation during quotation checking. The seven trial proofs reuse
+`Formosa.noiseState`. The two coin sets and the four UU regions were also
+checked against their former expressions by reflexivity.
+
+### Security statements and axioms
+
+Against ML-KEM `3b8e554`, all 762 judgment expressions in the 185 files
+under `MLKEM/Security/Specification` are unchanged after removing comments.
+These comprise 675 probability expressions, 28 Hoare judgments, 53
+equivalences and six probabilistic Hoare judgments.
+
+For the Lean 4.31 comparison we used the saved Gaudí `98ff6bf` audit from
+before the FIPS 203 extraction. The only intervening edit under
+`MLKEM/Security` qualified `FIPS203.fillPoly.eq_1` in a proof.
+Of 316 printed types, 238 matched directly after whitespace normalization.
+The other 78 matched after accounting for the move from
+`MLKEM.Models.Gaudi` and `MLKEM.Models.Functional` to `FIPS203`.
+The same comparison passes for the printed definitions of `Secure`,
+`Premises`, `bound`, `Private`, `Applies`, `AdversaryState` and `parameters`.
+This compares printed expressions with proof terms hidden.
+
+The combined axiom set for these 316 declarations is unchanged at
+`propext`, `Quot.sound` and `Classical.choice`. The axiom sets match
+individually for 314, including the final 768 and 1024 security theorems.
+Two declarations now also depend on `Classical.choice`.
+
+* `Formosa.rounding` reaches `Nat.mul_mod_mul_left` through the ring
+  instance for `ZMod`.
+* `FIPS202.keccak` reaches `List.get?Internal` through the sponge output
+  lookup.
+
+Both paths reach `Nat.strongRecOn` and `WellFounded.fixF`. In a file
+without any project imports, `#print axioms WellFounded.fixF` reports no
+axioms on Lean 4.31.0 and `Classical.choice` on 4.37.1. The latter uses
+[`Classical.choice` to select the result of recursion](https://github.com/leanprover/lean4/blob/v4.37.1/src/lean/Init/WF.lean#L121-L124).
+Neither change adds a premise to a security theorem.
+
+### Security checks on Lean 4.37.1
+
+The [fidelity check](VERIFICATION.md#check-the-easycrypt-proof-index) now
+uses the analyzer from `dfirsov/fm-sha3` at `e8f24ef`. It found 123 direct
+matches, 12 related links, 91 of 91 clean judgments and 108 auxiliary
+theorems. Gaudí's tactic spelling check passed. The
+[adversary audit](SECURITY_FIDELITY.md) records the scope of the Lean
+and EasyCrypt checks.
+
+The following incremental runs used two CPUs and a one-second memory
+monitor with a 6 GiB cutoff. Lake accumulated duplicate import warnings
+in an earlier build and aborted with a stack overflow. Matching Gaudí's
+`allowNonModules` setting prevented those warnings from propagating.
+The successful 233-second run had at least 18.6 GiB available at each sample.
+During kernel replay the minimum was 8.7 GiB. The set of replayed modules
+exactly matched the 185 tracked specification files.
+
+| Check | Seconds |
+| --- | ---: |
+| Security audit after the Lake option change | 233.05 |
+| Security audit after reusing `noiseState` | 67.61 |
+| Print 316 signatures and axiom sets plus seven definitions | 2.63 |
+| Adversary admissibility | 25.80 |
+| Nested oracle calls | 3.70 |
+| EasyCrypt restriction checks | 11.40 |
+| Fidelity analyzer and source links | 0.04 |
+| Kernel replay of all 185 security specification modules | 151.96 |
+| Cached security audit | 1.68 |
+
+The full libcrux build, its Aeneas dependency and end-to-end Nix
+verification remain separate work.
+
+## An unused restricted module becomes a parameter of another module
+
+Reported as [Gaudí issue #3](https://github.com/dominique-unruh/gaudis-crypt/issues/3).
+
+On [Gaudí `5252fce`](https://github.com/dominique-unruh/gaudis-crypt/commit/5252fce51110bfca880b6edb20b48f03bcf9df6c) with Lean 4.37.1, declaring an adversary that cannot touch a counter changes the type of an unrelated wrapper that writes the counter. This broke an application of `H_bad_` in the [ML-KEM hybrid proof](https://github.com/input-output-hk/fm-ml-kem/blob/3b8e554dc4041ef2daa93c192697e06e44477d67/MLKEM/Security/Specification/FO_TT/Match/MatchHybrid.lean#L34).
+
+### Reproduction
+
+Save this as `Capture.lean` in a project using Gaudí and run
+`lake env lean -Dbackward.isDefEq.respectTransparency.types=false Capture.lean`.
+
+```lean
+import GaudisCrypt.Syntax.Theory
+import GaudisCrypt.Syntax.Syntax
+import GaudisCrypt.Logic.DeclareModule
+
+namespace Capture
+open GaudisCrypt
+
+moduletype Adv {
+  proc main () → Bool;
+}
+
+theory_params where
+  n : ℤ
+
+module_var Counter.c : ℤ
+
+section
+declare module HA <: Adv {-Counter.c}
+
+module Wrapped using (B : Adv) : Adv {
+  proc main () : Bool {
+    var b : Bool;
+    Counter.c <- 0;
+    b <- call B.main ();
+    return $b
+  };
+}
+end
+
+#check @Wrapped
+end Capture
+```
+
+### Expected and observed results
+
+`Wrapped` calls only `B.main` and writes `Counter.c`. Its type should be
+independent of `HA`. Removing only the `declare module HA` line gives the expected type.
+
+```lean
+Wrapped : String → Adv →ₘ Adv
+```
+
+With the declaration present, Lean prints
+
+```lean
+Wrapped : (cloneName : String) → (HA : Adv) →
+  [_gaudiParam0 : Module.Declared HA {Counter.c.globalVarName}] → Adv →ₘ Adv
+```
+
+This changes which argument a caller must supply. In ML-KEM the first argument
+of the wrapper was interpreted as the unrelated adversary, causing a type mismatch.
+
+The [section binder selection](https://github.com/dominique-unruh/gaudis-crypt/blob/5252fce51110bfca880b6edb20b48f03bcf9df6c/GaudisCrypt/Syntax/ModuleSyntax.lean#L545-L573)
+appears to include the restriction instance through the shared clone name,
+then include `HA` through the instance. Could the collector keep restrictions
+for adversaries actually used by the wrapper while omitting this one?
+
+In ML-KEM we moved `declare module HA` below the wrapper, immediately before
+the module that actually uses `HA`.
+
+## Update to Gaudí main on Lean 4.31.0
+
+The checks below used [`98ff6bf`](https://github.com/dominique-unruh/gaudis-crypt/commit/98ff6bf767f76813659c80beadb215a80d6e876d).
 The original port and its timings below refer to `c8be13d`. The update
 keeps Lean 4.31.0, libjade `519f154` and the local SymCrypt override.
 
@@ -185,7 +387,7 @@ adversary restrictions and oracle access through the IND-CCA reductions.
 The upstream SymCrypt package defines a Lake library named `MLKEM`. Lake
 therefore looks for each of this project's imports under both projects,
 including paths that do not exist in SymCrypt. Only Gaudí's Rust SHA-3
-examples need that package. The [local override](lake/symcrust/lakefile.toml)
+examples need that package. The [local override](https://github.com/input-output-hk/fm-ml-kem/blob/3b8e554dc4041ef2daa93c192697e06e44477d67/lake/symcrust/lakefile.toml)
 keeps the existing Lean module names and deliberately leaves those examples
 outside this build. The ML-KEM proof still uses the pinned Aeneas dependency.
 

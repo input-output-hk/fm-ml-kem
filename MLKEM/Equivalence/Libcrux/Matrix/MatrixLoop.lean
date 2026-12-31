@@ -56,10 +56,10 @@ theorem unchanged (p : Feed k) : answer (stepFeed p) = answer p := by
   funext i
   simp only [answer, stepFeed]
   by_cases h : 256 ≤ (p.2 i).length
-  · rw [Models.Functional.fillPoly.eq_1, dif_pos (by rw [List.length_append]; omega),
-      Models.Functional.fillPoly.eq_1, dif_pos h]
+  · rw [FIPS203.fillPoly.eq_1, dif_pos (by rw [List.length_append]; omega),
+      FIPS203.fillPoly.eq_1, dif_pos h]
     simp [List.take_append_of_le_length h]
-  · rw [Models.Functional.fillPoly.eq_1 (p.1 i), dif_neg h]
+  · rw [FIPS203.fillPoly.eq_1 (p.1 i), dif_neg h]
     rfl
 
 def eventual (s : State) (xs : List Coeff) (r : Option Poly) : Prop :=
@@ -67,7 +67,7 @@ def eventual (s : State) (xs : List Coeff) (r : Option Poly) : Prop :=
     p.1 i = s → p.2 i = xs → 256 ≤ ((stepFeed^[m] p).2 i).length
 
 theorem finite : ∀ s xs, eventual s xs (Models.Functional.fillPoly s xs) := by
-  apply Models.Functional.fillPoly.fixpoint_induct (fun f => ∀ s xs, eventual s xs (f s xs))
+  apply FIPS203.fillPoly.fixpoint_induct (fun f => ∀ s xs, eventual s xs (f s xs))
   · refine Lean.Order.admissible_pi_apply (β := fun _ : State => List Coeff → Option Poly)
       (fun s f => ∀ xs, eventual s xs (f xs)) ?_
     intro s
@@ -107,7 +107,7 @@ def Outputs {X : Type} (f : Fin k.val → Option Poly) (P : Poly → X → Prop)
 theorem finished {rel : KS → State → Prop} (p : Feed k) (m : Machine k)
     (h : matchesFeed rel p m) (done : Full p.2) : Outputs (answer p) FlatOk m.2.1 := by
   intro i
-  rw [answer, Models.Functional.fillPoly.eq_1, dif_pos (done i)]
+  rw [answer, FIPS203.fillPoly.eq_1, dif_pos (done i)]
   refine ⟨_, rfl, ?_⟩
   have hn := h.1.2.2 i
   have ⟨l, r⟩ := h.1.1 i
@@ -147,7 +147,7 @@ theorem divergence {rel : KS → State → Prop} (hk : Valid k) (link : Linked r
   · rintro f ih m ⟨p, h, i, hi⟩
     have more : ¬Full p.2 := by
       intro done
-      rw [answer, Models.Functional.fillPoly.eq_1, dif_pos (done i)] at hi
+      rw [answer, FIPS203.fillPoly.eq_1, dif_pos (done i)] at hi
       contradiction
     obtain ⟨m', eq, hm⟩ := advanceStep hk link p m h more
     simp only [eq]

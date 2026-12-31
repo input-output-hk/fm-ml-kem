@@ -29,6 +29,20 @@ jobs:
           use-mathlib-cache: true
       - name: Build proofs and check axiom dependencies
         run: lake build
+      - name: Check FIPS 203 imports, axioms and parameter sets
+        run: lake env lean tests/FIPS203Audit.lean
+      - name: Compile the Lean ACVP runner
+        run: lake build fips203-vectors
+      - name: Check out the ACVP samples from the pinned libcrux revision
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: celabshq/libcrux
+          ref: 5669b5db513996f66559c02ce943b7c7873f1fb2
+          path: .work/libcrux
+          persist-credentials: false
+          sparse-checkout: crates/testing/kats/acvp/mlkem-1_1_0_43
+      - name: Compare the Lean specification with all 270 ACVP cases
+        run: python3 tests/fips203_vectors.py .work/libcrux/crates/testing/kats/acvp/mlkem-1_1_0_43 --jobs 2 --native
       - name: Check out the EasyCrypt theories for the proof index
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -48,4 +62,4 @@ jobs:
       - name: Check Keccak against hashlib
         run: python3 tests/keccak.py
       - name: Replay project modules with the Lean kernel
-        run: lake env leanchecker -v MLKEM
+        run: lake env leanchecker -v FIPS203 MLKEM

@@ -36,7 +36,7 @@ def Returned (p : Poly) (c : State) (xs : List Coeff) (r : Option Poly) : Prop :
     ∃ t, programDenotation outer u = pure ((), t) ∧ t.globals = u.globals ∧ A.get t = p
 
 theorem done (p : Poly) : ∀ c ys, Returned p c ys (Models.Functional.fillPoly c ys) := by
-  apply Models.Functional.fillPoly.fixpoint_induct (fun f => ∀ c ys, Returned p c ys (f c ys))
+  apply FIPS203.fillPoly.fixpoint_induct (fun f => ∀ c ys, Returned p c ys (f c ys))
   · refine Lean.Order.admissible_pi_apply (β := fun _ : State => List Coeff → Option Poly)
       (fun c f => ∀ ys, Returned p c ys (f ys)) ?_
     intro c
@@ -74,7 +74,7 @@ theorem diverges (s : S) (xs : List Coeff) (ha : Acc s xs)
   apply forever (guardOf outer) (body outer)
     (fun u => ∃ ys, Acc u ys ∧ Models.Functional.fillPoly (C.get u) ys = none) _ s ⟨xs, ha, hn⟩
   rintro u ⟨ys, hu, eq⟩
-  rw [Models.Functional.fillPoly.eq_1] at eq
+  rw [FIPS203.fillPoly.eq_1] at eq
   split at eq
   · contradiction
   · obtain ⟨t, ht, _, hc, ha'⟩ := outerBody u ys hu

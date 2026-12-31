@@ -1,4 +1,5 @@
 import MLKEM.Equivalence.Complete
+import MLKEM.Equivalence.Libcrux.FIPS203
 import MLKEM.Equivalence.Libcrux.Keccak.KeccakSponge
 
 /-! Specialize all five equivalence targets to the executable FIPS 202 instance. -/
@@ -6,6 +7,11 @@ import MLKEM.Equivalence.Libcrux.Keccak.KeccakSponge
 namespace MLKEM.Equivalence
 open Models.Gaudi Statements Libcrux GaudisCrypt
 attribute [local instance] FIPS202.keccak
+
+/-- The extracted operations agree with the FIPS 203 byte interface for
+all three parameter sets, with the concrete SHA-3 and SHAKE proofs. -/
+theorem rustFIPS203 [Params] : RustFIPS203 :=
+  rustToPure.toFIPS203 Libcrux.SHA3.hashAgreement
 
 /-- All three parameter sets share the same proof, with the hash
 correspondences supplied by the portable SHA-3 extraction. -/

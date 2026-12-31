@@ -38,7 +38,7 @@
         '';
       };
       verification = import ./nix/verification.nix {
-        inherit pkgs lean extract;
+        inherit pkgs lean extract libcrux;
         aeneasRelease = tools.src;
       };
       cargoDeps = pkgs.rustPlatform.importCargoLock {

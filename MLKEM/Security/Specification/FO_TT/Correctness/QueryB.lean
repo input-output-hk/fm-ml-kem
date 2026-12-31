@@ -82,23 +82,16 @@ theorem queryB_inv (j : ℤ)
       · rename_i h _ _
         exact h.symm.tick)
   -- EC: (* propagate bad left *)
-  case left =>
-    intro sig n
-    cases n with
-    | succ n => nomatch n
-    | zero =>
-      intro w hw
-      change hoareProc _ (CO1(RO.RO.asRO).get).procedure _
-      simp only [Lens.pair]
-      hoare_proc; stmt_inline*; stmt_sp; stmt_if
-      all_goals stmt_if <;> hoare_auto <;> ec_prep
-      · rename_i h fresh _
-        rw [if_pos (mt (h.1.2.2 _).mpr fresh)]
-        exact h.record fresh _
-      · rename_i h seen _
-        rw [if_neg (not_not.mpr ((h.1.2.2 _).mp (not_not.mp seen)))]
-        exact h.tick
-      · exact After.tick (by assumption)
+  case left_keep =>
+    hoare_proc; stmt_inline*; stmt_sp; stmt_if
+    all_goals stmt_if <;> hoare_auto <;> ec_prep
+    · rename_i h fresh _
+      rw [if_pos (mt (h.1.2.2 _).mpr fresh)]
+      exact h.record fresh _
+    · rename_i h seen _
+      rw [if_neg (not_not.mpr ((h.1.2.2 _).mp (not_not.mp seen)))]
+      exact h.tick
+    · exact After.tick (by assumption)
 
 end
 end MLKEM.Security.Specification.FO_TT

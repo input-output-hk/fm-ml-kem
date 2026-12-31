@@ -48,7 +48,6 @@ theorem G1_G2_guess
   all_goals try (solve | phoare_proc; stmt_inline*; islossless)
   all_goals try (solve | phoare_conseq (by islossless) (by
     hoare_proc; stmt_inline*; hoare_auto))
-  upto_left_oracles
   all_goals hoare_proc; stmt_inline*; hoare_auto <;> intros <;> grind
 
 end

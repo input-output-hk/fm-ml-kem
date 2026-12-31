@@ -350,8 +350,8 @@ bounds. They have no numerical estimates here.
   [The paired decapsulation proof](FO_MLKEM/SameScheme.lean) uses the secret
   key from one state and the oracle map from the other.
   `G2_corr_key` separately proves that the adversary's callbacks preserve
-  the key and challenge. [UptoLeft](Gaudi/UptoLeft.lean) splits the preservation
-  obligations on the left of the up-to-bad call in `G2_G3`. Both games
+  the key and challenge. Gaudí’s `equiv_call` generates a `left_keep`
+  obligation for each left oracle in the up-to-bad call in `G2_G3`. Both games
   keep the same secret key and challenge even after the hidden message
   enters the map.
 * [Events](Gaudi/Events.lean), [MuMem](Probability/MuMem.lean) and

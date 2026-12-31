@@ -49,7 +49,6 @@ theorem G2_G3_failure
     hoare_proc; stmt_inline*; hoare_auto <;> ec_progress))
   all_goals try (solve | ec_progress)
   -- EC: + by move => *;proc;inline*;auto => />;smt(dkey_ll).
-  upto_left_oracles
   all_goals hoare_proc; stmt_inline*; hoare_auto <;> ec_progress
 
 end

@@ -10,7 +10,7 @@ backward.isDefEq.respectTransparency.types = false
 [[require]]
 name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "5252fce51110bfca880b6edb20b48f03bcf9df6c"
+rev = "eb598da10e8178c911565c82689ebaeb978cac60"
 
 [[require]]
 name = "aeneas"

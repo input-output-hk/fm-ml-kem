@@ -12,6 +12,12 @@ name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
 rev = "5252fce51110bfca880b6edb20b48f03bcf9df6c"
 
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas.git"
+rev = "5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91"
+subDir = "backends/lean"
+
 [[lean_lib]]
 name = "FIPS203"
 

@@ -42,8 +42,8 @@ theorem step2 (f : Nat → Int) (k : Usize) (hk : k.val < 32)
   have hn := next2 j hj
   have hi := idxVal j hj.le
   unfold sampling.sample_from_binomial_distribution_2_loop0_loop0.body
-  rw [hn, bind_tc_ok]
-  step as ⟨i, i_post1, _⟩
+  rw [hn, bind_ok]
+  step as ⟨i, i_post, _⟩
   step
   step
   step
@@ -52,10 +52,10 @@ theorem step2 (f : Nat → Int) (k : Usize) (hk : k.val < 32)
   step
   step
   step
-  have e1 := (congrArg IScalar.val outcome_1_post).trans (mask2 i i1 i1_post1)
-  have e2 := (congrArg IScalar.val outcome_2_post).trans (mask2 i3 i4 i4_post1)
+  have e1 := (congrArg IScalar.val outcome_1_post).trans (mask2 i i1 i1_post)
+  have e2 := (congrArg IScalar.val outcome_2_post).trans (mask2 i3 i4 i4_post)
   have off : offset.val = j := by
-    rw [hi, Nat.shiftRight_eq_div_pow] at i5_post1
+    rw [hi, Nat.shiftRight_eq_div_pow] at i5_post
     rw [offset_post, off2 _ (by omega)]
     omega
   step*
@@ -64,7 +64,7 @@ theorem step2 (f : Nat → Int) (k : Usize) (hk : k.val < 32)
   unfold Prefix
   rw [Array.set_val_eq]
   apply fill ha (by omega)
-  rw [eq, diff2, i6_post, e1, e2, i3_post1, i_post1, hc, i2_post, hi]
+  rw [eq, diff2, i6_post, e1, e2, i3_post, i_post, hc, i2_post, hi]
 
 theorem mask3 (x y : U32) (h : y.val = (x &&& 7#u32).val) :
     (UScalar.hcast .I16 y).val = ↑(x.val % 8) := by
@@ -106,8 +106,8 @@ theorem step3 (f : Nat → Int) (k : Usize) (hk : k.val < 64)
   have hn := next3 j hj
   have hi : (idx3 j).val = ↑(6*j) := posVal _ (by omega)
   unfold sampling.sample_from_binomial_distribution_3_loop0_loop0.body
-  rw [hn, bind_tc_ok]
-  step as ⟨i, i_post1, _⟩
+  rw [hn, bind_ok]
+  step as ⟨i, i_post, _⟩
   step
   step
   step
@@ -116,8 +116,8 @@ theorem step3 (f : Nat → Int) (k : Usize) (hk : k.val < 64)
   step
   step
   step
-  have e1 := (congrArg IScalar.val outcome_1_post).trans (mask3 i i1 i1_post1)
-  have e2 := (congrArg IScalar.val outcome_2_post).trans (mask3 i3 i4 i4_post1)
+  have e1 := (congrArg IScalar.val outcome_1_post).trans (mask3 i i1 i1_post)
+  have e2 := (congrArg IScalar.val outcome_2_post).trans (mask3 i3 i4 i4_post)
   have div : i5.val = (j : Int) := by
     rw [i5_post, hi]
     interval_cases j <;> decide
@@ -129,7 +129,7 @@ theorem step3 (f : Nat → Int) (k : Usize) (hk : k.val < 64)
   unfold Prefix
   rw [Array.set_val_eq]
   apply fill ha (by omega)
-  rw [eq, diff3, i6_post, e1, e2, i3_post1, i_post1, hc, i2_post, hi]
+  rw [eq, diff3, i6_post, e1, e2, i3_post, i_post, hc, i2_post, hi]
   rw [Int.toNat_natCast, show ((↑(6*j) : Int)+3).toNat = 6*j+3 by omega]
 
 theorem run {I : Type} (body : I → Data → Result (ControlFlow (I × Data) Data))
@@ -148,13 +148,13 @@ theorem run {I : Type} (body : I → Data → Result (ControlFlow (I × Data) Da
     have e : j = size := by omega
     subst j
     rw [loop.eq_1]
-    simp only [stop, spec_ok]
+    simp only [stop, bind_ok, spec_ok]
     exact hv
   | succ n ih =>
     intro j h v hv
     obtain ⟨_, ret, b, rfl, hb⟩ := spec_imp_exists (advance j (by omega) v hv)
     rw [loop.eq_1]
-    simp only [ret]
+    simp only [ret, bind_ok]
     apply ih (j+1) (by omega) b
     rwa [← Nat.add_assoc]
 
@@ -170,7 +170,7 @@ theorem inner2 (f : Nat → Int) (k : Usize) (hk : k.val < 32)
     (stop := by
       intro v
       unfold sampling.sample_from_binomial_distribution_2_loop0_loop0.body
-      rw [done2, bind_tc_ok]
+      rw [done2, bind_ok]
       rfl) a ha
 
 theorem inner3 (f : Nat → Int) (k : Usize) (hk : k.val < 64)
@@ -185,7 +185,7 @@ theorem inner3 (f : Nat → Int) (k : Usize) (hk : k.val < 64)
     (stop := by
       intro v
       unfold sampling.sample_from_binomial_distribution_3_loop0_loop0.body
-      rw [done3, bind_tc_ok]
+      rw [done3, bind_ok]
       rfl) a ha
 
 end MLKEM.Equivalence.Libcrux.Binomial

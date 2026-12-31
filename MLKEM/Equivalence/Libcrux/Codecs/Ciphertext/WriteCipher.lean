@@ -14,7 +14,7 @@ theorem emitV : WriteVPoly dv (serialize.compress_then_serialize_ring_element_v 
   have v4 : UScalar.cast .U32 4#usize = 4#u32 := by scalar_tac
   have v5 : UScalar.cast .U32 5#usize = 5#u32 := by scalar_tac
   rcases p with ⟨_ | _ | _⟩ <;> intro f x s hx hs <;>
-    simp only [serialize.compress_then_serialize_ring_element_v,sizes,lift,bind_tc_ok,v4,v5]
+    simp only [serialize.compress_then_serialize_ring_element_v,sizes,lift,bind_ok,v4,v5]
   · exact encode4 f x s hx hs
   · exact encode4 f x s hx hs
   · exact encode5 f x s hx hs
@@ -23,7 +23,7 @@ theorem emitU : WriteUPoly du (serialize.compress_then_serialize_ring_element_u 
   have v10 : UScalar.cast .U32 10#usize = 10#u32 := by scalar_tac
   have v11 : UScalar.cast .U32 11#usize = 11#u32 := by scalar_tac
   rcases p with ⟨_ | _ | _⟩ <;> intro f x hx <;>
-    simp only [serialize.compress_then_serialize_ring_element_u,sizes,lift,bind_tc_ok,v10,v11]
+    simp only [serialize.compress_then_serialize_ring_element_u,sizes,lift,bind_ok,v10,v11]
   · exact encode10 _ rfl f x hx
   · exact encode10 _ rfl f x hx
   · exact encode11 _ rfl f x hx
@@ -117,14 +117,12 @@ theorem advance (u : PolyVec) (i : Usize) (hi : i.val < kvec) (x : RE)
   have block := blockSize
   step as ⟨src,hsrc⟩
   step as ⟨out,hout⟩
-  · rw [ls,hstop,hlo,Nat.add_sub_cancel_left,hsrc]
+  · rw [ls,hstop,hlo,Nat.add_sub_cancel_left,hsrc, Slice.length, Array.val_to_slice]
     exact block.symm.trans a.property.symm
   refine ⟨_,rfl,?_,?_⟩
-  · rw [hback]
-    change (s.val.setSlice! lo.val out.val).length = _
-    rw [List.length_setSlice!,len]
+  · rw [hback, Slice.setSlice!_val, List.length_setSlice!,len]
   intro k hk
-  rw [hback,hout,hsrc,hlo]
+  rw [hback,hout,hsrc,hlo,Array.val_to_slice,Slice.setSlice!_val]
   have al : a.val.length = 32*du := a.property.trans block
   rw [Nat.mul_succ] at hk
   refine Message.extend (vecByte u) (32*du*i.val) s.val a.val (by omega) prev ?_ k (by omega)
@@ -157,7 +155,7 @@ theorem writeU (u : PolyVec) (x : Product.Vec) (s : Slice U8)
   simp only [ind_cpa.compress_then_serialize_u,
     Array.Insts.CoreIterTraitsCollectIntoIteratorTIntoIter.into_iter,
     core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default,bind_tc_ok,
+    core.iter.traits.iterator.Iterator.enumerate.default,bind_ok,
     ind_cpa.compress_then_serialize_u_loop,body]
   apply enumerate (arrayIt K) K.val (by rw [rankEq]; exact rank.trans (by decide))
     (fun n w => w = x.val.drop n)

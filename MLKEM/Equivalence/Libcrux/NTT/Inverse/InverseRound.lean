@@ -30,7 +30,7 @@ theorem spanStep (h : Layer n (16*s) f g)
     invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body ops z stepSize r x
       ⦃ w => ∃ a, w = .cont (r',a) ∧ Span 8800 8800 f g (2*s*i) s (r.start.val+1) a ⦄ := by
   have le := hx.1
-  simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body, hn, bind_tc_ok]
+  simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body, hn, bind_ok]
   step as ⟨a, ha⟩
   step as ⟨p, hp⟩
   step as ⟨b, hb⟩
@@ -71,7 +71,7 @@ theorem wideRound (h : Layer n (16*s) f g)
   · rw [ha]
     exact spanStart hx
   · intro r y _ _ hn hy
-    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body, hn, bind_tc_ok]
+    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     rw [hb] at hy
     rw [Nat.mul_succ]
     exact ⟨_, rfl, spanEnd hy⟩

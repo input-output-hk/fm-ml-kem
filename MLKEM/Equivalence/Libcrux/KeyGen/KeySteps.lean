@@ -66,27 +66,24 @@ theorem prefixEq (h : HashAgreement) (d : Seed) :
   obtain ⟨rho, sigma⟩ := seeds
   dsimp only at split ⊢
   obtain ⟨a, pad, ha⟩ := spec_imp_exists
-    (Matrix.pad rho (packSeed rho).to_slice rfl)
+    (Matrix.pad rho (packSeed rho).to_slice (by simp [packSeed, pack]))
   have matrixEq := Matrix.sampleMatrix h.xof rho true a ha initialPub.A
   simp only [Bool.not_true, Matrix.Matches] at matrixEq
   unfold unpacked ind_cpa.generate_keypair_unpacked
-  rw [derive h, bind_tc_ok]
-  simp only [lift, bind_tc_ok, split]
+  rw [derive h, bind_ok]
+  simp only [lift, bind_ok, split, uncurry_apply_pair]
   cases e : Models.Functional.matrix rho false with
   | none =>
     rw [e] at matrixEq
     dsimp only at matrixEq ⊢
-    conv => lhs; whnf
-    rw [pad]
-    simp only [matrixEq]
-    rfl
+    rw [pad, bind_ok]
+    rw [matrixEq, bind_div]
   | some m =>
     rw [e] at matrixEq
     obtain ⟨b, ret, rep⟩ := matrixEq
     refine ⟨b, pack (Keccak.sha3_512 (d.toList ++ [kvec.toUInt8])) (by scalar_tac), rep, ?_⟩
-    conv => lhs; whnf
-    rw [pad]
-    simp only [ret, bind_tc_ok]
+    rw [pad, bind_ok]
+    simp only [ret, bind_ok]
     rfl
 
 /-- No arithmetic or serialization assumptions are needed on the divergent path. -/
@@ -110,9 +107,9 @@ theorem keygenDiverges (h : HashAgreement) (d z : Seed)
   have ret := wrapperAt h d z (by
     dsimp only
     unfold ind_cpa.generate_keypair
-    rw [initialSecret, bind_tc_ok, initialPublic, bind_tc_ok, pk]
+    rw [initialSecret, bind_ok, initialPublic, bind_ok, pk]
     unfold unpacked at pre
-    rw [pre]
+    rw [pre, bind_div]
     rfl)
   rw [pureEq] at ret
   exact ret
@@ -134,15 +131,13 @@ theorem generate (noise : NoiseSpec R) (mul : ComputeSpec R T) (h : HashAgreemen
   obtain ⟨_, hi, _⟩ := spec_imp_exists (wipe (prfInput sigma))
   obtain ⟨_, hw⟩ := wipeArray _ wipePoly y
   unfold afterMatrix
-  rw [padNoise, bind_tc_ok]
+  rw [padNoise, bind_ok]
   rw [Nat.zero_add, show byte (0 : Nat).toUInt8 = 0#u8 by rfl] at hx
-  rw [hx, bind_tc_ok]
-  conv => lhs; whnf
+  rw [hx, bind_ok]
   rw [initError]
-  simp only [hy, bind_tc_ok, recoverSeed, core.result.Result.unwrap, hh, hi]
-  conv => lhs; whnf
+  simp only [hy, bind_ok, uncurry_apply_pair, recoverSeed, core.result.Result.unwrap, hh, hi]
   rw [hz]
-  simp only [hw, bind_tc_ok]
+  simp only [hw, bind_ok]
 
 theorem fromSteps (noise : NoiseSpec R) (mul : ComputeSpec R T) (ser : SerializeSpec R T) :
     PkeKeygen := by
@@ -150,7 +145,7 @@ theorem fromSteps (noise : NoiseSpec R) (mul : ComputeSpec R T) (ser : Serialize
   have pre := prefixEq h d
   dsimp only at pre ⊢
   unfold ind_cpa.generate_keypair
-  rw [initialSecret, bind_tc_ok, initialPublic, bind_tc_ok]
+  rw [initialSecret, bind_ok, initialPublic, bind_ok]
   unfold unpacked at pre
   unfold Models.Functional.KPKE.keygen
   generalize he : gCoinsDS d = seeds at pre ⊢
@@ -159,13 +154,13 @@ theorem fromSteps (noise : NoiseSpec R) (mul : ComputeSpec R T) (ser : Serialize
   cases eq : Models.Functional.matrix rho false with
   | none =>
     rw [eq] at pre
-    rw [pre]
+    rw [pre, bind_div]
     rfl
   | some m =>
     rw [eq] at pre
     obtain ⟨a, buf, ha, hp⟩ := pre
     obtain ⟨x, y, ret, hs, ht⟩ := generate noise mul h rho sigma m a ha buf
-    rw [hp, ret, bind_tc_ok]
+    rw [hp, ret, bind_ok]
     exact ser rho a _ _ _ _ hs ht
 
 theorem keygen (noise : NoiseSpec R) (mul : ComputeSpec R T) (ser : SerializeSpec R T) :

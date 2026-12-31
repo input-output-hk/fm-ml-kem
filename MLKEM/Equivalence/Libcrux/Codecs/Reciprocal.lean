@@ -14,24 +14,27 @@ theorem reciprocal (x : Nat) (hx : x ≤ 3328*2048) :
 
 theorem cast64 (x : U16) :
     Models.Libcrux.U16.Insts.Libcrux_secretsIntCastOps.as_u64 x ⦃ r => r.val = x.val ⦄ := by
-  change Result.ok (UScalar.cast .U64 x) ⦃ _ ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.U16.Insts.Libcrux_secretsIntCastOps.as_u64,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   change (x.bv.setWidth 64).toNat = x.bv.toNat
   have := x.bv.isLt
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
 
 theorem cast32 (x : U64) (h : x.val < 2^32) :
     Models.Libcrux.U64.Insts.Libcrux_secretsIntCastOps.as_u32 x ⦃ r => r.val = x.val ⦄ := by
-  change Result.ok (UScalar.cast .U32 x) ⦃ _ ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.U64.Insts.Libcrux_secretsIntCastOps.as_u32,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   change (x.bv.setWidth 32).toNat = x.bv.toNat
   change x.bv.toNat < 2^32 at h
   rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt h]
 
 theorem cast16 (x : U32) (h : x.val < 32768) :
     Models.Libcrux.U32.Insts.Libcrux_secretsIntCastOps.as_i16 x ⦃ r => r.val = (x.val : Int) ⦄ := by
-  change Result.ok (UScalar.hcast .I16 x) ⦃ _ ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.U32.Insts.Libcrux_secretsIntCastOps.as_i16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   change (x.bv.setWidth 16).toInt = (x.bv.toNat : Int)
   change x.bv.toNat < 32768 at h
   rw [BitVec.toInt_eq_toNat_of_lt, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]

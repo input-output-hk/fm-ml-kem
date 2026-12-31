@@ -64,7 +64,7 @@ theorem writeSignedRing (b : PKVec) (i : Nat) (hi : i < kvec) (re : RE) (hr : Si
     step with encodeBlock b _ (by omega) v hv as ⟨bytes,hb⟩
     step*
     refine ⟨_,rfl,?_⟩
-    rw [s_post3, out_post, src_post, lo_post]
+    rw [s_post2, out_post, src_post, Array.val_to_slice, lo_post]
     have hl : bytes.val.length = 24 := by scalar_tac
     rw [show 24*(16*i+j.val) = 384*i + 24*j.val by omega] at hb
     intro k hk
@@ -95,6 +95,10 @@ theorem writeSignedVec (b : PKVec) (k : Usize) (hk : k.val = kvec) (key : Aeneas
     congr 1
     funext ⟨o,r⟩
     rcases o with _ | ⟨j,t⟩ <;> rfl
+  simp only [ind_cpa.serialize_vector,
+    SharedArray.Insts.CoreIterTraitsCollectIntoIteratorSharedIter.into_iter,
+    core.iter.traits.iterator.Iterator.enumerate.trait_default,
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   change ind_cpa.serialize_vector_loop ops ⟨⟨key.to_slice,0⟩,0#usize⟩ out ⦃ r =>
     r.val.length = 384*kvec ∧ Writes b 0 r.val ⦄
   unfold ind_cpa.serialize_vector_loop
@@ -116,7 +120,9 @@ theorem writeSignedVec (b : PKVec) (k : Usize) (hk : k.val = kvec) (key : Aeneas
     change core.slice.iter.IteratorSliceIter.next _ = _
     unfold core.slice.iter.IteratorSliceIter.next
     rw [dif_pos h]
-    rfl
+    simp only
+    congr 2
+    exact congrArg some (getElem_congr_coll (i := i) (w := by simp [hk, hi]) (Array.val_to_slice key))
   · rintro ⟨s,j⟩ ⟨hs,hj⟩
     change s = _ at hs
     change j = _ at hj
@@ -140,11 +146,10 @@ theorem writeSignedVec (b : PKVec) (k : Usize) (hk : k.val = kvec) (key : Aeneas
       scalar_tac
     step as ⟨dest,hd⟩
     refine ⟨_,rfl,?_⟩
-    rw [hback,hd,hsrc,hlo]
+    rw [hback,hd,hsrc,Array.val_to_slice,hlo, Slice.setSlice!_val]
     have l : a.val.length = 384 := by scalar_tac
     constructor
-    · change (x.val.setSlice! _ a.val).length = _
-      rw [List.length_setSlice!, hx]
+    · rw [List.length_setSlice!, hx]
     · intro m hm
       exact extend b 0 (384*i.val) x.val a.val (by omega) hp (by simpa using ha) m (by omega)
 
@@ -169,7 +174,7 @@ theorem writeSignedKey (b : PKVec) (k n : Usize) (hk : k.val = kvec) (hn : n.val
   step as ⟨s,back,hs,ls,hback⟩
   step with writeSignedVec b k hk key hkey s (by simpa [hlen] using ls) as ⟨ys,ly,hy⟩
   step*
-  rw [s2_post3, s3_post, hback, ← writtenBytes b ys.val ly hy]
+  rw [s2_post2, s3_post, hback, ← writtenBytes b ys.val ly hy]
   generalize he : (Array.repeat n 0#u8).val = xs
   have lx : xs.length = n.val := by rw [← he]; exact (Array.repeat n 0#u8).property
   have take : (xs.setSlice! 0 ys.val).take len.val = ys.val := by

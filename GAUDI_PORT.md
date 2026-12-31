@@ -5,7 +5,7 @@
 The current pin is [`5252fce`](https://github.com/dominique-unruh/gaudis-crypt/commit/5252fce51110bfca880b6edb20b48f03bcf9df6c).
 Gaudí moved its Rust examples and the SHA-3 fidelity checker out of the
 framework. This removes the SymCrypt name collision. The libcrux proofs
-now need a separate Aeneas dependency.
+now use a [separate Aeneas dependency](#libcrux-on-lean-4371).
 
 ### Initial compatibility check at ML-KEM `3b8e554`
 
@@ -127,8 +127,46 @@ exactly matched the 185 tracked specification files.
 | Kernel replay of all 185 security specification modules | 151.96 |
 | Cached security audit | 1.68 |
 
-The full libcrux build, its Aeneas dependency and end-to-end Nix
-verification remain separate work.
+### Libcrux on Lean 4.37.1
+
+The [extraction guide](VERIFICATION.md#reproduce-the-rust-extraction)
+records the separate translator and Lean backend pins. We regenerated both
+models from libcrux `5669b5d` with the existing Cargo lockfile and the same
+15 packed ML-KEM and seven SHA-3 entry points. The pinned extractor still
+reports two unreachable SHA-3 debug closures. The scripts check and remove
+these, their unused iterator declarations and an unused Keccak state clone.
+They reject residual `sorry` or `axiom` declarations. Seven stateless array
+initializers pass their typed unit environment to preserve the inferred
+constant parameters. The proofs now use Aeneas’s `core.array.from_fn` and
+its specification in place of the local model.
+
+Aeneas represents Rust computations as interaction trees. [Agrees](MLKEM/Equivalence/Statements.lean)
+observes the result, requires a matching deterministic output on success,
+rejects failure and requires zero Gaudí termination mass on divergence.
+The [matrix loop](MLKEM/Equivalence/Libcrux/Matrix/MatrixLoop.lean)
+proves divergence by fixed-point induction in the new order. The proof
+uses no extra termination hypothesis.
+
+All 361 types in the saved Lean 4.31 audit matched after the namespace
+normalization above. Of the 45 equivalence and libcrux declarations,
+nine retained their axiom sets and 36 dropped `Aeneas.Std.core.fmt.Formatter`.
+The 316 specification results are unchanged from the security port. All
+three build audits now allow only `propext`, `Quot.sound` and `Classical.choice`.
+
+The final runs used at most three CPUs. Available memory stayed above
+16 GiB at the one-second samples during the proof builds and replay.
+The Lake timings are incremental and exclude the initial Aeneas build.
+
+| Check | Seconds |
+| --- | ---: |
+| Nix regeneration and byte comparison of both models | 17.44 |
+| Final incremental `lake build` including the three audits | 25.33 |
+| Cached `lake build` | 0.78 |
+| Print 361 signatures and axiom sets plus seven definitions | 3.42 |
+| Kernel replay of 3 libcrux model, 120 equivalence and 13 libcrux security modules | 53.34 |
+
+The Nix extraction check and `nix flake check --no-build` passed. The full
+Nix formalization check is separate from these Lake results.
 
 ## An unused restricted module becomes a parameter of another module
 

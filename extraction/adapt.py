@@ -1,4 +1,4 @@
-"""Adapt Aeneas 74a460a2 output to Lean 4.31. Fail closed on changes in emitted code."""
+"""Adapt Aeneas e70d34ee output to Lean 4.37.1. Fail closed on changes in emitted code."""
 from pathlib import Path
 import sys
 import re
@@ -29,12 +29,30 @@ for extra in (" (constant : Std.I16)", ""):
 
 replace_once("PRFxN := fun (LEN : Std.Usize)", "PRFxN := fun {LEN : Std.Usize}")
 
+# The seven array initializers have unit environments. Pass the typed
+# environment so Lean can infer the const parameters erased by ().
+source, count = re.subn(
+    r"(FnMutTupleUsizePolynomialRingElement\.call_mut\n +[\w ]+) \(\) i\n  ok pre",
+    r"\1 c i\n  ok pre", source)
+if count != 7:
+    raise ValueError(f"Expected seven stateless array initializers, got {count}")
+
 # These generic identities return their input reference unchanged. When instantiated
 # at &mut T, the missing backward function simply returns the updated pointee.
 replace_once("let (i, black_box_back) ← core.hint.black_box value\n  let value1 := black_box_back i",
              "let value1 ← core.hint.black_box value")
 replace_once("let (s, classify_mut_slice_back) ←", "let s ←")
 replace_once("ok (classify_mut_slice_back s1)", "ok s1")
+
+# No selected entry point uses the derived Clone implementation.
+clone = "libcrux_sha3.portable.KeccakState.Insts.CoreCloneClone"
+start = source.index("/-- [libcrux_sha3::portable::{impl core::clone::Clone")
+end = source.index("/-- [libcrux_sha3::portable::sha256]:", start)
+if re.findall(r"^(?:def|axiom) (\S+)", source[start:end], re.MULTILINE) != [
+    clone + ".clone", clone
+] or clone in source[:start] + source[end:]:
+    raise ValueError("Unexpected KeccakState clone implementation or use")
+source = source[:start] + source[end:]
 
 # Supply functional interpretations of the external models used on the selected paths.
 replace_once("import Aeneas\n", "import MLKEM.Models.Libcrux.Sha3\n")
@@ -46,7 +64,6 @@ models = {
         "fun xs => ok xs.val",
     "core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next":
         "fun xs => ok (xs.head?, xs.drop 1)",
-    "core.array.from_fn": "Externals.fromFn N opsfunctionFnMutFTupleUsizeTInst",
     "core.array.Array.map": "Externals.arrayMap opsfunctionFnMutFTupleTUInst",
     "core.hint.black_box": "fun x => ok x",
     "U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize": "fun _ => ok 0#u8",
@@ -66,4 +83,6 @@ for name, body in models.items():
     signature = signatures[0]
     replace_once(signature, signature.replace("axiom ", "def ", 1) + " :=\n  " + body)
 
-Path(sys.argv[2]).write_text(source)
+if re.search(r"\b(?:sorry|axiom|assertInstancesCommuteLiftImpl)\b", source):
+    raise ValueError("Incomplete extraction or incompatible Lean identifier")
+Path(sys.argv[2]).write_text("\n".join(line.rstrip() for line in source.split("\n")))

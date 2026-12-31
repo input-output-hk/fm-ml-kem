@@ -12,7 +12,9 @@ attribute [local instance] keccak
 
 abbrev initialState : Models.Gaudi.State := Vector.replicate 25 0
 
-theorem new_eq : KeccakState.new item = ok (encode initialState) := by rfl
+theorem new_eq : KeccakState.new item = ok (encode initialState) := by
+  rw [KeccakState.new, show item.zero = ok 0#u64 from rfl, bind_ok]
+  rfl
 
 theorem init_eq : shake128_init = ok ⟨encode initialState⟩ := by
   simp [shake128_init, new_eq]
@@ -39,7 +41,7 @@ private theorem absorbed (h : LoadFinal128) (input : Equivalence.Statements.Byte
   simp [shake128_absorb_final, KeccakState.absorb_final,
     KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1.load_last, one, h input hi]
   rw [show (⟨(encode (injectBlock initialState (padded 168 31 (readBytes input)))).st⟩ : State64) = encode (injectBlock initialState (padded 168 31 (readBytes input))) from rfl, keccakF_eq]
-  rfl
+  rw [bind_ok]
 
 private theorem mul_two :
     Usize.wrapping_mul 2#usize 168#usize = 336#usize := by

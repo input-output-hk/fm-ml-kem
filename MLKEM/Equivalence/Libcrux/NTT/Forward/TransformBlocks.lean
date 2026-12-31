@@ -14,11 +14,11 @@ variable {m n : Nat} {f g : Values} {a b : PV}
 theorem firstFactor (h : Block 3 f a) :
     ops.multiply_by_constant a (-1600)#i16
       ⦃ r => Block 4800 (fun j => f j * (-1600)) r ⦄ := by
-  apply mapLanes _ _ a h (fun i r x => do
+  refine mapLanes _ _ a h (fun i r x => do
     let u ← Array.index_usize x.elements i
     let z ← u * (-1600)#i16
     let v ← Array.update x.elements i z
-    .ok (.cont (r, ⟨v⟩)))
+    .ok (.cont (r, ⟨v⟩))) ?_
   intro i r x hi hp
   step as ⟨u, hu⟩
   rw [getElem!_pos x.elements.val i.val (by scalar_tac), ← hu] at hp
@@ -34,11 +34,14 @@ theorem firstFactor (h : Block 3 f a) :
 theorem multiply {z : Coeff} {c : I16} (h : Block n f a) (hc : Twiddle z c) :
     ops.montgomery_multiply_by_constant a c
       ⦃ r => Block 3328 (fun j => f j*z) r ⦄ := by
-  apply mapLanes _ _ a h (fun i r x => do
+  change Aeneas.Std.bind (Result.ok c) (vector.portable.arithmetic.montgomery_multiply_by_constant a)
+    ⦃ r => Block 3328 (fun j => f j*z) r ⦄
+  rw [bind_ok]
+  refine mapLanes _ _ a h (fun i r x => do
     let u ← Array.index_usize x.elements i
     let t ← vector.portable.arithmetic.montgomery_multiply_fe_by_fer u c
     let v ← Array.update x.elements i t
-    .ok (.cont (r, ⟨v⟩)))
+    .ok (.cont (r, ⟨v⟩))) ?_
   intro i r x hi hp
   step as ⟨u, hu⟩
   rw [getElem!_pos x.elements.val i.val (by scalar_tac), ← hu] at hp

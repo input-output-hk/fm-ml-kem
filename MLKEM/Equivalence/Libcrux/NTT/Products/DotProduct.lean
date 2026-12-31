@@ -80,7 +80,9 @@ theorem overArray {T α : Type} (a : Arr T K)
     change core.slice.iter.IteratorSliceIter.next _ = _
     unfold core.slice.iter.IteratorSliceIter.next
     rw [dif_pos h]
-    rfl
+    simp only [atIdx]
+    change Result.ok (some (a.to_slice.val[i]'(by scalar_tac)), (⟨a.to_slice,i+1⟩ : SliceIt T)) = _
+    simp only [Array.val_to_slice]
   · rintro ⟨s,j⟩ ⟨hs,hj⟩
     change s = _ at hs
     change j = _ at hj

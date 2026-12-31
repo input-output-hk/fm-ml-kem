@@ -29,6 +29,6 @@ done
         "${roots[@]}" -- --locked --lib --no-default-features \
         --features mlkem512,mlkem768,mlkem1024
 )
-"$aeneas" -backend lean "$work/portable.llbc" -dest "$work" -namespace MLKEM.Models.Libcrux
+"$aeneas" -backend lean -use-lean-modules false -sequential "$work/portable.llbc" -dest "$work" -namespace MLKEM.Models.Libcrux
 python3 extraction/adapt.py "$work/Portable.lean" "$work/Adapted.lean"
 mv "$work/Adapted.lean" MLKEM/Models/Libcrux/Portable.lean

@@ -14,7 +14,7 @@ open KeyGeneration (emptyRings)
 
 theorem unchanged (x : Vec) (i : Usize) (hi : i.val < K.val)
     (h : atIdx x ⟨i.val,hi⟩ = zeroRE) : x.set i zeroRE = x := by
-  apply Subtype.ext
+  apply Aeneas.Std.Array.ext
   rw [Array.set_val_eq]
   apply List.ext_getElem (by simp)
   intro j hj hj'
@@ -51,7 +51,12 @@ theorem rows (m : PolyMat) (a : Mat K) (s e : PolyVec) (x y : Vec)
     dsimp only
     congr 1
     funext ⟨o,r⟩
-    rcases o with _ | ⟨i,z⟩ <;> rfl
+    rcases o with _ | ⟨i,z⟩
+    · rfl
+    simp only [uncurry_apply_pair, lift, core.slice.Slice.iter,
+      core.iter.traits.iterator.Iterator.enumerate.trait_default,
+      core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
+    rfl
   unfold matrix.compute_vector_u_loop0
   rw [eq]
   refine Product.overArray a (Done (vecAdd (invnttv (nttMmul m s)) e)) _ ?_ (nextRow x y) ?_
@@ -73,9 +78,9 @@ theorem rows (m : PolyMat) (a : Mat K) (s e : PolyVec) (x y : Vec)
   step with run as ⟨t',p',acc⟩
   obtain ⟨cur,rest⟩ := acc
   rw [Product.dotEnd] at cur
-  simp only [Matrix.mutAt t' i hi, bind_tc_ok]
+  simp only [Matrix.mutAt t' i hi, bind_ok]
   step with Inverse.transform K _ _ (limit cur) as ⟨u,hu⟩
-  simp only [Matrix.mutAt (t'.set i u) i hi, Matrix.atSet, if_true, Matrix.readAt y i hi, bind_tc_ok]
+  simp only [Matrix.mutAt (t'.set i u) i hi, Matrix.atSet, if_true, Matrix.readAt y i hi, bind_ok]
   step with Inverse.addError hu (hy ⟨i.val,hi⟩) as ⟨w,hw⟩
   refine ⟨_,rfl,?_⟩
   intro j
@@ -98,15 +103,15 @@ theorem first (m : PolyMat) (a : Mat K) (s e : PolyVec) (x y : Vec)
       (matrix.compute_vector_u.closure.Insts.CoreOpsFunctionFnMutTupleUsizePolynomialRingElement
         K ops) () = .ok emptyRings := KeyGeneration.initError
   unfold matrix.compute_vector_u
-  rw [init, bind_tc_ok, Portable.zero, bind_tc_ok]
-  change (do
-    let (t,p) ← matrix.compute_vector_u_loop0 ops (beginIter a) x y emptyRings zeroRE
-    let _ ← polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops p
-    Result.ok t) ⦃ _ ⦄
-  step with rows m a s e x y ha hx hy as ⟨t,p,ht⟩
+  rw [init, bind_ok, Portable.zero, bind_ok]
+  simp only [lift, core.slice.Slice.iter, core.iter.traits.iterator.Iterator.enumerate.trait_default,
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
+  obtain ⟨⟨t,p⟩, run, ht⟩ := spec_imp_exists (rows m a s e x y ha hx hy)
+  unfold beginIter at run
+  rw [run, bind_ok, uncurry_apply_pair]
   obtain ⟨clean, eq⟩ := KeyGeneration.wipePoly p
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops p = .ok clean at eq
-  rw [eq, bind_tc_ok, spec_ok]
+  rw [eq, bind_ok, spec_ok]
   intro j
   have v := ht j
   rwa [if_pos j.isLt] at v

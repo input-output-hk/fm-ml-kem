@@ -33,7 +33,32 @@ theorem ranked (k : Usize) (hk : k.val ≤ 4) :
 
 def zeroRE : RE := ⟨Array.repeat 16#usize ⟨Array.repeat 16#usize 0#i16⟩⟩
 
-theorem zero : polynomial.PolynomialRingElement.ZERO ops = .ok zeroRE := by rfl
+theorem zeroVector : ops.ZERO = .ok ⟨Array.repeat 16#usize 0#i16⟩ := by
+  change vector.portable.vector_type.zero = _
+  simp only [vector.portable.vector_type.zero,
+    Array.Insts.Libcrux_secretsTraitsClassifyArray.classify, bind_ok]
+
+theorem zero : polynomial.PolynomialRingElement.ZERO ops = .ok zeroRE := by
+  unfold polynomial.PolynomialRingElement.ZERO
+  rw [zeroVector, bind_ok]
+  rfl
+
+theorem initArray (k : Usize) (f : core.ops.function.FnMut Unit Usize RE)
+    (h : ∀ i, f.call_mut () i = .ok (zeroRE, ())) :
+    core.array.from_fn k f () = .ok (Array.repeat k zeroRE) := by
+  have step (i : Usize) (g : Unit) (_ : i.val < k.val) (_ : True) :
+      f.call_mut g i ⦃ r _ => r = zeroRE ∧ True ⦄ := by
+    rw [h, spec_ok]
+    exact ⟨rfl, trivial⟩
+  obtain ⟨a, eq, ha⟩ := spec_imp_exists (core.array.from_fn.spec k f ()
+    (fun _ _ => True) (fun _ r => r = zeroRE) trivial step)
+  rw [eq]
+  apply congrArg Result.ok
+  apply Aeneas.Std.Array.ext
+  rw [Array.repeat_val]
+  apply List.ext_getElem (by simp)
+  intro j hj _
+  rw [ha j hj, List.getElem_replicate]
 
 variable [Params]
 
@@ -46,10 +71,10 @@ theorem readRing (b : PKVec) (i : Nat) (hi : i < kvec) (s : Slice U8)
     (hs : s.val.length = 384) (hr : Reads b (384*i) s) :
     serialize.deserialize_to_reduced_ring_element ops s ⦃ r => RingOk b i r ⦄ := by
   unfold serialize.deserialize_to_reduced_ring_element
-  rw [zero, bind_tc_ok]
+  rw [zero, bind_ok]
   step with makeChunks s 24#usize (by scalar_tac) as ⟨u, hu⟩
   simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default, bind_tc_ok]
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   let f : Usize → Slice U8 → Enum Chunks → RE → Result (EnumFlow Chunks RE) :=
     (fun j bytes r x => do
       let v ← ops.deserialize_12 bytes
@@ -90,18 +115,11 @@ abbrev initFn (k : Usize) :=
 
 omit [Params] in
 theorem init (k : Usize) : core.array.from_fn k (initFn k) () ⦃ _ => True ⦄ := by
-  have rep (xs : List Usize) :
-      Externals.mapMut (initFn k) () xs = .ok (List.replicate xs.length zeroRE) := by
-    induction xs with
-    | nil => rfl
-    | cons x xs ih =>
-      have he : (initFn k).call_mut () x = .ok (zeroRE, ()) := rfl
-      rw [Externals.mapMut, he, bind_tc_ok]
-      simp only [ih, bind_tc_ok, List.length_cons, List.replicate_succ]
-      rfl
-  change Externals.fromFn k (initFn k) () ⦃ _ => True ⦄
-  simp only [Externals.fromFn, rep, bind_tc_ok, Externals.intoArray, List.length_replicate,
-    List.length_ofFn, dif_pos, spec_ok]
+  rw [initArray k (initFn k) (by
+    intro i
+    change Aeneas.Std.bind (polynomial.PolynomialRingElement.ZERO ops) (fun x => Result.ok (x, ())) = _
+    rw [zero, bind_ok]), spec_ok]
+  trivial
 
 theorem readKey (b : PKVec) (k : Usize) (hk : k.val = kvec) (s : Slice U8)
     (hs : s.val.length = 384*kvec) (hr : Reads b 0 s) :
@@ -112,7 +130,7 @@ theorem readKey (b : PKVec) (k : Usize) (hk : k.val = kvec) (s : Slice U8)
   step with bytesPer as ⟨w, hw⟩
   step with makeChunks s w (by omega) as ⟨u, hu⟩
   simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default, bind_tc_ok]
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   let f : Usize → Slice U8 → Enum Chunks → Aeneas.Std.Array RE k →
       Result (EnumFlow Chunks (Aeneas.Std.Array RE k)) :=
     fun i bytes r x => do

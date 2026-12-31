@@ -36,7 +36,7 @@ theorem write5 (s : Slice I16) (f : Nat → Nat) (hs : s.val.length = 8)
       Result.ok (⟨x.bv.sshiftRight 2⟩ : I16) := rfl
   have op10 (x : I16) : x <<< 3#i32 =
       Result.ok (⟨x.bv <<< 3⟩ : I16) := rfl
-  simp only [vector.portable.serialize.serialize_5_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.serialize_5_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),
@@ -87,7 +87,7 @@ theorem read5 (s : Slice U8) (f : Nat → Nat) (hs : s.val.length = 5)
       Result.ok (⟨x.bv >>> 6⟩ : U8) := rfl
   have op10 (x : U8) : x >>> 3#i32 =
       Result.ok (⟨x.bv >>> 3⟩ : U8) := rfl
-  simp only [vector.portable.serialize.deserialize_5_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.deserialize_5_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),

@@ -37,7 +37,12 @@ theorem computeRows (m : PolyMat) (a : Mat K) (s e : PolyVec) (x y init : Vec)
     dsimp only
     congr 1
     funext ⟨o,r⟩
-    rcases o with _ | ⟨i,z⟩ <;> rfl
+    rcases o with _ | ⟨i,z⟩
+    · rfl
+    simp only [uncurry_apply_pair, lift, core.slice.Slice.iter,
+      core.iter.traits.iterator.Iterator.enumerate.trait_default,
+      core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
+    rfl
   unfold matrix.compute_As_plus_e_loop0
   rw [eq]
   refine overArray a (Done (vecAdd (nttMmul m s) e)) _ (by intro j hj; omega) (nextRow x y) ?_
@@ -46,11 +51,11 @@ theorem computeRows (m : PolyMat) (a : Mat K) (s e : PolyVec) (x y init : Vec)
   have row : Noise.VecRep Matrix.Rep m[i.val] (atIdx a ⟨i.val,hi⟩) := by
     intro j
     exact ha ⟨i.val,le⟩ (j.cast rankEq)
-  simp only [nextRow, Matrix.updateAt t i hi zeroRE, bind_tc_ok]
+  simp only [nextRow, Matrix.updateAt t i hi zeroRE, bind_ok]
   step with dotLoop m[i.val] s _ x t row hx i hi p as ⟨t',p',acc⟩
   obtain ⟨cur,rest⟩ := acc
   rw [dotEnd] at cur
-  simp only [Matrix.mutAt t' i hi, Matrix.readAt y i hi, bind_tc_ok]
+  simp only [Matrix.mutAt t' i hi, Matrix.readAt y i hi, bind_ok]
   step with addError cur (hy ⟨i.val,hi⟩) as ⟨u,hu⟩
   refine ⟨_,rfl,?_⟩
   intro j hj
@@ -66,14 +71,13 @@ theorem compute : Transform.ProductSpec := by
   intro m a s x e y ha hx hy
   obtain ⟨⟨t,p⟩, eq, done⟩ := spec_imp_exists (computeRows m a s e x y KeyGeneration.emptyRings ha hx hy)
   obtain ⟨v,hv⟩ := KeyGeneration.wipePoly p
+  change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops p = .ok v at hv
   refine ⟨t, ?_, fun j => Reduction.serializable (done j j.isLt)⟩
-  change (do
-    let (t',p') ← matrix.compute_As_plus_e_loop0 ops zeroRE (beginIter a)
-      KeyGeneration.emptyRings x y zeroRE
-    let _ ← (polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize ops).zeroize p'
-    Result.ok t') = .ok t
-  rw [eq, bind_tc_ok]
-  exact congrArg (fun z : Result RE => z >>= fun _ => Result.ok t) hv
+  simp only [matrix.compute_As_plus_e, Portable.zero, lift, core.slice.Slice.iter,
+    core.iter.traits.iterator.Iterator.enumerate.trait_default,
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
+  unfold beginIter at eq
+  rw [eq, bind_ok, uncurry_apply_pair, hv, bind_ok]
 
 theorem pkeKeygen [Keccak] : KeyGeneration.PkeKeygen :=
   KeyGeneration.fromSteps (Noise.vector Binomial.cbd Transform.forward) compute

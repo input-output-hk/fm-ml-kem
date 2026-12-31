@@ -56,20 +56,20 @@ theorem keccak1_eq (rate : Usize) (d : UInt8) (dom : d = 6 ∨ d = 31) (src dst 
     (hr : 0 < rate.val) (le : rate.val ≤ 200) (al : rate.val % 8 = 0) :
     Writes (keccak1 rate (byte d) src dst) (sponge rate.val d (readBytes src) dst.val.length) := by
   obtain ⟨q,hq,eq⟩ := UScalar.div_spec src.len (y := rate) (by omega)
-  obtain ⟨rem,hm,em⟩ := WP.spec_imp_exists (UScalar.rem_spec src.len (y := rate) (by omega))
+  obtain ⟨rem,hm,em⟩ := spec_imp_exists (UScalar.rem_spec src.len (y := rate) (by omega))
   change q.val = src.val.length / rate.val at eq
   change rem.val = src.val.length % rate.val at em
   have lt : rem.val < rate.val := em.trans_lt (Nat.mod_lt _ hr)
   have size : q.val*rate.val + rem.val = src.val.length := by
     rw [eq,em,Nat.mul_comm,Nat.div_add_mod]
-  apply WP.spec_imp_exists
-  simp only [keccak1, new_eq, bind_tc_ok, hq, hm, keccak1_loop0]
+  apply spec_imp_exists
+  simp only [keccak1, new_eq, bind_ok, hq, hm, keccak1_loop0]
   have init : Remaining rate.val d (readBytes src) q.val 0 (encode initialState) := by
     refine ⟨_,rfl,?_⟩
     simp [absorb,readBytes,eq,initialState]
-  apply Matrix.forRange q _ (Remaining rate.val d (readBytes src) q.val) _ _ init
-  · intro r b _ _ hn hb
-    unfold Matrix.Next at hn
+  apply WP.spec_bind (Pₘ := Remaining rate.val d (readBytes src) q.val q.val)
+  swap
+  · intro b hb
     obtain ⟨s,hs,done⟩ := hb
     rw [Nat.sub_self, absorbBlocks] at done
     have eo := wrapSub src.len rem (by change rem.val ≤ src.val.length; omega)
@@ -77,11 +77,15 @@ theorem keccak1_eq (rate : Usize) (d : UInt8) (dom : d = 6 ∨ d = 31) (src dst 
     have last := absorbLast s d dom rate src (Usize.wrapping_sub src.len rem) rem le al lt (by omega)
     rw [show (Usize.wrapping_sub src.len rem).val = q.val*rate.val by omega, done] at last
     obtain ⟨out,ho,hv⟩ := finish_eq rate d (readBytes src) dst hr le
-    simp only [keccak1_loop0.body, hn, hs, lift, bind_tc_ok, last]
+    rw [hs, lift, bind_ok, last, bind_ok]
     change finish rate dst (encode (keccakF (absorb rate.val d (readBytes src)))) ⦃ z =>
-      ∃ a, z = .done a ∧ a.val = (sponge rate.val d (readBytes src) dst.val.length).toList.map byte ⦄
-    rw [ho]
-    simp [hv]
+      z.val = (sponge rate.val d (readBytes src) dst.val.length).toList.map byte ⦄
+    rw [ho, WP.spec_ok]
+    exact hv
+  apply Matrix.forRange q _ (Remaining rate.val d (readBytes src) q.val) _ _ init
+  · intro r b _ _ hn hb
+    unfold Matrix.Next at hn
+    simp [keccak1_loop0.body, hn, hb]
   · intro r r' b hi _ hn hb
     unfold Matrix.Next at hn
     obtain ⟨s,hs,hb⟩ := hb

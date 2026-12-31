@@ -88,7 +88,7 @@ theorem expand (hashes : Shake128Agreement) (rho : Seed) (t : Bool)
       let a ← utils.into_padded_array 34#usize s
       matrix.sample_matrix_A ops (hasher K) initial a t) := by
   obtain ⟨a, eq, ha⟩ := spec_imp_exists (pad rho s hs)
-  rw [eq, bind_tc_ok]
+  rw [eq, bind_ok]
   exact sampleMatrix hashes rho t a ha initial
 
 end MLKEM.Equivalence.Libcrux.Matrix

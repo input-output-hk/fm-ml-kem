@@ -15,33 +15,30 @@ def cell (t : Bool) (a : Mat k) (i j : Fin k.val) :=
   if t then atIdx (atIdx a j) i else atIdx (atIdx a i) j
 
 def Copied (t : Bool) (i : Usize) (row : Arr RE k) (old : Mat k) (n : Nat)
-    (v : Mat k × Bool) :=
-  v.2 = t ∧ ∀ x y, cell t v.1 x y =
+    (v : Mat k) :=
+  ∀ x y, cell t v x y =
     if x.val = i.val ∧ y.val < n then atIdx row y else cell t old x y
 
-def put (i j : Usize) (sample : RE) (r : Enum (Iter k)) (v : Mat k × Bool) :
-    Result (EnumFlow (Iter k) (Mat k × Bool)) := do
-  let (a, t) := v
+def put (t : Bool) (i j : Usize) (sample : RE) (r : Enum (Iter k)) (a : Mat k) :
+    Result (EnumFlow (Iter k) (Mat k)) := do
   if t then
-    let _ ← Array.index_usize a j
     let (b, back) ← Array.index_mut_usize a j
     let b' ← Array.update b i sample
-    .ok (.cont (r, back b', true))
+    .ok (.cont (r, back b'))
   else
-    let _ ← Array.index_usize a i
     let (b, back) ← Array.index_mut_usize a i
     let b' ← Array.update b j sample
-    .ok (.cont (r, back b', false))
+    .ok (.cont (r, back b'))
 
 theorem writeCell (t : Bool) (i j : Usize) (hi : i.val < k.val) (hj : j.val < k.val)
-    (row : Arr RE k) (old a : Mat k) (r : Enum (Iter k)) (h : Copied t i row old j.val (a, t)) :
-    put i j (atIdx row ⟨j.val, hj⟩) r (a, t) ⦃ z =>
+    (row : Arr RE k) (old a : Mat k) (r : Enum (Iter k)) (h : Copied t i row old j.val a) :
+    put t i j (atIdx row ⟨j.val, hj⟩) r a ⦃ z =>
       ∃ v, z = .cont (r, v) ∧ Copied t i row old (j.val+1) v ⦄ := by
   cases t <;> simp only [put] <;> step* <;>
-    refine ⟨_, rfl, rfl, ?_⟩
+    refine ⟨_, rfl, ?_⟩
   all_goals
     intro x y
-    have prev := h.2 x y
+    have prev := h x y
     simp only [cell, Bool.false_eq_true, if_true, if_false] at prev ⊢
     subst_vars
     simp only [atSet]
@@ -67,9 +64,9 @@ theorem writeCell (t : Bool) (i j : Usize) (hi : i.val < k.val) (hj : j.val < k.
 theorem insert (t : Bool) (i : Usize) (hi : i.val < k.val) (hk : k.val ≤ 16)
     (row : Arr RE k) (a : Mat k) :
     matrix.sample_matrix_A_loop0_loop1 ⟨row.val, 0#usize⟩ a t i ⦃ r => Copied t i row a k.val r ⦄ := by
-  have eq : (fun (u, v, b) => matrix.sample_matrix_A_loop0_loop1.body i u v b) =
-      each (arrayIt k) (put i) := by
-    funext ⟨u, v, b⟩
+  have eq : (fun (u, v) => matrix.sample_matrix_A_loop0_loop1.body t i u v) =
+      each (arrayIt k) (put t i) := by
+    funext ⟨u, v⟩
     unfold matrix.sample_matrix_A_loop0_loop1.body each
     dsimp only
     congr 1
@@ -80,10 +77,8 @@ theorem insert (t : Bool) (i : Usize) (hi : i.val < k.val) (hk : k.val ≤ 16)
   apply enumerate (arrayIt k) k.val (by omega)
     (fun n w => w = row.val.drop n)
     (fun j x => ∃ h : j < k.val, x = atIdx row ⟨j, h⟩)
-    _ _ row.val rfl (Copied t i row a) (a, t) (by simp [Copied]) (put i)
-  · rintro j x r ⟨v, b⟩ hj ⟨_, rfl⟩ h
-    have e : b = t := h.1
-    subst b
+    _ _ row.val rfl (Copied t i row a) a (by simp [Copied]) (put t i)
+  · rintro j x r v hj ⟨_, rfl⟩ h
     exact writeCell t i j hi hj row a v r h
   · rintro n w hn rfl
     refine ⟨_, _, ?_, ⟨hn, rfl⟩, rfl⟩

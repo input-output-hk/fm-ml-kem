@@ -22,14 +22,14 @@ theorem wideLoop (h : Layer n (16*s) f g)
   · rintro r ⟨t, y⟩ _ _ hn ⟨ht, hy⟩
     change t.val = 2*n-rounds.val at ht
     rw [hr, size] at hy
-    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0.body, hn, bind_tc_ok]
+    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, by dsimp; omega, rowsEnd hy⟩
   · rintro r r' ⟨t, y⟩ lt _ hn ⟨ht, hy⟩
     change t.val = 2*n-r.start.val at ht
     have hi : r.start.val < n := by omega
     have endIdx := Nat.mul_le_mul_left (2*s) hi
     rw [Nat.mul_succ, size] at endIdx
-    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0.body, hn, bind_tc_ok]
+    simp only [invert_ntt.invert_ntt_at_layer_4_plus_loop0.body, hn, bind_ok]
     unfold vector.traits.FIELD_ELEMENTS_IN_VECTOR
     step as ⟨z', hz'⟩
     · change 1 ≤ t.val

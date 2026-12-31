@@ -73,12 +73,12 @@ theorem chunks (rand : Batch k size) (i : Usize) (hi : i.val < k.val)
   unfold sampling.sample_from_uniform_distribution_next_loop0_loop0
   apply forRange n _ inv _ _ ⟨by simpa [scan] using start, fun _ _ => ⟨rfl, rfl⟩⟩
   · rintro r ⟨u, w⟩ _ _ hn h
-    simp only [sampling.sample_from_uniform_distribution_next_loop0_loop0.body, hn, bind_tc_ok]
+    simp only [sampling.sample_from_uniform_distribution_next_loop0_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, h⟩
   · rintro r r' ⟨u, w⟩ lt _ hn ⟨h, others⟩
     change Holds _ (atIdx u ix) (atIdx w ix) at h
     simp only [sampling.sample_from_uniform_distribution_next_loop0_loop0.body, hn,
-      bind_tc_ok, readAt u i hi, constants.COEFFICIENTS_IN_RING_ELEMENT]
+      bind_ok, uncurry_apply_pair, readAt u i hi, constants.COEFFICIENTS_IN_RING_ELEMENT]
     let j := r.start.val
     let block := (b.drop (24*j)).take 24
     have bl : block.length = 24 := by
@@ -89,11 +89,11 @@ theorem chunks (rand : Batch k size) (i : Usize) (hi : i.val < k.val)
       unfold block
       rw [scanTake _ _ _ (by decide) (by rw [List.length_drop]; unfold j; omega)]
     split
-    · simp only [readAt rand i hi, mutAt w i hi, bind_tc_ok]
+    · simp only [readAt rand i hi, mutAt w i hi, bind_ok]
       step*
-      change s.val = (atIdx rand ix).val.slice i2.val i3.val at s_post1
+      rw [Array.val_to_slice] at s_post
       have sub : s.val = block.map byte := by
-        rw [s_post1, hb]
+        rw [s_post, hb]
         simp only [List.slice, i3_post, Nat.add_sub_cancel_left, ← List.map_drop, ← List.map_take]
         rw [show i2.val = 24*j by unfold j; omega]
       have sl : s1.val.length = 16 := by scalar_tac
@@ -107,12 +107,13 @@ theorem chunks (rand : Batch k size) (i : Usize) (hi : i.val < k.val)
       refine ⟨_, rfl, ?_, ?_⟩
       · simp only [Slot, ix, atSet, if_true]
         rw [cut, ← List.append_assoc]
-        exact grow h (by scalar_tac) st cap hn' (s1_post3 t)
+        exact grow h (by scalar_tac) st cap hn' (s1_post2 t)
       · intro l ne
         have neq : l.val ≠ i.val := fun e => ne (Fin.ext e)
         simp only [atSet, if_neg neq]
         exact others l ne
-    · refine ⟨_, rfl, ?_, others⟩
+    · rw [spec_ok]
+      refine ⟨_, rfl, ?_, others⟩
       change Holds (xs ++ scan b (8*(j+1))) (atIdx u ix) (atIdx w ix)
       rw [cut, ← List.append_assoc]
       exact frozen h (by scalar_tac) _
@@ -134,10 +135,10 @@ theorem batchScan (rand : Batch k size) (n : Nat) (len : size.val = 24*n)
   unfold sampling.sample_from_uniform_distribution_next_loop0
   apply forRange k _ inv _ _ (by intro i; simpa using start i)
   · rintro r ⟨u, w⟩ _ _ hn h
-    simp only [sampling.sample_from_uniform_distribution_next_loop0.body, hn, bind_tc_ok]
+    simp only [sampling.sample_from_uniform_distribution_next_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun i => by simpa [i.isLt] using h i⟩
   · rintro r r' ⟨u, w⟩ lt _ hn h
-    simp only [sampling.sample_from_uniform_distribution_next_loop0.body, hn, bind_tc_ok]
+    simp only [sampling.sample_from_uniform_distribution_next_loop0.body, hn, bind_ok, uncurry_apply_pair]
     step as ⟨m, hm⟩
     let i : Fin k.val := ⟨r.start.val, lt⟩
     obtain ⟨b, hb, hy⟩ := bytes i
@@ -165,11 +166,11 @@ theorem checkFull (xs : Stream k) (c : Counts k) (v : Buffers k) (h : All xs (c,
   unfold sampling.sample_from_uniform_distribution_next_loop1
   apply forRange k _ inv _ _ ⟨h, by simp, by simp⟩
   · rintro r ⟨u, d⟩ _ _ hn ⟨hu, hd, hc⟩
-    simp only [sampling.sample_from_uniform_distribution_next_loop1.body, hn, bind_tc_ok]
+    simp only [sampling.sample_from_uniform_distribution_next_loop1.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     refine ⟨_, rfl, hu, ?_, fun i => hc i i.isLt⟩
     exact hd.trans ⟨fun f i => f i i.isLt, fun f i _ => f i⟩
   · rintro r r' ⟨u, d⟩ lt _ hn ⟨hu, hd, hc⟩
-    simp only [sampling.sample_from_uniform_distribution_next_loop1.body, hn, bind_tc_ok,
+    simp only [sampling.sample_from_uniform_distribution_next_loop1.body, hn, bind_ok,
       constants.COEFFICIENTS_IN_RING_ELEMENT]
     step as ⟨val, hval⟩
     change val = atIdx u ⟨_, lt⟩ at hval
@@ -201,6 +202,7 @@ theorem checkFull (xs : Stream k) (c : Counts k) (v : Buffers k) (h : All xs (c,
         · scalar_tac
         · exact hc j (by omega)
     · have small : (atIdx u i).val < 256 := by scalar_tac
+      rw [spec_ok]
       refine ⟨_, rfl, hu, ?_, ?_⟩
       · exact ⟨by simp, fun f => by have := f i (by simp [i]); omega⟩
       · intro j hj

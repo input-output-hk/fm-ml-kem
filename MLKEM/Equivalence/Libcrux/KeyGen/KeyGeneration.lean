@@ -43,10 +43,10 @@ theorem serializeSecret (agree : Hash256Agreement) (k n : Usize)
   step*
   all_goals try solve | simp only [Slice.len_val, Slice.length] at *; omega
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.H k pk = _ at h
-  rw [h, bind_tc_ok]
+  rw [h, bind_ok]
   step*
   all_goals try solve | simp only [Slice.len_val, Slice.length] at *; omega
-  rw [s7_post3, s8_post]
+  rw [s7_post2, s8_post]
   have six : s6.val.length = 32 := by rw [s6_post, s5_post]; scalar_tac
   simp only [Slice.len_val, Slice.length] at pointer_post pointer1_post
   have eq₀ : pointer.val = sk.val.length := by omega
@@ -55,10 +55,10 @@ theorem serializeSecret (agree : Hash256Agreement) (k n : Usize)
   have eq₃ : n.val = i6.val + z.val.length := by omega
   have last := appendField (index_mut_back2 s6).val z.val i6.val (by scalar_tac)
   rw [List.take_of_length_le (by rw [List.length_setSlice!]; scalar_tac)] at last
-  rw [last, s4_post3, eq₂, appendField _ _ _ (by scalar_tac),
-    s2_post3, s3_post, eq₁, appendField _ _ _ (by scalar_tac),
-    s_post3, eq₀, s1_post, ← Nat.zero_add sk.val.length, appendField _ _ _ (by scalar_tac),
-    s6_post, s5_post]
+  rw [last, s4_post2, eq₂, appendField _ _ _ (by scalar_tac),
+    s2_post2, s3_post, eq₁, appendField _ _ _ (by scalar_tac),
+    s_post2, eq₀, s1_post, ← Nat.zero_add sk.val.length, appendField _ _ _ (by scalar_tac),
+    s6_post, s5_post, Array.val_to_slice]
   rfl
 
 omit [Keccak] in
@@ -72,10 +72,11 @@ theorem firstSeed (d z : Seed) :
     obtain ⟨_, eq, rfl⟩ := spec_imp_exists this
     exact eq
   step as ⟨s, hs, _⟩
-  apply Subtype.ext
+  apply Slice.ext
+  rw [Array.val_to_slice] at hs
   change s.val = (packCoins d z).val.slice 0 32 at hs
-  change s.val = d.toList.map byte
-  simp only [packCoins, pack, Vector.toList_append, List.slice, List.drop_zero, Nat.sub_zero] at hs
+  rw [Array.val_to_slice, packSeed, pack, Array.from_val]
+  simp only [packCoins, pack, Array.from_val, Vector.toList_append, List.slice, List.drop_zero, Nat.sub_zero] at hs
   rw [hs, ← List.map_take]
   congr 1
   simp
@@ -91,10 +92,11 @@ theorem secondSeed (d z : Seed) :
     obtain ⟨_, eq, rfl⟩ := spec_imp_exists this
     exact eq
   step as ⟨s, hs, _⟩
-  apply Subtype.ext
+  apply Slice.ext
+  rw [Array.val_to_slice] at hs
   change s.val = (packCoins d z).val.drop 32 at hs
-  change s.val = z.toList.map byte
-  simp only [packCoins, pack, Vector.toList_append] at hs
+  rw [Array.val_to_slice, packSeed, pack, Array.from_val]
+  simp only [packCoins, pack, Array.from_val, Vector.toList_append] at hs
   rw [hs, ← List.map_drop]
   congr 1
   simp
@@ -130,23 +132,23 @@ theorem finish (hashes : Hash256Agreement) (sk : PKVec) (pk : PublicKey) (z : Se
     .ok ((portable p).packDk (sk, pk, hPk pk, z)).value := by
   let a := pack sk (config p).size
   let b := ((portable p).packEk pk).value
-  have ha : a.to_slice.val.length = 384*kvec := a.property.trans (config p).size.symm
-  have hb : b.to_slice.val.length = 384*kvec+32 := b.property.trans (portable p).ekLength.symm
+  have ha : a.to_slice.val.length = 384*kvec := by rw [Array.val_to_slice]; exact a.property.trans (config p).size.symm
+  have hb : b.to_slice.val.length = 384*kvec+32 := by rw [Array.val_to_slice]; exact b.property.trans (portable p).ekLength.symm
   have hz : (packSeed z).to_slice.val.length = 32 := by scalar_tac
   obtain ⟨out, eq, bytes⟩ := spec_imp_exists (serializeSecret hashes (config p).rank
     (portable p).dkSize a.to_slice b.to_slice (packSeed z).to_slice hz
     (by rw [ha, hb,← (portable p).dkLength]))
   have h : readBytes b.to_slice = pk.1.toList ++ pk.2.toList := by
-    change ((publicBytes pk).toList.map byte).map _ = _
+    simp only [readBytes, Array.val_to_slice, b, Equivalence.Statements.Portable.packEk, pack, Array.from_val]
     rw [publicBytes, Vector.toList_append, List.map_map]
     exact List.map_id _
   rw [h] at bytes
   rw [eq]
   apply congrArg Result.ok
-  apply Subtype.ext
+  apply Aeneas.Std.Array.ext
   rw [bytes]
   simp only [a, b, Equivalence.Statements.Portable.packEk, Equivalence.Statements.Portable.packDk, publicBytes,
-    pack, packSeed, Array.to_slice, Vector.toList_append, List.map_append, hPk]
+    pack, packSeed, Array.val_to_slice, Array.from_val, Vector.toList_append, List.map_append, hPk]
 
 /-- No termination hypothesis is needed. A divergent K-PKE computation
 propagates through the wrapper before secret-key serialization. -/
@@ -171,21 +173,20 @@ theorem wrapperAt (hashes : HashAgreement) (d z : Seed)
   dsimp only at inner
   rw [entry]
   unfold ind_cca.generate_keypair constants.CPA_PKE_KEY_GENERATION_SEED_SIZE
-  rw [firstSeed, bind_tc_ok, secondSeed, bind_tc_ok, inner]
+  rw [firstSeed, bind_ok, secondSeed, bind_ok, inner]
   unfold Models.Functional.keygen
   cases Models.Functional.KPKE.keygen d with
-  | none => rfl
+  | none => simp only [rustResult, bind_div]; rfl
   | some pair =>
     obtain ⟨pk, sk⟩ := pair
     have clear {n : Usize} (a : Buffer n) := spec_imp_exists (wipe a)
     obtain ⟨_, ha, _⟩ := clear (pack sk cfg.size)
     obtain ⟨_, hb, _⟩ := clear ((portable p).packDk (sk, pk, hPk pk, z)).value
     obtain ⟨_, hc, _⟩ := clear (packCoins d z)
-    simp only [rustResult, bind_tc_ok, lift,
+    simp only [rustResult, bind_ok, uncurry_apply_pair, lift,
       types.MlKemPrivateKey.Insts.CoreConvertFromArrayU8SIZE.from, hc]
-    conv => lhs; arg 1; whnf
     rw [finish hashes.h]
-    simp only [ha, hb, bind_tc_ok]
+    simp only [ha, hb, bind_ok, types.MlKemPublicKey.Insts.CoreConvertFromArrayU8SIZE.from, types.MlKemKeyPair.from]
     rfl
 
 theorem wrapper (h : PkeKeygen) (hashes : HashAgreement) (d z : Seed) :

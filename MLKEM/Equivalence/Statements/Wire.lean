@@ -13,7 +13,7 @@ abbrev Buffer (n : Usize) := Aeneas.Std.Array U8 n
 def byte (b : UInt8) : U8 := ⟨b.toBitVec⟩
 
 def pack {n : Nat} (xs : Bytes n) {size : Usize} (h : n = size.val) : Buffer size :=
-  ⟨xs.toList.map byte, by simpa using h⟩
+  Aeneas.Std.Array.from (xs.toList.map byte) (by simpa using h)
 
 def packSeed (seed : Seed) : Buffer 32#usize := pack seed (by scalar_tac)
 def packCoins (d z : Seed) : Buffer 64#usize := pack (d ++ z) (by scalar_tac)
@@ -93,3 +93,12 @@ def Portable.packPair (api : Portable p) (keys : PublicKey × SecretKey) :
   { pk := api.packEk keys.1, sk := api.packDk keys.2 }
 
 end MLKEM.Equivalence.Statements
+
+/-- Recover both the postcondition and the equality needed to rewrite a Rust call.
+Aeneas's `WP.spec_exists` returns only the postcondition. -/
+theorem MLKEM.spec_imp_exists {α : Type} {m : Aeneas.Std.Result α} {P : α → Prop}
+    (h : Aeneas.Std.WP.spec m P) : ∃ y, m = .ok y ∧ P y := by
+  cases m with
+  | ret y => exact ⟨y, rfl, (Aeneas.Std.WP.spec_ok y).mp h⟩
+  | vis i k => exact ((Aeneas.Std.WP.spec_vis i k).mp h).elim
+  | div => exact (Aeneas.Std.WP.spec_div.mp h).elim

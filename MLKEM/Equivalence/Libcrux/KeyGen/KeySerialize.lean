@@ -35,20 +35,23 @@ theorem serialize : SerializeSpec Encodable Encodable := by
     rankEq (portable p).ekLength.symm y (writable t y ty) (packSeed rho).to_slice (by scalar_tac))
   rw [roundtrip] at hp
   have key : pk = ((portable p).packEk (encode12Vec t, rho)).value := by
-    apply Subtype.ext
+    apply Aeneas.Std.Array.ext
     rw [hp]
-    simp [Equivalence.Statements.Portable.packEk, publicBytes, pack, packSeed, Array.to_slice]
+    simp [Equivalence.Statements.Portable.packEk, publicBytes, pack, packSeed, Array.val_to_slice, Array.from_val]
   let init := Array.repeat (config p).privateSize 0#u8
-  have len : init.to_slice.val.length = 384*kvec := init.property.trans (config p).size.symm
+  have len : init.to_slice.val.length = 384*kvec := by
+    rw [Array.val_to_slice]
+    exact init.property.trans (config p).size.symm
   obtain ⟨buf, eq, hl, ok⟩ := spec_imp_exists (writeSignedVec (encode12Vec s) K rankEq x
     (writable s x sx) init.to_slice len)
   have out := writtenBytes _ _ hl ok
   rw [roundtrip] at out
   have sec : init.from_slice buf = pack (encode12Vec s) (config p).size := by
     rw [Array.from_slice, dif_pos (hl.trans (config p).size)]
-    exact Subtype.ext out
+    apply Aeneas.Std.Array.ext
+    simpa only [pack, Array.from_val] using out
   unfold ind_cpa.serialize_unpacked_secret_key
-  simp only [lift, bind_tc_ok, ret, key]
+  simp only [lift, bind_ok, ret, key]
   change (ind_cpa.serialize_vector ops x init.to_slice >>= fun z =>
     Result.ok (init.from_slice z, ((portable p).packEk (encode12Vec t, rho)).value)) = _
   rw [eq, bind_tc_ok, sec]

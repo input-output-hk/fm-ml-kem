@@ -31,33 +31,33 @@ theorem decaps_reply (h : HashAgreement) (sk : SecretKey) (ct : Ciphertext)
   obtain ⟨_, hw, _⟩ := clear (packCoins m dig)
   obtain ⟨a', v, back, init, suf, copy, buf⟩ := build z ct
   unfold decapsWith ind_cca.decapsulate constants.SHARED_SECRET_SIZE
-  simp only [lift, bind_tc_ok]
-  rw [fields, bind_tc_ok]
-  conv => lhs; whnf
+  simp only [lift, bind_ok]
+  rw [fields, bind_ok]
+  simp only [uncurry_apply_pair]
   rw [decrypted]
-  simp only [pad, part, bind_tc_ok]
-  conv => lhs; whnf
+  simp only [pad, part, bind_ok]
+  simp only [uncurry_apply_pair]
   rw [cp]
-  simp only [full, digest, hw, splitDigest, bind_tc_ok]
+  simp only [full, digest, hw, splitDigest, bind_ok]
   obtain ⟨_, hd, _⟩ := clear (pack reply
     (size := 64#usize) (by scalar_tac))
   generalize split64 reply = kr
   obtain ⟨key, coins⟩ := kr
   have asRef : types.MlKemCiphertext.Insts.CoreConvertAsRefSliceU8.as_ref ((portable p).packCt ct) =
       Result.ok ((portable p).packCt ct).value.to_slice := rfl
-  conv => lhs; whnf
+  simp only [uncurry_apply_pair]
   rw [init]
-  simp only [suf, bind_tc_ok, asRef]
-  conv => lhs; whnf
+  simp only [suf, bind_ok, asRef]
+  simp only [uncurry_apply_pair]
   rw [copy]
   have rej := reject h z ct
   change (withG g K).PRF
     32#usize (material z ct).to_slice = _ at rej
-  simp only [buf, rej, bind_tc_ok]
+  simp only [buf, rej, bind_ok]
   have reenc := Encryption.fromCore (Cipher.encrypt Layout.writers) h pk m coins
   rw [encrypt_unchanged g, reenc]
   cases Models.Functional.KPKE.encrypt pk m coins with
-  | none => rfl
+  | none => simp only [rustResult, bind_div]; rfl
   | some expected =>
     have pass (seed : Seed) : variant.MlKem.Insts.Libcrux_ml_kemVariantVariant.kdf
         (withG g K) (packSeed seed).to_slice ((portable p).packCt ct).value = .ok (packSeed seed) :=
@@ -67,7 +67,7 @@ theorem decaps_reply (h : HashAgreement) (sk : SecretKey) (ct : Ciphertext)
     obtain ⟨_, hr, _⟩ := clear (packSeed (rejectKey z ct))
     obtain ⟨_, hc, _⟩ := clear ((portable p).packCt expected).value
     obtain ⟨_, hk, _⟩ := clear (packSeed key)
-    simp only [rustResult, types.MlKemCiphertext.as_slice, bind_tc_ok, pass,
+    simp only [rustResult, types.MlKemCiphertext.as_slice, bind_ok, pass,
       chooseSecret, hm, hd, hz, hr, hc, hk]
     rfl
 

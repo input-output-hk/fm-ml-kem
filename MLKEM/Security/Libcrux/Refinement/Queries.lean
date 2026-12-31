@@ -27,7 +27,7 @@ def readSeed (s : Equivalence.Statements.ByteSlice) : Seed :=
 omit p in
 theorem read_pack (s : Seed) : readSeed (packSeed s).to_slice = s := by
   have hr : readBytes (packSeed s).to_slice = s.toList := by
-    change (s.toList.map byte).map _ = _
+    simp only [readBytes, Array.val_to_slice, packSeed, pack, Array.from_val]
     rw [List.map_map]
     exact List.map_id _
   apply Vector.ext
@@ -63,15 +63,15 @@ variable [Keccak]
 
 theorem enc_input (h : HashAgreement) (pk : PublicKey) (m : Seed) :
     encInput pk m = .ok (source.encQuery pk m) := by
-  rw [encInput, Encryption.publicHash h.h, bind_tc_ok]
+  rw [encInput, Encryption.publicHash h.h, bind_ok]
   simp only [unpack_seed]; rfl
 
 theorem dec_input (sk : SecretKey) (ct : Ciphertext) :
     decInput sk ct = .ok (source.decQuery sk ct) := by
   obtain ⟨s, pk, dig, z⟩ := sk
-  rw [decInput, fields, bind_tc_ok]
+  rw [decInput, fields, bind_ok]
   dsimp only
-  rw [Layout.decrypt, bind_tc_ok]
+  rw [Layout.decrypt, bind_ok]
   simp only [unpack_seed, read_pack]; rfl
 
 end

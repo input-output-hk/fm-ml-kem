@@ -54,7 +54,7 @@ theorem pairedStep (f : Poly) (x : RE) (r r' : Range) (lt : r.start.val < 8)
       ⦃ z => ∃ a, z = .cont (r', a) ∧ Paired f (r.start.val+1) a ⦄ := by
   have pair := h r.start.val lt
   rw [if_neg (by omega)] at pair
-  simp only [ntt.ntt_at_layer_7_loop.body, hn, bind_tc_ok]
+  simp only [ntt.ntt_at_layer_7_loop.body, hn, bind_ok]
   step as ⟨i, hi⟩
   step as ⟨b, hb⟩
   have goodB : Block 3 (values f (r.start.val+8)) b := by
@@ -103,10 +103,10 @@ theorem layer7 (f : Poly) (x : RE) (h : Binomial.Centered 3 f x) :
     obtain ⟨_, eq, rfl⟩ := spec_imp_exists sp
     exact eq
   unfold ntt.ntt_at_layer_7 ntt.ntt_at_layer_7_loop
-  rw [div, bind_tc_ok]
+  rw [div, bind_ok]
   apply Matrix.forRange 8#usize _ (Paired f) _ _ (start f x h)
   · intro r y _ _ hn hy
-    simp only [ntt.ntt_at_layer_7_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_7_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, finish f y hy⟩
   · intro r r' y lt _ hn hy
     exact pairedStep f y r r' lt hn hy

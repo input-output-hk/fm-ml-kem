@@ -49,16 +49,20 @@ theorem decode (s : Slice U8) (hs : s.val.length = 3) :
       r.2.val = ↑(s.val[1]!.val/16 + s.val[2]!.val*16) ⦄ := by
   unfold serialize.deserialize_12_int
   have cast (a : U8) : Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16 a =
-      .ok ⟨a.bv.setWidth 16⟩ := by rfl
+      .ok ⟨a.bv.setWidth 16⟩ := by
+    simp only [Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16,
+      libcrux_secrets.traits.Declassify.Blanket.declassify,
+      libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
+    rfl
   step
-  rw [cast, bind_tc_ok]
+  rw [cast, bind_ok]
   step
-  rw [cast, bind_tc_ok]
+  rw [cast, bind_ok]
   step
-  rw [cast, bind_tc_ok]
+  rw [cast, bind_ok]
   step*
-  simp only [IScalar.val, UScalar.val, r0_post2, i4_post2, i3_post2, i5_post2,
-    r1_post2, i6_post2, i8_post2, i7_post2, i_post, i1_post, i2_post,
+  simp only [IScalar.val, UScalar.val, r0_post1, i4_post1, i3_post1, i5_post1,
+    r1_post1, i6_post1, i8_post1, i7_post1, i_post, i1_post, i2_post,
     getElem!_pos s.val (0 : Nat) (show 0 < s.val.length by omega),
     getElem!_pos s.val (1 : Nat) (show 1 < s.val.length by omega),
     getElem!_pos s.val (2 : Nat) (show 2 < s.val.length by omega)]
@@ -74,10 +78,9 @@ private theorem pack (x y : BitVec 16) (hx : 0 ≤ x.toInt ∧ x.toInt < 3329)
   have yn := y.isLt
   unfold BitVec.toInt at *
   have a : (x &&& 255#16).setWidth 8 = x.setWidth 8 := by
-    all_goals
-      apply BitVec.eq_of_getLsbD_eq
-      intro i hi
-      interval_cases i <;> simp
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    interval_cases i <;> simp
   have b : (x.sshiftRight 8 ||| ((y &&& 15#16) <<< 4)).setWidth 8 =
       ((x >>> 8).setWidth 4).setWidth 8 + ((y.setWidth 4).setWidth 8 <<< 4) := by
     have h' : x >>> 8 = ((x >>> 8).setWidth 4).setWidth 16 := by
@@ -92,10 +95,9 @@ private theorem pack (x y : BitVec 16) (hx : 0 ≤ x.toInt ∧ x.toInt < 3329)
       interval_cases i <;> simp
   have c : (y.sshiftRight 4 &&& 255#16).setWidth 8 = (y >>> 4).setWidth 8 := by
     rw [BitVec.sshiftRight_eq_of_msb_false (by rw [BitVec.msb_eq_false_iff_two_mul_lt]; omega)]
-    all_goals
-      apply BitVec.eq_of_getLsbD_eq
-      intro i hi
-      interval_cases i <;> simp
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    interval_cases i <;> simp
   rw [a, b, c]
   simp only [BitVec.toNat_add, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth,
     BitVec.toNat_ushiftRight, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.reducePow]
@@ -111,12 +113,15 @@ theorem encode (s : Slice I16) (hs : s.val.length = 2)
   have cast (a : I16) : Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8 a =
       .ok ⟨a.bv.setWidth 8⟩ := by
     rw [← BitVec.signExtend_eq_setWidth_of_le _ (by decide : 8 ≤ 16)]
+    simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8,
+      libcrux_secrets.traits.Declassify.Blanket.declassify,
+      libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
     rfl
   unfold serialize.serialize_12_int
-  simp only [cast, bind_tc_ok]
+  simp only [cast, bind_ok]
   step*
-  simp only [IScalar.val, UScalar.val, i1_post2, i6_post2, i2_post2, i5_post2, i4_post2,
-    i8_post2, i7_post2, i_post, i3_post,
+  simp only [IScalar.val, UScalar.val, i1_post1, i6_post1, i2_post1, i5_post1, i4_post1,
+    i8_post1, i7_post1, i_post, i3_post,
     getElem!_pos s.val (0 : Nat) (by omega), getElem!_pos s.val (1 : Nat) (by omega)] at hx hy ⊢
   exact pack (s.val[0]'(by omega)).bv (s.val[1]'(by omega)).bv hx hy
 

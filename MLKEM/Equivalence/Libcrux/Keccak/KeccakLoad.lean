@@ -63,13 +63,13 @@ private def Xored (s : Models.Gaudi.State) (b : Nat → UInt8) (n : Nat) (a : Fl
 
 private theorem mix (s : Models.Gaudi.State) (b : Nat → UInt8) (n : Usize) (a : Flat)
     (le : n.val ≤ 25) (ha : Loaded b n.val a) (pad : ∀ i, 8*n.val ≤ i → b i = 0) :
-    simd.portable.load_block_loop0_loop0 ⟨0#usize,n⟩ (encode s).st a =
+    simd.portable.load_block_loop1 ⟨0#usize,n⟩ (encode s).st a =
       ok (encode (injectBlock s b)).st := by
-  suffices hh : simd.portable.load_block_loop0_loop0 ⟨0#usize,n⟩ (encode s).st a
+  suffices hh : simd.portable.load_block_loop1 ⟨0#usize,n⟩ (encode s).st a
       ⦃ r => r = (encode (injectBlock s b)).st ⦄ by
-    obtain ⟨_,h,rfl⟩ := WP.spec_imp_exists hh
+    obtain ⟨_,h,rfl⟩ := spec_imp_exists hh
     exact h
-  unfold simd.portable.load_block_loop0_loop0
+  unfold simd.portable.load_block_loop1
   apply Matrix.forRange n _ (Xored s b) _ _ ?_
   · intro r d _ _ hn hd
     unfold Matrix.Next at hn
@@ -79,18 +79,18 @@ private theorem mix (s : Models.Gaudi.State) (b : Nat → UInt8) (n : Usize) (a 
         intro k
         change Matrix.atIdx d k = _
         rw [hd]
-        simp only [Matrix.atIdx, encode, List.getElem_ofFn, injectBlock, Vector.getElem_ofFn]
+        simp only [Matrix.atIdx, encode, Array.from_val, List.getElem_ofFn, injectBlock, Vector.getElem_ofFn]
         split
         · rfl
         · rw [pack_zero b (8*k.val) (by intro i hi; exact pad i (by omega))]
           simp
       exact congrArg KeccakState.st hh
-    simp [simd.portable.load_block_loop0_loop0.body, hn, e]
+    simp [simd.portable.load_block_loop1.body, hn, e]
   · intro r r' d hi _ hn hd
     unfold Matrix.Next at hn
     have lt : r.start.val < 25 := by omega
     obtain ⟨j, hj, ej⟩ := UScalar.div_spec r.start (y := 5#usize) (by decide)
-    obtain ⟨k, hk, ek⟩ := WP.spec_imp_exists (UScalar.rem_spec r.start (y := 5#usize) (by decide))
+    obtain ⟨k, hk, ek⟩ := spec_imp_exists (UScalar.rem_spec r.start (y := 5#usize) (by decide))
     change j.val = r.start.val / 5 at ej
     change k.val = r.start.val % 5 at ek
     have hh : 25 < 2 ^ UScalarTy.Usize.numBits := (25#usize).hmax
@@ -112,7 +112,7 @@ private theorem mix (s : Models.Gaudi.State) (b : Nat → UInt8) (n : Usize) (a 
         subst p
         rw [if_pos (by simp)]
       · simp only [show (p.val < r.start.val+1) = (p.val < r.start.val) from propext (by omega)]
-    simp [simd.portable.load_block_loop0_loop0.body, hn, hj, hk, traits.get_ij, traits.set_ij,
+    simp [simd.portable.load_block_loop1.body, hn, hj, hk, traits.get_ij, traits.set_ij,
       lift, he, Matrix.readAt d r.start lt, Matrix.readAt a r.start lt,
       Matrix.updateAt d r.start lt]
     have eg : Matrix.atIdx d ⟨r.start.val, lt⟩ ^^^ Matrix.atIdx a ⟨r.start.val, lt⟩ = x := by
@@ -122,13 +122,13 @@ private theorem mix (s : Models.Gaudi.State) (b : Nat → UInt8) (n : Usize) (a 
     rw [eg]
     exact hx
   · intro k
-    simp only [Matrix.atIdx, encode, List.getElem_ofFn, Nat.not_lt_zero, if_false]
+    simp only [Matrix.atIdx, encode, Array.from_val, List.getElem_ofFn, Nat.not_lt_zero, if_false]
 
 private theorem readEight (src : Equivalence.Statements.ByteSlice) (lo stop : Usize)
     (he : stop.val = lo.val + 8) (hf : stop.val ≤ src.val.length) :
     ∃ t, core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice U8)
       src ⟨lo,stop⟩ = ok t ∧ t.val = src.val.slice lo.val stop.val ∧ t.length = 8 := by
-  apply WP.spec_imp_exists
+  apply spec_imp_exists
   step as ⟨t,ht,hl⟩
   exact ⟨ht,by omega⟩
 
@@ -143,14 +143,17 @@ theorem loadBlock (s : Models.Gaudi.State) (b : Nat → UInt8) (rate : Usize)
   have eq : 8*n.val = rate.val := by omega
   suffices hh : simd.portable.load_block rate (encode s).st src off
       ⦃ r => r = (encode (injectBlock s b)).st ⦄ by
-    obtain ⟨_,h,rfl⟩ := WP.spec_imp_exists hh
+    obtain ⟨_,h,rfl⟩ := spec_imp_exists hh
     exact h
-  simp only [simd.portable.load_block, hn, bind_tc_ok, simd.portable.load_block_loop0]
+  simp only [simd.portable.load_block, hn, bind_ok, simd.portable.load_block_loop0]
+  apply WP.spec_bind (Pₘ := Loaded b n.val)
+  swap
+  · intro d hd
+    rw [mix s b n d (by omega) hd (by rw [eq]; exact pad), WP.spec_ok]
   apply Matrix.forRange n _ (Loaded b) _ _ (by intro k hk; omega)
   · intro r d _ _ h hd
     unfold Matrix.Next at h
-    have mixEq := mix s b n d (by omega) hd (by rw [eq]; exact pad)
-    simp [simd.portable.load_block_loop0.body, h, mixEq]
+    simp [simd.portable.load_block_loop0.body, h, hd]
   · intro r r' d hi _ h hd
     unfold Matrix.Next at h
     let lo := Usize.wrapping_add off (Usize.wrapping_mul 8#usize r.start)
@@ -162,10 +165,11 @@ theorem loadBlock (s : Models.Gaudi.State) (b : Nat → UInt8) (rate : Usize)
     have pos : lo.val = off.val + 8*r.start.val := by unfold lo; rw [wrapAdd _ _ (by omega), m]
     have endp : stop.val = lo.val + 8 := wrapAdd lo 8#usize (by change lo.val + 8 < _; omega)
     obtain ⟨t, ht, et, tl⟩ := readEight src lo stop endp (by omega)
-    let buf : Aeneas.Std.Array U8 8#usize := ⟨t.val,tl⟩
+    let buf : Aeneas.Std.Array U8 8#usize := .from t.val tl
     have bw : core.num.U64.from_le_bytes buf = word (pack b (8*r.start.val)).toBitVec := by
       apply fromWord
       intro i
+      simp only [Matrix.atIdx, buf, Array.from_val]
       change t.val[i.val]'(by change t.val.length = 8 at tl; omega) = _
       rw [← getElem!_pos, et, List.getElem!_slice _ _ _ _ (by omega), pos, Nat.add_assoc]
       exact bytes _ (by omega)

@@ -55,7 +55,7 @@ theorem decrypt (r : Readers) : Decapsulation.UnpackedSpec := by
   obtain ⟨clean, eq⟩ := KeyGeneration.wipePoly m
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops m = .ok clean at eq
   unfold ind_cpa.decrypt_unpacked
-  simp only [ex, es, ey, em, Message.write _ m hm, eq, bind_tc_ok]
+  simp only [ex, es, ey, em, Message.write _ m hm, eq, bind_ok]
   rfl
 
 variable [Keccak]
@@ -91,14 +91,14 @@ theorem firstPart (w : Writers) (h : HashAgreement) (coins : Seed) (a : Mat K) (
   obtain ⟨_, wu⟩ := KeyGeneration.wipeArray _ KeyGeneration.wipePoly u
   refine ⟨x,z,t,?_,hx,hz,ht⟩
   unfold c1 ind_cpa.encrypt_c1
-  rw [KeyGeneration.padNoise, bind_tc_ok, init, bind_tc_ok, ex, bind_tc_ok]
-  conv => lhs; whnf
+  rw [KeyGeneration.padNoise, bind_ok, init, bind_ok, ex, bind_ok]
+  rw [uncurry_apply_pair]
   rw [init']
-  simp only [ee, bind_tc_ok]
-  conv => lhs; whnf
+  simp only [ee, bind_ok]
+  rw [uncurry_apply_pair]
   rw [eb]
   change hash_functions.portable.PortableHash.Insts.Libcrux_ml_kemHash_functionsHash.PRF K 128#usize b.to_slice = .ok dst at ed
-  simp only [lift, bind_tc_ok, ed, ez, eu, et, hb, we, hd, wu]
+  simp only [lift, bind_ok, ed, ez, eu, et, hb, we, hd, wu]
 
 omit [Keccak] in
 theorem secondPart (w : Writers) (m : Seed) {t r : PolyVec} {a x : Vec} {e : Poly} {z : RE}
@@ -115,7 +115,7 @@ theorem secondPart (w : Writers) (m : Seed) {t r : PolyVec} {a x : Vec} {e : Pol
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops v = .ok b' at wb
   refine ⟨out,?_,ho⟩
   unfold ind_cpa.encrypt_c2
-  rw [ey, bind_tc_ok, ev, bind_tc_ok, eq, bind_tc_ok, wa, bind_tc_ok, wb, bind_tc_ok]
+  rw [ey, bind_ok, ev, bind_ok, eq, bind_ok, wa, bind_ok, wb, bind_ok]
 
 theorem encrypt (w : Writers) : Encryption.CoreSpec := by
   rintro h b m y msg coins ⟨ht,ha⟩
@@ -130,14 +130,14 @@ theorem encrypt (w : Writers) : Encryption.CoreSpec := by
   step as ⟨s,back,hs,ls,hback⟩
   obtain ⟨x,z,t,eq,hx,hz,et⟩ := firstPart w h coins y.A m ha s (by scalar_tac)
   unfold c1 at eq
-  rw [eq, bind_tc_ok]
+  rw [eq, bind_ok]
   step as ⟨s',back',hs',ls',hback'⟩
   obtain ⟨v,ev,hv⟩ := secondPart w msg ht hx hz s' (by scalar_tac)
   obtain ⟨_,wx⟩ := KeyGeneration.wipeArray _ KeyGeneration.wipePoly x
   obtain ⟨clean,wz⟩ := KeyGeneration.wipePoly z
   change polynomial.PolynomialRingElement.Insts.Libcrux_secretsZeroizationZeroize.zeroize ops z = .ok clean at wz
-  simp only [ev, wx, wz, bind_tc_ok, spec_ok]
-  apply Subtype.ext
+  simp only [ev, wx, wz, bind_ok, spec_ok]
+  apply Aeneas.Std.Array.ext
   have tl : t.val.length = sizes.c1.val := by rw [et, List.length_map, Vector.length_toList, lu]
   have vl : v.val.length = sizes.c2.val := by rw [hv, List.length_map, Vector.length_toList, lv]
   have tprefix := KeyGeneration.appendField (Array.repeat (portable p).ctSize 0#u8).val

@@ -14,9 +14,9 @@ one from every initial memory, preserving the globals. Rust divergence must
 match zero termination mass. A Rust error can never satisfy the relation. -/
 def Agrees {α β : Type} (encode : α → β) (rust : Result β)
     (gaudi : ProgramDenotation VariableAssignment α) : Prop :=
-  match rust with
+  match rust.match with
   | .ok value => ∃ out, value = encode out ∧ gaudi = pure out
-  | .fail _ => False
+  | .vis (.fail _) _ => False
   | .div => gaudi = ⊥
 
 variable [p : Params]

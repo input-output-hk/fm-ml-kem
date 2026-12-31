@@ -40,31 +40,31 @@ theorem enumerate {I X α : Type} (it : Iterator I X)
     simp only [each, core.iter.adapters.enumerate.IteratorEnumerate.next] at *
     by_cases h : i.val < n
     · obtain ⟨x, u', eq, hx, hu'⟩ := next i.val u h hu
-      simp only [eq, bind_tc_ok]
+      simp only [eq, bind_ok, uncurry_apply_pair]
       have inc : i + 1#usize ⦃ j => j.val = i.val+1 ⦄ := by step; assumption
       obtain ⟨j, hj, hj'⟩ := spec_imp_exists inc
       obtain ⟨_, hf, y, rfl, hy⟩ := spec_imp_exists (advance i x ⟨u',j⟩ v h hx hv)
-      simp only [hj, bind_tc_ok]
-      conv => lhs; whnf
+      simp only [hj, bind_ok, uncurry_apply_pair]
       rw [hf, spec_ok]
       simp only [hj']
       exact ⟨⟨by omega, hu', hy⟩, by omega⟩
     · have h' : i.val = n := by omega
       rw [h'] at hu hv
       obtain ⟨_,eq⟩ := stop u hu
-      simp only [eq, bind_tc_ok]
+      simp only [eq, bind_ok, uncurry_apply_pair, spec_ok]
       exact hv
   · simpa using And.intro hw ha
 
 def remaining (s : Slice U8) (w : Usize) (hw : 0 < w.val) (i : Nat) (u : Chunks) : Prop :=
-  u.chunks.map Subtype.val = (List.toChunksExact w.val hw (s.val.drop (w.val*i))).1
+  u.chunks.map Slice.val = (List.toChunksExact w.val hw (s.val.drop (w.val*i))).1
 
 theorem makeChunks (s : Slice U8) (w : Usize) (hw : 0 < w.val) :
     core.slice.Slice.chunks_exact s w ⦃ r => remaining s w hw 0 r ⦄ := by
   unfold core.slice.Slice.chunks_exact
   rw [dif_pos hw]
   simp only [spec_ok, remaining, Nat.mul_zero, List.drop_zero]
-  erw [List.map_map]
+  rw [List.map_map]
+  simp only [Function.comp_def, Slice.from_val]
   exact List.unattach_attach
 
 def ChunkReads (b : Nat → Nat) (off : Nat) (s : Slice U8) : Prop :=

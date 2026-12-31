@@ -68,11 +68,11 @@ theorem addLoop (hx : Binomial.Centered m f x) (hy : Binomial.Centered n g y)
   unfold polynomial.add_to_ring_element_loop
   refine Matrix.forRange 16#usize _ (Progress m (m+n) f (polyAdd f g)) _ _ (initial hx) ?_ ?_
   · intro r a _ _ hn h
-    simp only [polynomial.add_to_ring_element_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_to_ring_element_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, finish h⟩
   · intro r r' a lt _ hn h
     change r.start.val < 16 at lt
-    simp only [polynomial.add_to_ring_element_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_to_ring_element_loop.body, hn, bind_ok]
     step as ⟨u,hu⟩
     step as ⟨v,hv⟩
     have cur := h r.start.val lt
@@ -94,7 +94,7 @@ theorem add (k : Usize) (hx : Binomial.Centered m f x) (hy : Binomial.Centered n
       ⦃ r => Binomial.Centered (m+n) (polyAdd f g) r ⦄ := by
   unfold polynomial.PolynomialRingElement.add_to_ring_element polynomial.add_to_ring_element
   have len : Slice.len x.coefficients.to_slice = 16#usize := by scalar_tac
-  simp only [lift, bind_tc_ok, len]
+  simp only [lift, bind_ok, len]
   step with addLoop hx hy bound as ⟨a,ha⟩
   exact ha
 
@@ -107,23 +107,23 @@ theorem addError (hx : Binomial.Centered m (scalePoly f) x)
   let inv := fun k (a : RE) => Progress m 1664 (scalePoly f) (polyAdd f g) k a.coefficients
   refine Matrix.forRange 16#usize _ inv _ _ (initial hx) ?_ ?_
   · intro r a _ _ hn h
-    simp only [polynomial.add_standard_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_standard_error_reduce_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, finish h⟩
   · intro r r' a lt _ hn h
     change r.start.val < 16 at lt
-    simp only [polynomial.add_standard_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_standard_error_reduce_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
     have cur := h r.start.val lt
     rw [if_neg (by omega)] at cur
     have rhs : Block 1664 (values g r.start.val) (row y r.start.val lt) := hy _ lt (by scalar_tac)
     obtain ⟨w, hw, spec⟩ := spec_imp_exists (standard lt cur rhs)
     have up := Matrix.updateAt a.coefficients r.start lt w
-    have bind := congrArg (fun res : Result PV => res >>= fun v =>
+    have bind := congrArg (fun res : Result PV => Aeneas.Std.bind res fun v =>
       (do
         let c ← Array.update a.coefficients r.start v
         Result.ok (ControlFlow.cont (r', (⟨c⟩ : RE)) : ControlFlow (Range × RE) RE))) hw
-    simp only [bind_assoc, bind_tc_ok, up] at bind
-    simp only [hu, Matrix.readAt y.coefficients r.start lt, bind_tc_ok]
+    simp only [Aeneas.Std.bind_assoc, bind_ok, up] at bind
+    simp only [hu, Matrix.readAt y.coefficients r.start lt, bind_ok]
     unfold row Matrix.atIdx at bind
     erw [bind, spec_ok]
     exact ⟨_, rfl, advance h spec⟩

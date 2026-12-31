@@ -26,7 +26,8 @@ private def flag : String → Option Bool
   | "0" => some false
   | _ => none
 
-private def checkCase [Params] (op : String) (fields : List String) : Option Bool := do
+private def checkCase (p : Params) (op : String) (fields : List String) : Option Bool := do
+  let _ : Params := p
   match op, fields with
   | "keygen", [d, z, ek, dk] =>
     let keys ← keyGenInternal (← bytes d) (← bytes z)
@@ -58,7 +59,7 @@ def main : IO Unit := do
       | "768" => pure params768
       | "1024" => pure params1024
       | _ => throw <| IO.userError s!"Unknown parameter set {param}"
-    match @checkCase p op fields with
+    match checkCase p op fields with
     | some true => count := count + 1
     | some false => throw <| IO.userError s!"{op} ML-KEM-{param} tcId {id} mismatch"
     | none => throw <| IO.userError s!"{op} ML-KEM-{param} tcId {id} invalid fields or no result"

@@ -5,7 +5,7 @@ pkgs.stdenvNoCC.mkDerivation {
   inherit version;
   src = pkgs.fetchurl {
     url = "https://github.com/leanprover/lean4/releases/download/v${version}/lean-${version}-linux.tar.zst";
-    sha256 = "07a633cc8d9151cbc08825ea4cdda50d4b02a2c9cb852c0131b13046f49cad7f";
+    sha256 = "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1";
   };
   nativeBuildInputs = [ pkgs.zstd pkgs.patchelf ];
   dontUnpack = true;

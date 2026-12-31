@@ -54,7 +54,7 @@ theorem two_oracle_trials_ll (A_ll : CCAx2Lossless(A, Z)) :
     islossless T.B(RecoveryCorr,T.RO.RO.asRO).find := by
   haveI : Module.Declared Z countState := by fp_disjoint
   haveI : Module.Declared A countState := by fp_disjoint
-  obtain ⟨ind, owl, corr⟩ := recovery_trials_ll(BUUOWMod, (Module.varset ((by ec_region A, Z) ∪ owGlobals)))
+  obtain ⟨ind, owl, corr⟩ := recovery_trials_ll(BUUOWMod, (Module.varset (by ec_region A, Z, owGlobals)))
     (by
       intro H0 _ V0 _ _ _ hl
       exact BUUOWMod_ll(H0, V0) hl A_ll)
@@ -80,7 +80,7 @@ theorem reductions_ll
     islossless RC.find ∧ islossless RCI.find ∧ islossless RCorr.find := by
   obtain ⟨ha, hu, ht⟩ := state.declarations
   obtain ⟨_, hg, hr, hru, hrt⟩ := state
-  refine two_oracle_trials_ll(B1x2, (Module.varset ((by ec_region A, RA) ∪ adapterGlobals))) ?_
+  refine two_oracle_trials_ll(B1x2, (Module.varset (by ec_region A, RA, adapterGlobals))) ?_
   intro H _ D _ od h1 h2
   exact B1x2_ll((Module.varset RA), H, D) od h1 h2 (fun H _ D _ => A_ll(H,D))
 

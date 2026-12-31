@@ -22,6 +22,7 @@ theorem good_bit (x : Coeff) (b : ℕ) (hb : b < 2) (hx : norm x ≤ 831) :
     simp only [compress, decompress, roundRatio, norm, ZMod.val_add, ZMod.val_natCast,
       q, Nat.reducePow] at * <;> omega
 
+set_option maxRecDepth 8192 in
 private theorem round_residue : ∀ i : Fin 3329, ∀ d : Fin 2,
     let w := 2 ^ (4 + d.val)
     let c := roundRatio (roundRatio (i.val * w) 3329 % w * 3329) w

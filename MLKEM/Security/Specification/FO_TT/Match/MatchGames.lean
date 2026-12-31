@@ -32,8 +32,6 @@ module Orclb2 using (O : RO.RO_T) : Hybrid0.Orclb {
   };
 }
 
-section
-declare module HA <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c}
 module H_bad_ using (B : Hybrid0.Adv) : Hybrid0.Adv {
   proc main () : Bool {
     var b : Bool;
@@ -43,6 +41,9 @@ module H_bad_ using (B : Hybrid0.Adv) : Hybrid0.Adv {
     return $b
   };
 }
+
+section
+declare module HA <: Hybrid0.AdvOrclb {-RO.RO.m, -Orclb1.bad, -RO.FRO.m, -H_bad_.c}
 
 module D using (O : RO.RO_T) {
   proc distinguish = HA(Orclb_(O),Hybrid0.R(Orclb2(O))).main;

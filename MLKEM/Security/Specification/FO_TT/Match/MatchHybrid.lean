@@ -21,7 +21,7 @@ module HA0 using (Ob : Hybrid0.Orclb, O : Hybrid0.Orcl) : Hybrid0.Adv {
 
 variable (Z : Module.Varset) [Module.Declared Z matchVars]
 variable [Countable randomness] [Countable pkey] [Countable skey] [Countable ciphertext]
-set_option maxHeartbeats 600000 in
+set_option maxHeartbeats 1000000 in
 theorem hyb_bad
     [hB : Module.Declared B (by ec_region Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0)]
     [hZ : Module.Declared Z (by ec_region Hybrid0.HybOrcl.l, Hybrid0.HybOrcl.l0)]
@@ -41,7 +41,8 @@ theorem hyb_bad
   intro Ob _ O _ oll leak ll rr
   islossless
   apply B_ll((_), (_))
-  all_goals first | assumption | (islossless <;> assumption)
+  · islossless <;> assumption
+  all_goals assumption
 
 end
 end MLKEM.Security.Specification.FO_TT

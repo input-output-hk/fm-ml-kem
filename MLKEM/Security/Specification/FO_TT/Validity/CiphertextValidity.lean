@@ -40,7 +40,7 @@ theorem G_PCO2_G0 (mem : VariableAssignment) :
         · stmt_inline*; equiv_auto; ec_prep
           refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩
           unfold incl at *
-          grind [FMap.domE]
+          grind only [FMap.domE]
         · stmt_if{2}
           · stmt_inline*; equiv_auto; ec_prep
             refine ⟨(is_lossless_iff_expected _).mp randd_ll, ?_⟩

@@ -25,7 +25,7 @@ theorem dec_sampler_dec (sk : PKVec) (ct : Ciphertext) :
     Models.Functional.KPKE.decrypt sk ct = decrypt sk ct := by
   have he := comm_ntt_dotp (invnttv (decode12Vec sk)) (decodeU ct.1)
   rw [nttvK] at he
-  rw [Models.Functional.KPKE.decrypt, decrypt, ← he, invnttK]
+  simp only [Models.Functional.KPKE.decrypt, decrypt, ← he, invnttK]
   rfl
 
 variable [Keccak]

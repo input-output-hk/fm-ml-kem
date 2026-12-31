@@ -1,6 +1,6 @@
 import MLKEM.Security.Specification.Gaudi.GameTactics
 import MLKEM.Security.Specification.Games.PKE_ROM
-import MLKEM.Security.Specification.Gaudi.Events
+import GaudisCrypt.Logic.PrTactics
 import GaudisCrypt.Logic.ECCallOneSided
 import GaudisCrypt.Logic.ECCallFrame
 import GaudisCrypt.Logic.PHoareSeq
@@ -71,7 +71,7 @@ theorem ow_perfect (m : VariableAssignment) (A_ll : islossless A.find)
   rw [perf,real,corr]
   -- EC: byequiv : (res) => //. proc;inline *.
   -- EC: by do 3!(call(:true));rnd;wp;call(:true);auto => />.
-  byequiv_bad
+  byequiv
   equiv_proc; stmt_inline*
   iterate 3 equiv_call (_ : True)
   equiv_rnd; stmt_wp; equiv_call (_ : True)
@@ -111,12 +111,12 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
   have splitL : Pr[ CPA_L(S,Bowl(A)).main () @ &m : §res ] =
       Pr[ CPA_L(S,Bowl(A)).main () @ &m : §res ∧ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] +
       Pr[ CPA_L(S,Bowl(A)).main () @ &m : §res ∧ ¬ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] := by
-    exact Pr_mu_split _ _ _ _ (fun _ g => bad (Bowl.l.get g) (Bowl.m0.get g) (Bowl.m1.get g))
+    exact Procedure.toReal_Pr_split _ _ _ _ (fun _ g => bad (Bowl.l.get g) (Bowl.m0.get g) (Bowl.m1.get g))
   -- EC: by rewrite Pr[mu_split bad (glob Bowl)] => /#.
   have splitR : Pr[ CPA_R(S,Bowl(A)).main () @ &m : §res ] =
       Pr[ CPA_R(S,Bowl(A)).main () @ &m : §res ∧ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] +
       Pr[ CPA_R(S,Bowl(A)).main () @ &m : §res ∧ ¬ bad §Bowl.l §Bowl.m0 §Bowl.m1 ] := by
-    exact Pr_mu_split _ _ _ _ (fun _ g => bad (Bowl.l.get g) (Bowl.m0.get g) (Bowl.m1.get g))
+    exact Procedure.toReal_Pr_split _ _ _ _ (fun _ g => bad (Bowl.l.get g) (Bowl.m0.get g) (Bowl.m1.get g))
   rw [splitL, splitR]
   -- EC: byequiv (: ={glob A,glob S, Bowl.l} ==> (res /\ bad (glob Bowl)){1} <=>
   -- EC:                   (res /\ bad (glob Bowl)){2}) => //.
@@ -156,7 +156,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
       all_goals first | exact (is_lossless_iff_expected _).mp dplaintext_ll | exact (is_lossless_iff_expected _).mp dbool_ll
     -- EC: byequiv : (Bowl.m0 \in Bowl.l) => //.
     rw [e]
-    byequiv_bad
+    byequiv
     equiv_proc
     equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
     equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
@@ -190,7 +190,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
-      byequiv_bad
+      byequiv
       equiv_proc
       equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
       equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)
@@ -239,7 +239,7 @@ theorem ow_ind_l (m : VariableAssignment) (MAX : ℤ)
         apply hoare_post (hoareStmt_true _ _); simp
       rw [← zero]
       -- EC: byequiv : (!size Bowl.l <= MAX) =>//.
-      byequiv_bad
+      byequiv
       equiv_proc
       equiv_call (_ : True); equiv_rnd; equiv_call (_ : True)
       equiv_rnd; equiv_rnd; stmt_wp; equiv_call (_ : True)

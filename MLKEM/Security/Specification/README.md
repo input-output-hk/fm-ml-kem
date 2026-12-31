@@ -33,8 +33,9 @@ in source order. The tables here follow the reductions from the underlying games
 | [MLWE](MLWE/) | Generic CPA and correctness bounds for hashed MLWE | [MLWEConclusion.lean](MLWE/MLWEConclusion.lean) |
 | [Algebra](Algebra/) and [Instantiation](Instantiation/) | Ring operations, NTT, codecs, sampling and generator bounds for ML-KEM | [Concrete results](#ml-kem-instantiation) and [MLKEMSecurity.lean](MLKEMSecurity.lean) |
 
-[Gaudi](Gaudi/) contains the local tactics and program logic lemmas used across
-the reductions. The [Rust transfer](../Libcrux/README.md) applies the source
+The reductions use Gaudí's tactics directly. [GameTactics](Gaudi/GameTactics.lean)
+contains two lemmas for sampling and swapping global writes.
+The [Rust transfer](../Libcrux/README.md) applies the source
 theorems to the portable implementation.
 
 ## Reviewing the statements side by side
@@ -278,7 +279,7 @@ bounds. They have no numerical estimates here.
   implies both branches of the source invariant. The eager-to-lazy game
   comparisons use Gaudi's `RO_LRO_D`, which requires countable outputs.
   The source uses 32-byte randomness in ML-KEM, a finite type here.
-* [ConseqHoare](Gaudi/ConseqHoare.lean) proves how to add a Hoare fact
+* Gaudí's [procedure rules](https://github.com/dominique-unruh/gaudis-crypt/blob/10a4ad1a71ca03ef63c5657dee15330f5f81738d/GaudisCrypt/Logic/ECConseqHoare.lean) add a Hoare fact
   to a relational judgment. [Corr_Adv_queryA](FO_TT/Correctness/QueryA.lean)
   passes the left-hand bound to Gaudí's `equiv_conseq` with
   `prhlProc_and_hoare_left`. [Corr_Adv_queryB](FO_TT/Correctness/QueryBound.lean)
@@ -322,11 +323,11 @@ bounds. They have no numerical estimates here.
   [The hybrid application](FO_TT/Validity/CiphertextHybrid.lean) passes
   `G0` directly and carries the caller's exclusions in
   `Module.varset (by ec_region A, Z)`. The oracle must avoid both sets
-  even if the wrapper ignores its argument. [HoareAnd](Gaudi/HoareAnd.lean) adds the two-premise form
+  even if the wrapper ignores its argument. Gaudí supports the two-premise form
   `hoare_conseq (: _ ==> Q) (: _ ==> R)`. In [corr_red_count](FO_TT/ReductionCount.lean)
   the first premise preserves the counter invariant and the second applies
   the adversary's query bound.
-  Gaudi's [`hoare_call (: inv)`](https://github.com/dominique-unruh/gaudis-crypt/blob/98ff6bf767f76813659c80beadb215a80d6e876d/GaudisCrypt/Logic/ECHoareCallOracles.lean)
+  Gaudi's [`hoare_call (: inv)`](https://github.com/dominique-unruh/gaudis-crypt/blob/10a4ad1a71ca03ef63c5657dee15330f5f81738d/GaudisCrypt/Logic/ECHoareCallOracles.lean)
   generates one goal per oracle procedure, followed by the code before the
   call. It handles named adversary procedures such as
   [`A(H,V).find`](FO_TT/Validity/CiphertextCount.lean) and
@@ -345,7 +346,7 @@ bounds. They have no numerical estimates here.
   This is the needed direction of EasyCrypt's `eq_except`. The wrapper
   `Selected` retains a syntactically visible call to the instrumented
   procedure. The spread inequality is a hypothesis on base encryption.
-* Gaudi's two-sided [`equiv_ecall`](https://github.com/dominique-unruh/gaudis-crypt/blob/98ff6bf767f76813659c80beadb215a80d6e876d/GaudisCrypt/Logic/ECEcallEquiv.lean)
+* Gaudi's two-sided [`equiv_ecall`](https://github.com/dominique-unruh/gaudis-crypt/blob/10a4ad1a71ca03ef63c5657dee15330f5f81738d/GaudisCrypt/Logic/ECEcallEquiv.lean)
   evaluates logical arguments in the two states immediately before the calls.
   [The paired decapsulation proof](FO_MLKEM/SameScheme.lean) uses the secret
   key from one state and the oracle map from the other.
@@ -354,10 +355,12 @@ bounds. They have no numerical estimates here.
   obligation for each left oracle in the up-to-bad call in `G2_G3`. Both games
   keep the same secret key and challenge even after the hidden message
   enters the map.
-* [Events](Gaudi/Events.lean), [MuMem](Probability/MuMem.lean) and
-  [GameTactics](Gaudi/GameTactics.lean) supply event splitting and comparison
-  up to a bad event, finite membership bounds, a sampling bound and
-  normalization for disjoint global writes during swap. For an exact
+* [OWvsIND](Games/OWvsIND.lean) uses Gaudí's
+  [`Procedure.toReal_Pr_split`](https://github.com/dominique-unruh/gaudis-crypt/blob/10a4ad1a71ca03ef63c5657dee15330f5f81738d/GaudisCrypt/Logic/PHoare.lean) to partition an event.
+  For an absolute probability difference bounded by the right game's bad event,
+  [`byequiv`](https://github.com/dominique-unruh/gaudis-crypt/blob/10a4ad1a71ca03ef63c5657dee15330f5f81738d/GaudisCrypt/Logic/PrTactics.lean) asks for agreement on bad and
+  equivalence of the events outside bad. [MuMem](Probability/MuMem.lean)
+  supplies finite membership bounds. For an exact
   call with fixed globals, [LorR](Games/LorR.lean) uses
   `phoareStmt_skip_iff` to simplify both occurrences of the same memory
   before generalization. Game proofs use `ec.strict`.

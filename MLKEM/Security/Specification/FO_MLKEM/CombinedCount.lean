@@ -1,7 +1,7 @@
 import MLKEM.Security.Specification.FO_MLKEM.CombinedHash
 import MLKEM.Security.Specification.FO_UU.CCA.CCACounter
-import MLKEM.Security.Specification.Gaudi.HoareAnd
 import MLKEM.Security.Specification.FO_UU.Oracles.RejectionGames
+import GaudisCrypt.Logic.ECConseqHoare
 import GaudisCrypt.Logic.ECHoareCallOracles
 
 set_option ec.strict true

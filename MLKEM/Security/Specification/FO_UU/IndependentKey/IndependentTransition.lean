@@ -23,7 +23,7 @@ theorem G2_G3 (mem : VariableAssignment)
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §res ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ] := by
   -- EC: byequiv : (H2.invert) => //. proc. inline *.
-  byequiv_bad
+  byequiv
   equiv_proc; stmt_inline{1} 0; equiv_rnd; stmt_wp
   equiv_seq 12 18 : (={glob A} ∧ ={pk,k1,H1.bad,H2.merr,H2.mtgt,H2.invert,FunRO.f,
     KEMROMx2.CCA.cstar,KEMROMx2.CCA.sk} ∧ §b0{1} = §b{2} ∧ ¬ §H2.invert{2} ∧

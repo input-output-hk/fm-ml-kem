@@ -1,5 +1,5 @@
 import MLKEM.Security.Specification.Probability.PlugAndPray
-import MLKEM.Security.Specification.Gaudi.Events
+import GaudisCrypt.Logic.PrTactics
 
 /-! EasyCrypt's Means theory. The event sees the whole final memory.
 A finite set covering the support replaces its list enumeration. -/
@@ -87,7 +87,7 @@ theorem Mean (A : Worker) (m : VariableAssignment) (ev : input → VariableAssig
   | @insert v s h ih =>
     rw [Finset.sum_insert h, ← ih, ← prCond A m v ev]
     -- EC: rewrite Pr[mu_disjoint]. Split on equality to the new index.
-    rw [Pr_mu_split (sig := procsig () → (input × output)) _ _ _ _ (fun r _ => v = r.1)]
+    rw [Procedure.toReal_Pr_split (sig := procsig () → (input × output)) _ _ _ _ (fun r _ => v = r.1)]
     congr 1
     · byequiv
       equiv_proc; equiv_call; equiv_auto; ec_prep; grind

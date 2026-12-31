@@ -2,7 +2,28 @@
 
 ## Gaudí on Lean 4.37.1
 
-The current pin is [`eb598da1`](https://github.com/dominique-unruh/gaudis-crypt/commit/eb598da10e8178c911565c82689ebaeb978cac60).
+The current pin is [`10a4ad1a`](https://github.com/dominique-unruh/gaudis-crypt/commit/10a4ad1a71ca03ef63c5657dee15330f5f81738d).
+[Gaudí PR #4](https://github.com/dominique-unruh/gaudis-crypt/pull/4) supplies
+the probability and consequence rules previously defined in `Gaudi/Events.lean`,
+`Gaudi/HoareAnd.lean` and `Gaudi/ConseqHoare.lean`. The port now uses Gaudí's
+tactics directly.
+
+| Gaudí rule | Migrated uses | Purpose |
+| --- | ---: | --- |
+| `byequiv` on an absolute difference | 7 | Bound an absolute probability difference by the right game's bad event. |
+| `Procedure.toReal_Pr_split` | 3 | Split an event by a predicate on the return value and final memory. |
+| Two-premise `hoare_conseq` | 6 | Prove the counter invariant and the adversary bound separately. |
+| `prhlProc_and_hoare_left` and `prhlProc_and_hoare_right` | 7 | Combine a procedure equivalence with a unary Hoare judgment. |
+
+The incremental `lake build` took **830.01 seconds** on three CPUs and
+included all three axiom audits. The printed types and axiom lists of
+361 declarations and the seven security definitions matched the reports
+from `eb598da1` byte for byte. All 762 probability and game judgments
+were unchanged. The fidelity checker reported 91 of 91 clean judgments.
+
+### Previous pin on Lean 4.37.1
+
+The previous pin was [`eb598da1`](https://github.com/dominique-unruh/gaudis-crypt/commit/eb598da10e8178c911565c82689ebaeb978cac60).
 This revision fixes [the section binder issue](#an-unused-restricted-module-becomes-a-parameter-of-another-module).
 The original reproducer now gives `Wrapped : String → Adv →ₘ Adv` with
 the unrelated adversary in scope. Gaudí’s `equiv_call` also splits left
@@ -362,15 +383,15 @@ private region, `state.excludes` uses the caller's inclusion proof.
 
 ### Local tactic review
 
-The number of tactic definitions under `Security/Specification` fell
-from 13 to 3. The table records the remaining uses and the checks made
-against the pinned Gaudí revision. No Gaudí files were changed.
+The initial cleanup reduced the number of tactic definitions under
+`Security/Specification` from 13 to 3. The table records why those three
+were needed at the time. Subsequent Gaudí revisions replaced all three.
 
 | Helper | Reason to retain it |
 | --- | --- |
 | [`upto_left_oracles`](https://github.com/input-output-hk/fm-ml-kem/blob/3b8e554dc4041ef2daa93c192697e06e44477d67/MLKEM/Security/Specification/Gaudi/UptoLeft.lean) | In five up-to-bad proofs the left oracle must preserve state after bad. Gaudí closes constant conditions automatically and leaves the other cases quantified over oracle procedures. This helper splits the goal using Gaudí's own procedure decomposition. |
-| [`byequiv_bad`](MLKEM/Security/Specification/Gaudi/Events.lean) | Gaudí's `byequiv` accepts a one-sided probability inequality. The EasyCrypt games use an absolute difference. Applying the probability rule directly triggered the fidelity check in two mapped hops. |
-| [Two-premise `hoare_conseq`](MLKEM/Security/Specification/Gaudi/HoareAnd.lean) | Six proofs split the counter invariant from the adversary bound. Applying the conjunction rule by hand triggered the fidelity check in two mapped proofs. |
+| [`byequiv_bad`](https://github.com/input-output-hk/fm-ml-kem/blob/2961a41b006e559348ba0b2a64ad63a6f94df19d/MLKEM/Security/Specification/Gaudi/Events.lean) | Gaudí's `byequiv` then accepted only a one-sided probability inequality for this step. The EasyCrypt games use an absolute difference. Applying the probability rule directly triggered the fidelity check in two mapped hops. |
+| [Two-premise `hoare_conseq`](https://github.com/input-output-hk/fm-ml-kem/blob/2961a41b006e559348ba0b2a64ad63a6f94df19d/MLKEM/Security/Specification/Gaudi/HoareAnd.lean) | Six proofs split the counter invariant from the adversary bound. Applying the conjunction rule by hand triggered the fidelity check in two mapped proofs. |
 
 Both TT proofs that needed `equiv_call_framed` now invoke
 `equiv_call (_ : _ ==> _)` and supply a proof in the `callee` case. This asks for a checked frame

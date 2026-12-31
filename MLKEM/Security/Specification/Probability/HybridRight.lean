@@ -1,6 +1,7 @@
 import MLKEM.Security.Specification.Probability.HybridShift
 import GaudisCrypt.Logic.ECModuleTactics
 import GaudisCrypt.Logic.ECCallFrame
+import GaudisCrypt.Logic.ECConseqHoare
 import GaudisCrypt.Logic.PHoareRnd
 import GaudisCrypt.Logic.PHoareConseqProc
 

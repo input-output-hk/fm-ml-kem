@@ -1,5 +1,4 @@
 import MLKEM.Security.Specification.Probability.PlugAndPray
-import MLKEM.Security.Specification.Gaudi.ConseqHoare
 
 /-! EasyCrypt theories/encryption/Hybrid.ec. The procedure body there
 uses the right oracle before l0 and the left oracle after l0. We follow

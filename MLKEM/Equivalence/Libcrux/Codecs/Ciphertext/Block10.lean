@@ -18,6 +18,7 @@ theorem readBlock10 : Read 10 ops.deserialize_10 := by
     step with read10 s1 (fun j => f (10+j)) len1 data1 as
       ⟨a1,
        e8, e9, e10, e11, e12, e13, e14, e15⟩
+    simp only [Aeneas.Std.uncurry, spec_ok, Array.make_val]
     intro j hj
     interval_cases j
     · rw [show 10*0 = 8*0+0 by decide, offset _ (by decide)]
@@ -52,6 +53,9 @@ theorem readBlock10 : Read 10 ops.deserialize_10 := by
       exact e14
     · rw [show 10*15 = 8*10+70 by decide, offset _ (by decide)]
       exact e15
+  change vector.portable.deserialize_10 s ⦃ _ ⦄
+  simp only [vector.portable.deserialize_10,
+    SharedASlice.Insts.Libcrux_secretsTraitsClassifyRefSharedASlice.classify_ref, bind_ok]
   apply spec_mono raw
   intro r h j hj
   rw [h _ hj, laneEq _ (by decide) _ (bound _ _ _ _)]
@@ -67,25 +71,30 @@ theorem writeBlock10 : Write 10 ops.serialize_10 := by
       ⦃ r => ∀ j < 2*10, r.val[j]! = octet (bits 10 8 (8*j) f) ⦄ := by
     unfold vector.portable.serialize.serialize_10
     step as ⟨s0, hs0, _⟩
+    rw [Array.val_to_slice] at hs0
     obtain ⟨len0, data0⟩ := subSlice (xs := v.elements.val) (fun j => lane 10 (f j)) 0 4 hs0 (by omega) full
     step with write10 s0 (fun j => f (0+j)) len0 data0 as
       ⟨a0,
        e0, e1, e2, e3, e4⟩
     step as ⟨s1, hs1, _⟩
+    rw [Array.val_to_slice] at hs1
     obtain ⟨len1, data1⟩ := subSlice (xs := v.elements.val) (fun j => lane 10 (f j)) 4 4 hs1 (by omega) full
     step with write10 s1 (fun j => f (4+j)) len1 data1 as
       ⟨a1,
        e5, e6, e7, e8, e9⟩
     step as ⟨s2, hs2, _⟩
+    rw [Array.val_to_slice] at hs2
     obtain ⟨len2, data2⟩ := subSlice (xs := v.elements.val) (fun j => lane 10 (f j)) 8 4 hs2 (by omega) full
     step with write10 s2 (fun j => f (8+j)) len2 data2 as
       ⟨a2,
        e10, e11, e12, e13, e14⟩
     step as ⟨s3, hs3, _⟩
+    rw [Array.val_to_slice] at hs3
     obtain ⟨len3, data3⟩ := subSlice (xs := v.elements.val) (fun j => lane 10 (f j)) 12 4 hs3 (by omega) full
     step with write10 s3 (fun j => f (12+j)) len3 data3 as
       ⟨a3,
        e15, e16, e17, e18, e19⟩
+    simp only [Aeneas.Std.uncurry, spec_ok, Array.make_val]
     intro j hj
     interval_cases j
     · rw [show 8*0 = 10*0+0 by decide, offset _ (by decide)]
@@ -131,7 +140,7 @@ theorem writeBlock10 : Write 10 ops.serialize_10 := by
   obtain ⟨r,eq,hr⟩ := spec_imp_exists raw
   have out : ops.serialize_10 v = .ok r := by
     change vector.portable.serialize_10 v = _
-    rw [vector.portable.serialize_10, eq, bind_tc_ok]
+    rw [vector.portable.serialize_10, eq, bind_ok]
     rfl
   rw [out,spec_ok]
   exact hr
@@ -151,6 +160,7 @@ theorem readBlock11 : Read 11 ops.deserialize_11 := by
     step with read11 s1 (fun j => f (11+j)) len1 data1 as
       ⟨a1,
        e8, e9, e10, e11, e12, e13, e14, e15⟩
+    simp only [Aeneas.Std.uncurry, spec_ok, Array.make_val]
     intro j hj
     interval_cases j
     · rw [show 11*0 = 8*0+0 by decide, offset _ (by decide)]
@@ -185,6 +195,9 @@ theorem readBlock11 : Read 11 ops.deserialize_11 := by
       exact e14
     · rw [show 11*15 = 8*11+77 by decide, offset _ (by decide)]
       exact e15
+  change vector.portable.deserialize_11 s ⦃ _ ⦄
+  simp only [vector.portable.deserialize_11,
+    SharedASlice.Insts.Libcrux_secretsTraitsClassifyRefSharedASlice.classify_ref, bind_ok]
   apply spec_mono raw
   intro r h j hj
   rw [h _ hj, laneEq _ (by decide) _ (bound _ _ _ _)]
@@ -200,15 +213,18 @@ theorem writeBlock11 : Write 11 ops.serialize_11 := by
       ⦃ r => ∀ j < 2*11, r.val[j]! = octet (bits 11 8 (8*j) f) ⦄ := by
     unfold vector.portable.serialize.serialize_11
     step as ⟨s0, hs0, _⟩
+    rw [Array.val_to_slice] at hs0
     obtain ⟨len0, data0⟩ := subSlice (xs := v.elements.val) (fun j => lane 11 (f j)) 0 8 hs0 (by omega) full
     step with write11 s0 (fun j => f (0+j)) len0 data0 as
       ⟨a0,
        e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10⟩
     step as ⟨s1, hs1, _⟩
+    rw [Array.val_to_slice] at hs1
     obtain ⟨len1, data1⟩ := subSlice (xs := v.elements.val) (fun j => lane 11 (f j)) 8 8 hs1 (by omega) full
     step with write11 s1 (fun j => f (8+j)) len1 data1 as
       ⟨a1,
        e11, e12, e13, e14, e15, e16, e17, e18, e19, e20, e21⟩
+    simp only [Aeneas.Std.uncurry, spec_ok, Array.make_val]
     intro j hj
     interval_cases j
     · rw [show 8*0 = 11*0+0 by decide, offset _ (by decide)]
@@ -258,7 +274,7 @@ theorem writeBlock11 : Write 11 ops.serialize_11 := by
   obtain ⟨r,eq,hr⟩ := spec_imp_exists raw
   have out : ops.serialize_11 v = .ok r := by
     change vector.portable.serialize_11 v = _
-    rw [vector.portable.serialize_11, eq, bind_tc_ok]
+    rw [vector.portable.serialize_11, eq, bind_ok]
     rfl
   rw [out,spec_ok]
   exact hr

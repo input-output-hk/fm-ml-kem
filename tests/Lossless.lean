@@ -3,6 +3,8 @@ import GaudisCrypt.Logic.PHoareRnd
 /-! A lossless abstract oracle can be called in either level of a nested
 conditional. This exercises the tactic without the ML-KEM definitions. -/
 
+-- Direct invocations of Lean do not inherit Gaudí's Lake option.
+set_option backward.isDefEq.respectTransparency.types false
 set_option ec.strict true
 namespace MLKEM.Tests.Lossless
 open GaudisCrypt GaudisCrypt.EC

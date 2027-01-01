@@ -27,10 +27,10 @@ private theorem rot_bit (a : Word) (n : Nat) (z : Fin 64) :
   rw [BitVec.getLsbD_rotateLeft, Fin.val_sub, Fin.val_ofNat]
   simp only [z.isLt, decide_true, Bool.true_and]
   by_cases h : z.val < n % 64
-  · simp only [h, decide_true, Bool.cond_true]
+  · rw [ite_eq_left h]
     congr 1
     omega
-  · simp only [h, decide_false, Bool.cond_false]
+  · rw [ite_eq_right h]
     congr 1
     omega
 

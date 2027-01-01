@@ -16,7 +16,7 @@ theorem replay_encaps (h : HashAgreement) (pk : PublicKey) (m : Seed) :
     (do let q ← encInput pk m
         encapsWith (answer q (concreteReply q)) ((portable p).packEk pk) (packSeed m)) =
       (portable p).encaps ((portable p).packEk pk) (packSeed m) := by
-  rw [enc_input h, bind_tc_ok,
+  rw [enc_input h, bind_ok,
     encaps_reply h pk m _ _ (answer_at (source.encQuery pk m) _), split_join,
     rustToPure.encapsulate h]
   rfl
@@ -25,7 +25,7 @@ theorem replay_decaps (h : HashAgreement) (sk : SecretKey) (ct : Ciphertext) :
     (do let q ← decInput sk ct
         decapsWith (answer q (concreteReply q)) ((portable p).packDk sk) ((portable p).packCt ct)) =
       (portable p).decaps ((portable p).packDk sk) ((portable p).packCt ct) := by
-  rw [dec_input, bind_tc_ok,
+  rw [dec_input, bind_ok,
     decaps_reply h sk ct _ _ (answer_at (source.decQuery sk ct) _), split_join,
     rustToPure.decapsulate h]
   rfl

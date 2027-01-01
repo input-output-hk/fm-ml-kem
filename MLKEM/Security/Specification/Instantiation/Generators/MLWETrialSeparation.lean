@@ -24,9 +24,9 @@ noncomputable abbrev ROWq : T.Base.CORR_ADV :=
 section
 variable (slots : String) {n : ℕ} {R seed : Type} [Inhabited R] [Inhabited seed]
 
-variable [hc : Module.Declared A corrCoins(n, R, seed, slots)]
+variable [hc : Module.Declared A (corrCoins n R seed slots)]
 include hc
-theorem ROWq_declared : Module.Declared ROWq corrCoins(n, R, seed, slots) := by
+theorem ROWq_declared : Module.Declared ROWq (corrCoins n R seed slots) := by
   unfold ROWq K_BUUOWMod
   fp_disjoint
 
@@ -34,40 +34,40 @@ end
 
 -- The seven reductions share a region disjoint from the noise oracles.
 set_option maxHeartbeats 1600000
-local notation "trialGlobals" => (globalsOfModule A ∪ adapterGlobals ∪ owGlobals ∪ ttState)
-local notation "noiseGlobals" => ({Lens.globalVarName Noise.RF.m} ∪ {Lens.globalVarName Noise.PRF.k})
+noncomputable abbrev trialGlobals : Finset VariableName := by
+  ec_region A, adapterGlobals, owGlobals, ttState
 
-variable [hm : Module.Declared A noiseGlobals]
+variable [hm : Module.Declared A noiseState]
 include hm
 
 omit [Module.Declared A adapterState] hu in
-theorem trial_noise : Disjoint trialGlobals noiseGlobals := by fp_disjoint
+theorem trial_noise : Disjoint trialGlobals noiseState := by fp_disjoint
 
-theorem ROWq_noise : Module.Declared ROWq noiseGlobals := by
+theorem ROWq_noise : Module.Declared ROWq noiseState := by
   unfold ROWq K_BUUOWMod
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RIND_noise : Module.Declared RIND noiseGlobals := by
+theorem RIND_noise : Module.Declared RIND noiseState := by
   unfold RIND K_BUUOWMod
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem ROWLq_noise : Module.Declared ROWLq noiseGlobals := by
+theorem ROWLq_noise : Module.Declared ROWLq noiseState := by
   unfold ROWLq K_BUUOWMod
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RC_noise : Module.Declared RC noiseGlobals := by
+theorem RC_noise : Module.Declared RC noiseState := by
   unfold RC K_BUUC
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RCI_noise : Module.Declared RCI noiseGlobals := by
+theorem RCI_noise : Module.Declared RCI noiseState := by
   unfold RCI K_BUUCI
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem RCorr_noise [Module.Declared A ttState] : Module.Declared RCorr noiseGlobals := by
+theorem RCorr_noise [Module.Declared A ttState] : Module.Declared RCorr noiseState := by
   unfold RCorr K_RecoveryCorr RecoveryCorr RecoveryAdversary
   exact declared_of_region trialGlobals (r := trial_noise)
 
-theorem ROW_noise : Module.Declared ROW noiseGlobals := by
+theorem ROW_noise : Module.Declared ROW noiseState := by
   unfold ROW K_BUUOWMod
   exact declared_of_region trialGlobals (r := trial_noise)
 

@@ -17,10 +17,10 @@ The flake runs two checks.
 
 The first run downloads Lean, Rust, Aeneas and Charon. Nix uses
 [lake-manifest.json](lake-manifest.json) and [package hashes](nix/lake-hashes.json)
-to supply Lake’s dependencies. It also checks the hashes of the Mathlib cache
-and the Aeneas release containing the precompiled Lean library.
-The build compiles this project’s proofs from source in a separate directory
-and leaves the checkout’s `.lake` directory untouched.
+to supply Lake’s dependencies. It checks the hashes of the Mathlib cache
+and the Aeneas extraction tools. The build compiles the Aeneas Lean backend
+and this project’s proofs from source in a separate directory and leaves
+the checkout’s `.lake` directory untouched.
 
 ## Check the formalization with Lake
 
@@ -65,11 +65,18 @@ the compiled modules with Lean’s kernel.
 
 ### Check the EasyCrypt proof index
 
-After `lake build`, run `python3 scripts/check_fidelity.py`. This checks the
-Lean links in the [proof index](MLKEM/Security/Specification/Mapping.md)
-and applies Gaudi's pinned SHA-3 fidelity checker to the directly matched
-lemmas. To check the EasyCrypt source names and line numbers as CI does,
-use a checkout of the pinned revision.
+The [proof index](MLKEM/Security/Specification/Mapping.md) check uses the
+[fidelity analyzer from fm-sha3](https://github.com/dfirsov/fm-sha3/blob/e8f24ef9e5a7354bc1ad883f65a06f4f797fa42e/scripts/ec_fidelity.py).
+Check out the pinned analyzer and run the local Lean link and proof-style checks.
+
+```sh
+git clone --sparse --filter=blob:none https://github.com/dfirsov/fm-sha3.git .work/fm-sha3
+git -C .work/fm-sha3 sparse-checkout set scripts
+git -C .work/fm-sha3 checkout --detach e8f24ef9e5a7354bc1ad883f65a06f4f797fa42e
+python3 scripts/check_fidelity.py
+```
+
+To check the EasyCrypt source names and line numbers as CI does, also run
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/formosa-crypto/formosa-libjade.git .work/formosa-libjade
@@ -229,18 +236,24 @@ offline. The check compares both outputs byte for byte with the tracked
 files. Neither command changes the Lean sources. For the full proof check,
 run `nix flake check`.
 
+The translator comes from the [Aeneas nightly at `e70d34e`](https://github.com/AeneasVerif/aeneas/releases/tag/nightly-2026.12.25-e70d34e).
+Lake pins its [immediate successor `5a1b6eb`](https://github.com/AeneasVerif/aeneas/commit/5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91)
+for the Lean 4.37.1 backend. Both revisions pin the same Charon. The only
+translator change between them adds `assertInstancesCommuteLiftImpl` to
+the reserved names. Both adaptation scripts reject that identifier.
+
 ### With local Aeneas and Rustup
 
 The scripts expect a full libcrux checkout in `libcrux/`, Rustup with Cargo
 on PATH, Python 3 and a built Aeneas checkout at `../aeneas` (override with
-`AENEAS_DIR`). Use the [pinned Aeneas build prerequisites](https://github.com/AeneasVerif/aeneas/blob/74a460a2f80ecea481bbdf1a08f881633c3bb097/README.md#installation--build).
+`AENEAS_DIR`). Use the [pinned Aeneas build prerequisites](https://github.com/AeneasVerif/aeneas/blob/e70d34ee2348bcac07f69e6ae5b0c874781d2965/README.md#installation--build).
 For fresh checkouts run the following from the project root.
 
 ```sh
 git clone https://github.com/celabshq/libcrux.git libcrux
 git -C libcrux checkout --detach 5669b5db513996f66559c02ce943b7c7873f1fb2
 git clone https://github.com/AeneasVerif/aeneas.git ../aeneas
-git -C ../aeneas checkout --detach 74a460a2f80ecea481bbdf1a08f881633c3bb097
+git -C ../aeneas checkout --detach e70d34ee2348bcac07f69e6ae5b0c874781d2965
 make -C ../aeneas setup-charon
 make -C ../aeneas build-bin
 bash extraction/run.sh
@@ -248,7 +261,7 @@ lake build
 git diff --exit-code -- MLKEM/Models/Libcrux/Portable.lean MLKEM/Models/Libcrux/Sha3.lean
 ```
 
-The extraction uses Charon `a1d98905` and Rust nightly 2026-08-18. It checks
+The extraction uses Charon `bea3fcc2` and Rust nightly 2026-11-25. It checks
 the three Git revisions and the Cargo lockfile, extracts only the portable
 packed operations and their dependencies, then applies the checked adaptations.
 The original Rust files and tool sources require no patches.

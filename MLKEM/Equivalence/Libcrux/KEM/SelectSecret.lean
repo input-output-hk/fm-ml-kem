@@ -8,14 +8,18 @@ open Models.Gaudi Equivalence.Statements Models.Libcrux Aeneas Aeneas.Std WP Por
 open Matrix (K rankEq)
 open Models.Libcrux.constant_time_ops
 
+private theorem barrierEq (x : U8) : barrier.ct_barrier_u8 x = .ok x := by
+  simp only [barrier.ct_barrier_u8, core.hint.black_box, bind_ok,
+    Models.Libcrux.U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize]
+
 theorem nonzero (x : U8) : is_non_zero x = .ok (if x = 0#u8 then 0#u8 else 1#u8) := by
   have sp : inz x ⦃ r => r = (if x = 0#u8 then 0#u8 else 1#u8) ⦄ := by
     unfold inz
     step*
     rw [result_post, UScalar.eq_equiv]
     change (i2.bv.setWidth 8 &&& 1#8).toNat = _
-    rw [i1_post, i_post, value1_post] at i2_post2
-    have e := congrArg (fun t : BitVec 16 => (t.setWidth 8 &&& 1#8).toNat) i2_post2
+    rw [i1_post, i_post, value1_post] at i2_post1
+    have e := congrArg (fun t : BitVec 16 => (t.setWidth 8 &&& 1#8).toNat) i2_post1
     refine e.trans ?_
     change (((((~~~(x.bv.setWidth 16)) + 1#16) >>> 8).setWidth 8) &&& 1#8).toNat = _
     rw [BitVec.toNat_and, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight,
@@ -31,9 +35,8 @@ theorem nonzero (x : U8) : is_non_zero x = .ok (if x = 0#u8 then 0#u8 else 1#u8)
       omega
   obtain ⟨_, eq, rfl⟩ := spec_imp_exists sp
   unfold is_non_zero
-  rw [eq, bind_tc_ok]
-  rfl
-
+  rw [eq, bind_ok]
+  exact barrierEq _
 
 theorem zeroTest (a x y : U8) : a ||| (x ^^^ y) = 0#u8 ↔ a = 0#u8 ∧ x = y := by
   have eq (b c : U8) : b = c ↔ b.bv = c.bv := by cases b; cases c; simp
@@ -49,13 +52,13 @@ theorem compareBytes (lhs rhs : Slice U8) (hl : lhs.val.length = rhs.val.length)
     unfold compare_loop
     apply Matrix.forRange lhs.len _ inv _ _ (by simp [inv])
     · intro r a _ _ hn h
-      simp only [compare_loop.body, hn, bind_tc_ok]
+      simp only [compare_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
       exact ⟨_, rfl, h⟩
     · intro r r' a lt _ hn h
-      simp only [compare_loop.body, hn, bind_tc_ok]
+      simp only [compare_loop.body, hn, bind_ok]
       step as ⟨x, hx⟩
       step as ⟨y, hy⟩
-      simp only [lift, bind_tc_ok, spec_ok]
+      simp only [lift, bind_ok, spec_ok]
       refine ⟨_, rfl, ?_⟩
       unfold inv at h ⊢
       rw [zeroTest, h]
@@ -81,8 +84,8 @@ theorem compareBytes (lhs rhs : Slice U8) (hl : lhs.val.length = rhs.val.length)
     · intro e i _
       rw [e]
   unfold compare_ciphertexts_in_constant_time constant_time_ops.compare
-  simp only [ret, bind_tc_ok, nonzero, iff]
-  rfl
+  simp only [ret, bind_ok, nonzero, iff]
+  exact barrierEq _
 
 def BitMask (same : Bool) : U8 :=
   core.num.U8.wrapping_sub (if same then 0#u8 else 1#u8) 1#u8
@@ -109,7 +112,7 @@ theorem selectBytes (same : Bool) (x y : Seed) :
     unfold constants.SHARED_SECRET_SIZE
     rw [eq]
     apply congrArg Result.ok
-    apply Subtype.ext
+    apply Aeneas.Std.Array.ext
     apply List.ext_getElem (v.property.trans out.property.symm)
     intro i hi _
     rw [v.property] at hi
@@ -117,12 +120,12 @@ theorem selectBytes (same : Bool) (x y : Seed) :
   unfold select_ct_loop
   apply Matrix.forRange 32#usize _ inv _ _ (by intro j hj; omega)
   · intro r a _ _ hn h
-    simp only [select_ct_loop.body, hn, bind_tc_ok]
+    simp only [select_ct_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, h⟩
   · intro r r' a lt _ hn h
-    simp only [select_ct_loop.body, hn, bind_tc_ok]
+    simp only [select_ct_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     step as ⟨v, hv⟩
     step as ⟨t, ht⟩
     subst t
@@ -132,6 +135,7 @@ theorem selectBytes (same : Bool) (x y : Seed) :
     split
     · have e : j = ⟨r.start.val, lt⟩ := Fin.ext (by assumption)
       rw [selectByte, e]
+      simp only [Array.val_to_slice] at hu hv
       cases same
       · exact hv
       · exact hu
@@ -145,6 +149,7 @@ theorem packedEq (x y : Ciphertext) :
   constructor
   · intro eq
     have mapped := congrArg (List.map fun b : U8 => UInt8.ofBitVec b.bv) eq
+    simp only [Array.val_to_slice, Equivalence.Statements.Portable.packCt, pack, Array.from_val] at mapped
     change ((x.1 ++ x.2).toList.map byte).map _ = ((y.1 ++ y.2).toList.map byte).map _ at mapped
     rw [List.map_map, List.map_map, show (fun b : U8 => UInt8.ofBitVec b.bv) ∘ byte = id by rfl,
       List.map_id, List.map_id, Vector.toList_append, Vector.toList_append] at mapped
@@ -163,20 +168,20 @@ theorem chooseSecret (ct expected : Ciphertext) (key reject : Seed) :
       .ok (packSeed (if expected != ct then reject else key)) := by
   unfold compare_ciphertexts_select_shared_secret_in_constant_time
     select_shared_secret_in_constant_time select_ct
-  rw [compareBytes _ _ (by scalar_tac), bind_tc_ok, nonzero, bind_tc_ok]
-  simp only [packedEq, lift, bind_tc_ok]
+  rw [compareBytes _ _ (by scalar_tac), bind_ok, nonzero, bind_ok]
+  simp only [packedEq, lift, bind_ok]
   by_cases eq : ct = expected
   · subst expected
     simp only [if_true, bne_self_eq_false, Bool.false_eq_true, if_false]
     rw [show select_ct_loop ⟨0#usize, constants.SHARED_SECRET_SIZE⟩ (packSeed key).to_slice
       (packSeed reject).to_slice (core.num.U8.wrapping_sub 0#u8 1#u8) (Array.repeat 32#usize 0#u8) =
       .ok (packSeed key) from selectBytes true key reject]
-    rfl
+    simp only [bind_ok, core.hint.black_box, Models.Libcrux.U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize]
   · have ne : (1#u8) ≠ 0#u8 := by decide
     simp only [if_neg eq, if_neg ne, bne_iff_ne.mpr (Ne.symm eq), if_true]
     rw [show select_ct_loop ⟨0#usize, constants.SHARED_SECRET_SIZE⟩ (packSeed key).to_slice
       (packSeed reject).to_slice (core.num.U8.wrapping_sub 1#u8 1#u8) (Array.repeat 32#usize 0#u8) =
       .ok (packSeed reject) from selectBytes false key reject]
-    rfl
+    simp only [bind_ok, core.hint.black_box, Models.Libcrux.U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize]
 
 end MLKEM.Equivalence.Libcrux.Decapsulation

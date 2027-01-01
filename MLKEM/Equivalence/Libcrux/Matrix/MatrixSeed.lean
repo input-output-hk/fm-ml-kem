@@ -46,15 +46,13 @@ theorem seeds (rho : Seed) (a : Padded) (ha : PaddedSeed rho a) (i : Usize) :
   unfold matrix.sample_matrix_A_loop0_loop0
   apply forRange k _ inv _ _ (by simp [inv, Across, atRepeat])
   · rintro r y _ _ hn h
-    simp only [matrix.sample_matrix_A_loop0_loop0.body, hn, bind_tc_ok]
+    simp only [matrix.sample_matrix_A_loop0_loop0.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun j => by simpa [j.isLt] using h j⟩
   · intro r r' y lt _ hn h
-    simp only [matrix.sample_matrix_A_loop0_loop0.body, hn, bind_tc_ok]
-    step
+    simp only [matrix.sample_matrix_A_loop0_loop0.body, hn, bind_ok, uncurry_apply_pair]
     step as ⟨u, b, hu, hb⟩
-    simp only [lift, bind_tc_ok]
+    simp only [lift, bind_ok]
     step as ⟨v, hv⟩
-    step
     step as ⟨w, c, hw, hc⟩
     step as ⟨x, hx⟩
     let j : Fin k.val := ⟨r.start.val, lt⟩
@@ -85,7 +83,7 @@ theorem sampleRow [Keccak] (hashes : Shake128Agreement) (hk : Valid k)
   apply sampleXof hashes hk b (fun j => initXof rho i.val j.val)
   intro j
   unfold initXof readBytes
-  change _ = Keccak.shake128Absorb ((atIdx b j).val.map _)
+  rw [Array.val_to_slice]
   rw [hb, encoded, List.map_map, show (fun b : U8 => UInt8.ofBitVec b.bv) ∘ byte = id by rfl, List.map_id]
 
 end MLKEM.Equivalence.Libcrux.Matrix

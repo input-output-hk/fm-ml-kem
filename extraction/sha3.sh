@@ -20,7 +20,7 @@ done
 # any other error, any missing output, or an incomplete retained body.
 out=$(mktemp -d "$work/sha3/run.XXXXXXXX")
 status=0
-"$aeneas" -backend lean "$work/sha3/sha3.llbc" -dest "$out" -namespace MLKEM.Models.Libcrux.SHA3 \
+"$aeneas" -backend lean -use-lean-modules false -sequential "$work/sha3/sha3.llbc" -dest "$out" -namespace MLKEM.Models.Libcrux.SHA3 \
     > "$out/aeneas.log" 2>&1 || status=$?
 if [[ "$status" != 1 ]] || ! grep -Fq 'because of 2 errors, including 1 unique errors' "$out/aeneas.log"; then
     cat "$out/aeneas.log" >&2

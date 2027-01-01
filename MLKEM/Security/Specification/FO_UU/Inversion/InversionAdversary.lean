@@ -72,11 +72,11 @@ theorem invert_get :
     (if assoc lD₂ (enc (f₂ m₂) sk₂.1.1 m₂) ≠ none then
       oget (assoc lD₂ (enc (f₂ m₂) sk₂.1.1 m₂)) else a)
 
-noncomputable abbrev counterVars : Finset VariableName :=
-  simulationVars ∪ (by ec_region CountHx2.c_ht) ∪ (by ec_region CountHx2.c_hu)
+noncomputable abbrev counterVars : Finset VariableName := by
+  ec_region simulationVars, CountHx2.c_ht, CountHx2.c_hu
 
-noncomputable abbrev inversionVars : Finset VariableName :=
-  counterVars ∪ (by ec_region T.PKEROM.OW_PCVA.sk) ∪ (by ec_region T.PKEROM.OW_PCVA.cc)
+noncomputable abbrev inversionVars : Finset VariableName := by
+  ec_region counterVars, T.PKEROM.OW_PCVA.sk, T.PKEROM.OW_PCVA.cc
 
 section
 variable (A : KEMROMx2.CCA_ADV) [Module.Declared A inversionVars]
@@ -125,7 +125,6 @@ theorem invert_guess (A_ll : ∀ (H <: KEMROMx2.POracle_x2 {-A,-Z}), ∀ (O <: (
   all_goals try (solve | islossless)
   all_goals try (solve | phoare_conseq (by islossless) (by
     hoare_proc; stmt_inline*; hoare_auto))
-  upto_left_oracles
   all_goals hoare_proc; stmt_inline*; hoare_auto
 
 end

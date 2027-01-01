@@ -55,7 +55,9 @@ theorem decodeBlock (b : PKVec) (o : Nat) (ho : o < 16*kvec)
     have h2 := input_lt b (3*(8*o+i)+2)
     simp only [Raw, ha, hb, Int.toNat_natCast, Nat.add_zero, h.1, h.2]
     exact ⟨⟨by omega, by omega, trivial⟩, by omega, by omega, trivial⟩
-  change serialize.deserialize_12 s ⦃ r => Lanes _ r ⦄
+  change vector.portable.deserialize_12 s ⦃ r => Lanes _ r ⦄
+  simp only [vector.portable.deserialize_12,
+    SharedASlice.Insts.Libcrux_secretsTraitsClassifyRefSharedASlice.classify_ref, bind_ok]
   unfold serialize.deserialize_12
   step as ⟨t0, ht0, _⟩
   step with pair 0 (by decide) t0 ht0
@@ -73,6 +75,7 @@ theorem decodeBlock (b : PKVec) (o : Nat) (ho : o < 16*kvec)
   step with pair 6 (by decide) t6 ht6
   step as ⟨t7, ht7, _⟩
   step with pair 7 (by decide) t7 ht7
+  simp only [Aeneas.Std.uncurry, spec_ok, Lanes, Array.make_val]
   intro j hj
   interval_cases j <;> assumption
 
@@ -81,10 +84,11 @@ theorem encodeBlock (b : PKVec) (o : Nat) (ho : o < 16*kvec)
     ops.serialize_12 v ⦃ r => Writes b (24*o) r.val ⦄ := by
   have len : v.elements.val.length = 16 := by rw [v.elements.property]; scalar_tac
   have pair (i : Nat) (hi : i < 8) (t : Slice I16)
-      (ht : t.val = v.elements.val.slice (2*i) (2*i+2)) :
+      (ht : t.val = v.elements.to_slice.val.slice (2*i) (2*i+2)) :
       serialize.serialize_12_int t ⦃ r =>
         r.1.val = output b (24*o+3*i) ∧ r.2.1.val = output b (24*o+(3*i+1)) ∧
         r.2.2.val = output b (24*o+(3*i+2)) ⦄ := by
+    rw [Array.val_to_slice] at ht
     have read (k : Nat) (hk : k < 2) : t.val[k]!.val = ↑(digit b (2*(8*o+i)+k)) := by
       rw [sliceGet ht (by omega) k (by omega), show 2*(8*o+i)+k = 16*o+(2*i+k) by omega]
       exact hv _ (by omega)
@@ -116,8 +120,8 @@ theorem encodeBlock (b : PKVec) (o : Nat) (ho : o < 16*kvec)
   step with pair 6 (by decide) t6 ht6
   step as ⟨t7, ht7, _⟩
   step with pair 7 (by decide) t7 ht7
-  change Result.ok _ ⦃ (r : Aeneas.Std.Array U8 24#usize) => Writes b (24*o) r.val ⦄
-  rw [spec_ok]
+  simp only [Aeneas.Std.uncurry, bind_ok, spec_ok, Array.make_val,
+    Array.Insts.Libcrux_secretsTraitsDeclassifyArray.declassify]
   intro j hj
   change j < 24 at hj
   interval_cases j <;> assumption

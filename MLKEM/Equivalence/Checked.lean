@@ -80,11 +80,11 @@ theorem checkedEncapsulate (h : HashAgreement) (pk : PublicKey) (m : Seed) :
   simp only [MLKEM.encaps_derand, Module.procedure_proc']
   refine agreeViaPure ?_ (Gaudi.checkedEncapsulate pk m)
   unfold checkedEncaps
-  rw [validatePublicKey pk, bind_tc_ok, Models.Functional.validatePublicKey]
+  rw [validatePublicKey pk, bind_ok, Models.Functional.validatePublicKey]
   cases checkEk pk
   · rfl
   · simp only [if_true, rustToPure.encapsulate h]
-    cases Models.Functional.encapsulate pk m <;> rfl
+    cases Models.Functional.encapsulate pk m <;> simp [rustResult]
 
 theorem checkedDecapsulate (h : HashAgreement) (sk : SecretKey) (ct : Ciphertext) :
     Agrees (fun r : Bool × Seed => (r.1, packSeed r.2))
@@ -93,10 +93,10 @@ theorem checkedDecapsulate (h : HashAgreement) (sk : SecretKey) (ct : Ciphertext
   simp only [MLKEM.decaps, Module.procedure_proc']
   refine agreeViaPure ?_ (Gaudi.checkedDecapsulate sk ct)
   unfold checkedDecaps
-  rw [validatePrivateKey h.h sk ct, bind_tc_ok, Models.Functional.validatePrivateKey]
+  rw [validatePrivateKey h.h sk ct, bind_ok, Models.Functional.validatePrivateKey]
   cases checkDk sk
   · rfl
   · simp only [if_true, rustToPure.decapsulate h]
-    cases Models.Functional.decapsulate sk ct <;> rfl
+    cases Models.Functional.decapsulate sk ct <;> simp [rustResult]
 
 end MLKEM.Equivalence

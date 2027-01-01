@@ -64,10 +64,9 @@ lake build MLKEM.Equivalence.Audit
 
 The [standalone audit](tests/FIPS203Audit.lean) checks the compiled import
 graph, the public definitions and round-trip proofs for unexpected axioms,
-and the parameters and lengths against Tables 2 and 3. The pure interface
-uses only Lean's `propext`, `Classical.choice` and `Quot.sound`. The concrete
-Rust theorem also depends on the existing Aeneas formatter type
-`Aeneas.Std.core.fmt.Formatter`. The [equivalence audit](MLKEM/Equivalence/Audit.lean)
+and the parameters and lengths against Tables 2 and 3. The pure interface and
+concrete Rust theorem use only Lean's `propext`, `Classical.choice` and
+`Quot.sound`. The [equivalence audit](MLKEM/Equivalence/Audit.lean)
 checks that list during the build.
 
 ### NIST ACVP cases

@@ -33,15 +33,16 @@ theorem message (a : Coeff) (x : U16) (hx : x.val = a.val) :
   have bound : a.val < 3329 := ZMod.val_lt _
   have input : Models.Libcrux.U16.Insts.Libcrux_secretsIntCastOps.as_i16 x
       ⦃ r => r.val = (a.val : Int) ⦄ := by
-    change Result.ok (UScalar.hcast .I16 x) ⦃ _ ⦄
-    rw [spec_ok]
+    simp only [Models.Libcrux.U16.Insts.Libcrux_secretsIntCastOps.as_i16,
+      libcrux_secrets.traits.Declassify.Blanket.declassify,
+      libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
     change x.bv.toNat = a.val at hx
     change (x.bv.setWidth 16).toInt = _
     rw [BitVec.toInt_eq_toNat_of_lt, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega), hx]
     rw [BitVec.toNat_setWidth]
     omega
   unfold compress.compress_message_coefficient
-  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok]
+  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
   step with input as ⟨i,hi⟩
   step as ⟨s,hs⟩
   step as ⟨b,hb,_⟩
@@ -53,7 +54,9 @@ theorem message (a : Coeff) (x : U16) (hx : x.val = a.val) :
   step as ⟨d,hd⟩
   step as ⟨v,hv,_⟩
   rw [Int.shiftRight_eq_div_pow] at hv
-  simp only [lift, bind_tc_ok]
+  simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
   unfold Models.Gaudi.compress roundRatio q
   by_cases neg : d.val < 0
   · have val : v = ⟨-1⟩ := by rw [IScalar.eq_equiv]; change v.val = -1; omega
@@ -69,8 +72,9 @@ theorem message (a : Coeff) (x : U16) (hx : x.val = a.val) :
 
 theorem fromByte (x : U8) :
     Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16 x ⦃ r => r.val = (x.val : Int) ⦄ := by
-  change Result.ok (UScalar.hcast .I16 x) ⦃ _ ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.U8.Insts.Libcrux_secretsIntCastOps.as_i16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   change (x.bv.setWidth 16).toInt = (x.bv.toNat : Int)
   have := x.bv.isLt
   rw [BitVec.toInt_eq_toNat_of_lt, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by omega)]
@@ -129,9 +133,9 @@ theorem restore {f : Nat → Nat} (hf : ∀ j < 16, f j < 2)
     {v : PV} (hv : Digits f v) :
     ops.decompress_1 v ⦃ r => Transform.Block 3328 (fun j => Models.Gaudi.decompress 1 (f j)) r ⦄ := by
   change compress.decompress_1 v ⦃ _ ⦄
-  have z : vector_type.zero = .ok zeroVector := rfl
+  have z : vector_type.zero = .ok zeroVector := Portable.zeroVector
   unfold compress.decompress_1
-  rw [z,bind_tc_ok]
+  rw [z,bind_ok]
   step with negateBits hf hv as ⟨w, hw⟩
   apply mapLanes _ _ w hw (fun i r x => do
     let a ← Array.index_usize x.elements i
@@ -140,7 +144,7 @@ theorem restore {f : Nat → Nat} (hf : ∀ j < 16, f j < 2)
     .ok (.cont (r, ⟨t⟩)))
   intro i r x hi hp
   step as ⟨a,ha⟩
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   step as ⟨t,ht⟩
   subst t
   refine ⟨_,rfl,updated x i hi (a &&& 1665#i16)

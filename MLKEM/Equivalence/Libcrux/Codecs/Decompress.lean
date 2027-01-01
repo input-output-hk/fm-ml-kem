@@ -25,7 +25,7 @@ theorem expandSpec (n : Nat) (hn : n ≤ 11) (d : I32) (he : d.val = n)
     expand d a ⦃ r => r.val = (roundRatio (k*q) (2^n) : Int) ⦄ := by
   have up : 2^n ≤ 2048 := Nat.pow_le_pow_right (by decide) hn
   unfold expand vector.traits.FIELD_MODULUS
-  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok]
+  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
   step with Reduction.widen a as ⟨x,hx⟩
   step with Reduction.widen 3329#i16 as ⟨y,hy⟩
   change y.val = 3329 at hy
@@ -64,7 +64,7 @@ theorem decompressBlock (n : Nat) (hn : n ≤ 11) (d : I32) (he : d.val = n)
     .ok (.cont (r, ⟨b⟩))
   have eq : ops.decompress_ciphertext_coefficient d v =
       loop (RangeBody run) (⟨0#usize,vector.traits.FIELD_ELEMENTS_IN_VECTOR⟩,v) := by
-    simp only [run, expand, bind_assoc]
+    simp only [run, expand, Aeneas.Std.bind_assoc]
     rfl
   rw [eq]
   apply mapLanes _ _ v hv run

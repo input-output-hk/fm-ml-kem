@@ -31,7 +31,7 @@ private theorem fill_eq (rate : Usize) (src : Equivalence.Statements.ByteSlice) 
       a.val = (List.replicate rate.val 0#u8).setSlice! 0 (src.val.drop off.val) := by
   have mx := sliceBound src
   have he := wrapAdd off len (by omega)
-  apply WP.spec_imp_exists
+  apply spec_imp_exists
   unfold filled
   step as ⟨s,back,hs,ls,hback⟩
   step as ⟨i,hi⟩
@@ -103,8 +103,9 @@ private def final (rate : Usize) (delim : U8) (state : Matrix.Arr U64 25#usize)
 private theorem load_last_eq (rate : Usize) (delim : U8) (state : Matrix.Arr U64 25#usize)
     (src : Equivalence.Statements.ByteSlice) (off len : Usize) :
     simd.portable.load_last rate delim state src off len =
-      (filled rate src off len >>= final rate delim state len) := by
-  simp [simd.portable.load_last, filled, final, bind_assoc]
+      Aeneas.Std.bind (filled rate src off len) (final rate delim state len) := by
+  simp [simd.portable.load_last, filled, final, Aeneas.Std.bind_assoc, Aeneas.Std.uncurry]
+  rfl
 
 theorem loadLast (s : Models.Gaudi.State) (domain : UInt8) (dom : domain = 6 ∨ domain = 31)
     (rate : Usize) (src : Equivalence.Statements.ByteSlice) (off len : Usize)
@@ -125,6 +126,7 @@ theorem loadLast (s : Models.Gaudi.State) (domain : UInt8) (dom : domain = 6 ∨
       ok (encode (injectBlock s b)).st := by
     apply loadBlock _ _ _ _ _ le al (by simp)
     · intro i hi
+      rw [Array.val_to_slice]
       change buf.val[0+i]! = _
       rw [Nat.zero_add, getElem!_pos _ _ (by rw [buf.property]; exact hi)]
       unfold b readBytes
@@ -138,18 +140,17 @@ theorem loadLast (s : Models.Gaudi.State) (domain : UInt8) (dom : domain = 6 ∨
       rfl
   obtain ⟨z,hz⟩ := clear_eq buf 0#u8
   rw [load_last_eq,ha]
-  simp only [bind_tc_ok, final, lift, Matrix.updateAt a len lt]
+  simp only [bind_ok, final, lift, Matrix.updateAt a len lt]
   rw [Matrix.readAt _ _ hl]
-  simp only [bind_tc_ok]
+  simp only [bind_ok]
   rw [Matrix.updateAt _ _ hl]
-  simp only [bind_tc_ok]
+  simp only [bind_ok]
   unfold buf top a' last at block hz
   rw [block]
   have clear : MLKEM.Models.Libcrux.SHA3.Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize
       U8.Insts.Libcrux_secretsZeroizationZeroize buf = ok z := hz
   unfold buf top a' last at clear
-  simp only [bind_tc_ok]
-  rw [clear]
-  rfl
+  simp only [bind_ok]
+  rw [clear, bind_ok]
 
 end MLKEM.Equivalence.Libcrux.SHA3

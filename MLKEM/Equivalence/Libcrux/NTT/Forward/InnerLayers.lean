@@ -17,12 +17,12 @@ theorem layer3 (h : Layer 16 8 f g) (bound : m+3328 ≤ 32767)
   unfold ntt.ntt_at_layer_3 ntt.ntt_at_layer_3_loop
   refine Matrix.forRange 16#usize _ inv _ _ ⟨by simpa using hz, rowsStart hx⟩ ?_ ?_
   · rintro r ⟨t, y⟩ _ _ hn ⟨ht, hy⟩
-    simp only [ntt.ntt_at_layer_3_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_3_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, ht, rowsEnd hy⟩
   · rintro r r' ⟨t, y⟩ lt _ hn ⟨ht, hy⟩
     change r.start.val < 16 at lt
     change t.val = 15+1*r.start.val at ht
-    simp only [ntt.ntt_at_layer_3_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_3_loop.body, hn, bind_ok]
     step as ⟨i0, hi0⟩
     step as ⟨v, hv⟩
     have cur := hy r.start.val lt
@@ -45,12 +45,12 @@ theorem layer2 (h : Layer 32 4 f g) (bound : m+3328 ≤ 32767)
   unfold ntt.ntt_at_layer_2 ntt.ntt_at_layer_2_loop
   refine Matrix.forRange 16#usize _ inv _ _ ⟨by simpa using hz, rowsStart hx⟩ ?_ ?_
   · rintro r ⟨t, y⟩ _ _ hn ⟨ht, hy⟩
-    simp only [ntt.ntt_at_layer_2_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_2_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, ht, rowsEnd hy⟩
   · rintro r r' ⟨t, y⟩ lt _ hn ⟨ht, hy⟩
     change r.start.val < 16 at lt
     change t.val = 31+2*r.start.val at ht
-    simp only [ntt.ntt_at_layer_2_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_2_loop.body, hn, bind_ok]
     step as ⟨i0, hi0⟩
     step as ⟨v, hv⟩
     have cur := hy r.start.val lt
@@ -76,12 +76,12 @@ theorem layer1 (h : Layer 64 2 f g) (bound : m+3328 ≤ 32767)
   unfold ntt.ntt_at_layer_1 ntt.ntt_at_layer_1_loop
   refine Matrix.forRange 16#usize _ inv _ _ ⟨by simpa using hz, rowsStart hx⟩ ?_ ?_
   · rintro r ⟨t, y⟩ _ _ hn ⟨ht, hy⟩
-    simp only [ntt.ntt_at_layer_1_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_1_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, ht, rowsEnd hy⟩
   · rintro r r' ⟨t, y⟩ lt _ hn ⟨ht, hy⟩
     change r.start.val < 16 at lt
     change t.val = 63+4*r.start.val at ht
-    simp only [ntt.ntt_at_layer_1_loop.body, hn, bind_tc_ok]
+    simp only [ntt.ntt_at_layer_1_loop.body, hn, bind_ok]
     step as ⟨i0, hi0⟩
     step as ⟨v, hv⟩
     have cur := hy r.start.val lt

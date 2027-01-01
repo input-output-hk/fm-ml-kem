@@ -54,7 +54,7 @@ theorem same_scheme (mem : VariableAssignment) :
     stmt_inline*; equiv_auto
     intros
     simp [FMap.mem_empty,linked,otherHashes]
-    grind
+    grind only
 
 end
 end MLKEM.Security.Specification.FO_UU

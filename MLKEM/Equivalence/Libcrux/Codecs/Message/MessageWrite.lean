@@ -39,6 +39,9 @@ theorem append {f : Nat → Nat} {off n : Nat} {x y : U8} (h : Acc f off n x)
 
 theorem castByte (a : I16) (n : Nat) (ha : a.val = n) (hn : n < 2) :
     Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8 a ⦃ r => r.val = n ⦄ := by
+  simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u8,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok]
   rcases show n = 0 ∨ n = 1 by omega with rfl|rfl
   · have eq : a = 0#i16 := by scalar_tac
     rw [eq]
@@ -230,7 +233,7 @@ theorem pack (m : Poly) (i : Nat) (hi : i < 16) {v : PV}
   obtain ⟨r,eq,h⟩ := spec_imp_exists (packRaw f hf hv)
   have out : ops.serialize_1 v = .ok r := by
     change vector.portable.serialize_1 v = _
-    rw [vector.portable.serialize_1, eq, bind_tc_ok]
+    rw [vector.portable.serialize_1, eq, bind_ok]
     rfl
   rw [out,spec_ok]
   intro j hj

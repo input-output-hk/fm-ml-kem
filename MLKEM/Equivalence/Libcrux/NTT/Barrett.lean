@@ -10,14 +10,16 @@ open Models.Libcrux.vector.portable
 
 theorem widen (x : I16) :
     Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i32 x ⦃ r => r.val = x.val ⦄ := by
-  change Result.ok (IScalar.cast .I32 x) ⦃ r => r.val = x.val ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i32,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   exact BitVec.toInt_signExtend_of_le (w := 16) (v := 32) (by decide)
 
 theorem truncate (x : I32) :
     Models.Libcrux.I32.Insts.Libcrux_secretsIntCastOps.as_i16 x ⦃ r => r.val = x.val.bmod 65536 ⦄ := by
-  change Result.ok (IScalar.cast .I16 x) ⦃ r => r.val = x.val.bmod 65536 ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.I32.Insts.Libcrux_secretsIntCastOps.as_i16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   exact BitVec.toInt_signExtend (v := 16) (w := 32) x.bv
 
 theorem narrow (x : I32) (lo : -32768 ≤ x.val) (hi : x.val < 32768) :
@@ -45,12 +47,12 @@ theorem barrett (x : I16) (lo : -31625 ≤ x.val) (hi : x.val ≤ 31625) :
   step
   step
   have half : i3.val = 33554432 := by
-    rw [i3_post1, i2_post1, show I32.size = 4294967296 by scalar_tac]
+    rw [i3_post, i2_post, show I32.size = 4294967296 by scalar_tac]
     decide
   step
   step
   have qeq : i4.val = barrettQ x.val := by
-    rw [i4_post1, t_post, i1_post, half, he, Int.shiftRight_eq_div_pow]
+    rw [i4_post, t_post, i1_post, half, he, Int.shiftRight_eq_div_pow]
     rfl
   step with narrow i4 (by omega) (by omega) as ⟨q', hq⟩
   step as ⟨v, hv⟩
@@ -110,14 +112,14 @@ theorem reduce (f : Poly) (x : RE) (h : Binomial.Centered 31625 f x) :
   · intro j hj e
     simpa using (show Lanes (Lane 31625 f j) x.coefficients.val[j] from h j hj e)
   · intro r y _ _ hn hy
-    simp only [polynomial.poly_barrett_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.poly_barrett_reduce_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     refine ⟨_, rfl, ?_⟩
     intro j hj e
     have H := hy j hj e
     simp [hj] at H
     exact H
   · intro r r' y lt _ hn hy
-    simp only [polynomial.poly_barrett_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.poly_barrett_reduce_loop.body, hn, bind_ok]
     change r.start.val < 16 at lt
     step as ⟨a, ha⟩
     have cur := hy r.start.val lt (by scalar_tac)

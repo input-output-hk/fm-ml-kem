@@ -18,7 +18,7 @@ theorem store (xs : Bytes (64*eta)) (a : Data) (ha : Prefix (delta xs eta) 256 a
       ⦃ r => Centered eta (samplePolyCBD eta xs) r ⦄ := by
   have read (j : Nat) (hj : j < 256) : a.to_slice.val[j]!.val = delta xs eta j := by
     have le : j < a.val.length := by scalar_tac
-    change a.val[j]!.val = _
+    rw [Array.val_to_slice]
     rw [getElem!_pos a.val j le]
     exact ha j hj le
   apply spec_mono (Matrix.packIntegers (delta xs eta) a.to_slice (by scalar_tac) read)
@@ -71,9 +71,9 @@ theorem sample2Spec (xs : Bytes (64*2)) (s : Slice U8) (hs : s.val = xs.toList.m
   unfold sampling.sample_from_binomial_distribution_2
   step with makeChunks s 4#usize (by scalar_tac) as ⟨u, hu⟩
   simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default, bind_tc_ok]
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   step with loop2 xs s hs u hu as ⟨a, ha⟩
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   step with store xs a ha as ⟨x, hx⟩
   step with clear a
   exact hx
@@ -105,9 +105,9 @@ theorem sample3Spec (xs : Bytes (64*3)) (s : Slice U8) (hs : s.val = xs.toList.m
   unfold sampling.sample_from_binomial_distribution_3
   step with makeChunks s 3#usize (by scalar_tac) as ⟨u, hu⟩
   simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
-    core.iter.traits.iterator.Iterator.enumerate.default, bind_tc_ok]
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   step with loop3 xs s hs u hu as ⟨a, ha⟩
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   step with store xs a ha as ⟨x, hx⟩
   step with clear a
   exact hx
@@ -118,7 +118,7 @@ theorem cbd [p : Params] : Noise.CBD (Centered eta1) := by
   have e₃ : UScalar.cast .U32 3#usize = 3#u32 := by scalar_tac
   rcases p with ⟨_ | _ | _⟩ <;>
     simp only [sampling.sample_from_binomial_distribution, KeyGeneration.config, lift,
-      bind_tc_ok, e₂, e₃]
+      bind_ok, e₂, e₃]
   · exact spec_imp_exists (sample3Spec xs s hs)
   · exact spec_imp_exists (sample2Spec xs s hs)
   · exact spec_imp_exists (sample2Spec xs s hs)

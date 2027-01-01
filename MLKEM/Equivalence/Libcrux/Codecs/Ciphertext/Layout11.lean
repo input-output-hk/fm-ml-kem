@@ -54,7 +54,7 @@ theorem write11 (s : Slice I16) (f : Nat → Nat) (hs : s.val.length = 8)
       Result.ok (⟨x.bv.sshiftRight 6⟩ : I16) := rfl
   have op16 (x : I16) : x >>> 3#i32 =
       Result.ok (⟨x.bv.sshiftRight 3⟩ : I16) := rfl
-  simp only [vector.portable.serialize.serialize_11_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.serialize_11_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),
@@ -118,7 +118,7 @@ theorem read11 (s : Slice U8) (f : Nat → Nat) (hs : s.val.length = 11)
       Result.ok (⟨x.bv <<< 3⟩ : I16) := rfl
   have op16 (x : I16) : x >>> 5#i32 =
       Result.ok (⟨x.bv.sshiftRight 5⟩ : I16) := rfl
-  simp only [vector.portable.serialize.deserialize_11_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.deserialize_11_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),

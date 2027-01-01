@@ -38,11 +38,11 @@ theorem encode4 :
     (fun i (a : Slice U8) => a.val.length = 128 ∧ ∀ j < 8*i, a.val[j]! = encoded 4 f j)
     _ _ ⟨hs, by intro j hj;omega⟩ ?_ ?_
   · intro r y _ _ hn h
-    simp only [serialize.compress_then_serialize_4_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_4_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_,rfl,h⟩
   · intro r r' y lt _ hn ⟨hy,h⟩
     change r.start.val < 16 at lt
-    simp only [serialize.compress_then_serialize_4_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_4_loop.body, hn, bind_ok]
     step as ⟨v,hv⟩
     have input : Transform.Block 1664 (Transform.values f r.start.val) v := by
       rw [hv]
@@ -56,13 +56,11 @@ theorem encode4 :
     step as ⟨src,hsrc⟩
     step as ⟨out,hout⟩
     refine ⟨_,rfl,?_,?_⟩
-    · rw [hback]
-      change (y.val.setSlice! lo.val out.val).length = _
-      rw [List.length_setSlice!]
+    · rw [hback, Slice.setSlice!_val, List.length_setSlice!]
       exact hy
     have size : bytes.val.length = 8 := bytes.property
     intro k hk
-    rw [hback,hout,hsrc,hlo]
+    rw [hback,hout,hsrc,hlo,Array.val_to_slice,Slice.setSlice!_val]
     exact Message.extend (encoded 4 f) (8*r.start.val) y.val bytes.val (by scalar_tac) h
       (fun j hj => hb j (by omega)) k (by omega)
 
@@ -74,11 +72,11 @@ theorem encode5 :
     (fun i (a : Slice U8) => a.val.length = 160 ∧ ∀ j < 10*i, a.val[j]! = encoded 5 f j)
     _ _ ⟨hs, by intro j hj;omega⟩ ?_ ?_
   · intro r y _ _ hn h
-    simp only [serialize.compress_then_serialize_5_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_5_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_,rfl,h⟩
   · intro r r' y lt _ hn ⟨hy,h⟩
     change r.start.val < 16 at lt
-    simp only [serialize.compress_then_serialize_5_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_5_loop.body, hn, bind_ok]
     step as ⟨v,hv⟩
     have input : Transform.Block 1664 (Transform.values f r.start.val) v := by
       rw [hv]
@@ -92,13 +90,11 @@ theorem encode5 :
     step as ⟨src,hsrc⟩
     step as ⟨out,hout⟩
     refine ⟨_,rfl,?_,?_⟩
-    · rw [hback]
-      change (y.val.setSlice! lo.val out.val).length = _
-      rw [List.length_setSlice!]
+    · rw [hback, Slice.setSlice!_val, List.length_setSlice!]
       exact hy
     have size : bytes.val.length = 10 := bytes.property
     intro k hk
-    rw [hback,hout,hsrc,hlo]
+    rw [hback,hout,hsrc,hlo,Array.val_to_slice,Slice.setSlice!_val]
     exact Message.extend (encoded 5 f) (10*r.start.val) y.val bytes.val (by scalar_tac) h
       (fun j hj => hb j (by omega)) k (by omega)
 
@@ -110,11 +106,11 @@ theorem encode10 (n : Usize) (len : n.val = 320) :
     (fun i (a : Array U8 n) => ∀ j < 20*i, a.val[j]! = encoded 10 f j)
     _ _ (by intro j hj;omega) ?_ ?_
   · intro r y _ _ hn h
-    simp only [serialize.compress_then_serialize_10_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_10_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_,rfl,h⟩
   · intro r r' y lt _ hn h
     change r.start.val < 16 at lt
-    simp only [serialize.compress_then_serialize_10_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_10_loop.body, hn, bind_ok]
     step as ⟨v,hv⟩
     have input : Transform.Block 1664 (Transform.values f r.start.val) v := by
       rw [hv]
@@ -130,7 +126,7 @@ theorem encode10 (n : Usize) (len : n.val = 320) :
     refine ⟨_,rfl,?_⟩
     have size : bytes.val.length = 20 := bytes.property
     intro k hk
-    rw [hback,hout,hsrc,hlo]
+    rw [hback,hout,hsrc,hlo,Array.val_to_slice]
     exact Message.extend (encoded 10 f) (20*r.start.val) y.val bytes.val (by scalar_tac) h
       (fun j hj => hb j (by omega)) k (by omega)
 
@@ -142,11 +138,11 @@ theorem encode11 (n : Usize) (len : n.val = 352) :
     (fun i (a : Array U8 n) => ∀ j < 22*i, a.val[j]! = encoded 11 f j)
     _ _ (by intro j hj;omega) ?_ ?_
   · intro r y _ _ hn h
-    simp only [serialize.compress_then_serialize_11_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_11_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_,rfl,h⟩
   · intro r r' y lt _ hn h
     change r.start.val < 16 at lt
-    simp only [serialize.compress_then_serialize_11_loop.body, hn, bind_tc_ok]
+    simp only [serialize.compress_then_serialize_11_loop.body, hn, bind_ok]
     step as ⟨v,hv⟩
     have input : Transform.Block 1664 (Transform.values f r.start.val) v := by
       rw [hv]
@@ -162,7 +158,7 @@ theorem encode11 (n : Usize) (len : n.val = 352) :
     refine ⟨_,rfl,?_⟩
     have size : bytes.val.length = 22 := bytes.property
     intro k hk
-    rw [hback,hout,hsrc,hlo]
+    rw [hback,hout,hsrc,hlo,Array.val_to_slice]
     exact Message.extend (encoded 11 f) (22*r.start.val) y.val bytes.val (by scalar_tac) h
       (fun j hj => hb j (by omega)) k (by omega)
 

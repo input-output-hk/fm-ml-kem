@@ -26,7 +26,7 @@ theorem invert_event (mem : VariableAssignment)
       recovered (§KEMROMx2.CCA.sk).1 §KEMROMx2.CCA.cstar §FunRO.f §RO2.RO.m ] -
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H2.invert ]| ≤
       Pr[ Gm3(H2(FunRO),UU2,A).main () @ &mem : §H1.bad ] := by
-  byequiv_bad
+  byequiv
   equiv_proc; equiv_rnd
   equiv_call (invert_guess A_ll)
   stmt_inline*; stmt_wp; equiv_rnd; equiv_rnd; equiv_rnd; equiv_rnd; stmt_wp; equiv_rnd; stmt_wp

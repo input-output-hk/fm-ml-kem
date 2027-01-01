@@ -92,9 +92,8 @@ lake env leanchecker -v MLKEM.Security.Libcrux
 The Python test compares the four Lean hash functions with `hashlib` at
 block boundaries and on the 34-byte matrix input. It runs separately from
 the proofs. Kernel replay checks the proof terms. The [specification](../Specification/Audit.lean)
-and [libcrux](Audit.lean) audits reject `sorryAx` and unexpected axioms. The two source proofs use only
-`propext`, `Classical.choice` and `Quot.sound`. The Rust proofs also
-use the Aeneas formatter as their only additional axiom.
+and [libcrux](Audit.lean) audits reject `sorryAx` and unexpected axioms. The specification and Rust proofs
+use only `propext`, `Classical.choice` and `Quot.sound`.
 
 ```lean
 import MLKEM

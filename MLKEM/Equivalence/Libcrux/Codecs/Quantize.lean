@@ -26,8 +26,9 @@ theorem canonical {f : Transform.Values} {v : PV} (hv : Transform.Block 1664 f v
 
 theorem positive (x : I16) (lo : 0 ≤ x.val) :
     Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u16 x ⦃ r => (r.val : Int) = x.val ⦄ := by
-  change Result.ok (IScalar.hcast .U16 x) ⦃ _ ⦄
-  rw [spec_ok]
+  simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_u16,
+    libcrux_secrets.traits.Declassify.Blanket.declassify,
+    libcrux_secrets.traits.Classify.Blanket.classify, lift, bind_ok, spec_ok]
   change ((x.bv.signExtend 16).toNat : Int) = x.bv.toInt
   rw [BitVec.signExtend_eq]
   change 0 ≤ x.bv.toInt at lo
@@ -57,15 +58,18 @@ theorem compressBlock (n : Nat) (hd : n ≤ 11) (d : I32) (he : d.val = n)
     let t ← Array.update x.elements i z
     .ok (.cont (r, ⟨t⟩)))
   intro i r x hi hp
-  simp only [lift, bind_tc_ok]
+  simp only [lift, bind_ok]
   step as ⟨a, ha⟩
   rw [getElem!_pos x.elements.val i.val (by scalar_tac), ← ha] at hp
   step with positive a (by omega) as ⟨b,hb⟩
   have eq := bits n hd d he
   step with coefficient _ (eq.le.trans hd) b (f i.val) (by omega) as ⟨c,hc⟩
   rw [eq] at hc
-  have idCast : Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i16 c = .ok c := rfl
-  rw [idCast, bind_tc_ok]
+  have idCast : Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i16 c = .ok c := by
+    simp only [Models.Libcrux.I16.Insts.Libcrux_secretsIntCastOps.as_i16,
+      libcrux_secrets.traits.Declassify.Blanket.declassify,
+      libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
+  rw [idCast, bind_ok]
   step as ⟨t,ht⟩
   subst t
   exact ⟨_,rfl,updated x i hi c (fun a => a.val = ↑(Models.Gaudi.compress n (f i.val))) hc⟩

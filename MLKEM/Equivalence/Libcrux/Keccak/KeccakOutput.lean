@@ -63,13 +63,13 @@ private def Emitted (r n : Nat) (s₀ : Models.Gaudi.State) (i : Nat) (pair : Bu
 private theorem squeezeLoop (s₀ : Models.Gaudi.State) (rate q : Usize) (dst : Buf) (s : State64)
     (n : Nat) (le : rate.val ≤ 200) (hq : 1 ≤ q.val) (hf : q.val*rate.val ≤ n)
     (hs : Emitted rate.val n s₀ 1 (dst,s)) :
-    keccak1_loop0_loop0 rate ⟨1#usize,q⟩ dst s ⦃ r => Emitted rate.val n s₀ q.val r ⦄ := by
-  unfold keccak1_loop0_loop0
+    keccak1_loop1 rate ⟨1#usize,q⟩ dst s ⦃ r => Emitted rate.val n s₀ q.val r ⦄ := by
+  unfold keccak1_loop1
   apply Matrix.forInterval 1#usize q hq _ (Emitted rate.val n s₀) _ _ hs
   · intro r b _ _ hn hb
     unfold Matrix.Next at hn
     rcases b with ⟨b,st⟩
-    simp [keccak1_loop0_loop0.body, hn,hb]
+    simp [keccak1_loop1.body, hn,hb]
   · intro r r' pair hi _ hn hp
     unfold Matrix.Next at hn
     obtain ⟨b,st⟩ := pair
@@ -87,7 +87,7 @@ private theorem squeezeLoop (s₀ : Models.Gaudi.State) (rate q : Usize) (dst : 
       intro t
       rw [hm] at ov
       rw [show r.start.val+1+t = r.start.val+(t+1) by omega, hb, stream_step, Nat.succ_mul, ov, List.append_assoc]
-    simp [keccak1_loop0_loop0.body, hn, ha, keccakF_eq, lift,
+    simp [keccak1_loop1.body, hn, ha, keccakF_eq, lift,
       KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze,ho,hnext]
 
 private abbrev zeroState := KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize item
@@ -97,10 +97,8 @@ private theorem clear_state (s : State64) : ∃ t, zeroState s = ok t := by
   change ∃ t, (do
     let x ← Models.Libcrux.Externals.clear (fun _ => ok 0#u64) s.st
     ok (⟨x⟩ : State64)) = ok t
-  rw [ha]
+  simp only [ha, bind_ok]
   exact ⟨_,rfl⟩
-
-abbrev Exit := ControlFlow (Portable.Range × State64) Buf
 
 private def tailOutput (rate len rem : Usize) (out : Buf) (s : State64) :
     Result (Buf × State64) :=
@@ -111,19 +109,19 @@ private def tailOutput (rate len rem : Usize) (out : Buf) (s : State64) :
     ok (b,t)
   else ok (out,s)
 
-def finish (rate : Usize) (dst : Buf) (s : State64) : Result Exit := do
+def finish (rate : Usize) (dst : Buf) (s : State64) : Result Buf := do
   let q ← dst.len / rate
   let rem ← dst.len % rate
   if q = 0#usize then
     let b ← squeezeBytes rate s dst 0#usize dst.len
     let _ ← zeroState s
-    ok (.done b)
+    ok b
   else
     let b ← squeezeBytes rate s dst 0#usize rate
-    let (b',s') ← keccak1_loop0_loop0 rate ⟨1#usize,q⟩ b s
+    let (b',s') ← keccak1_loop1 rate ⟨1#usize,q⟩ b s
     let (b'',s'') ← tailOutput rate dst.len rem b' s'
     let _ ← zeroState s''
-    ok (.done b'')
+    ok b''
 
 private theorem storeAll (s : Models.Gaudi.State) (dst : Buf) (off rate len : Usize)
     (le : len.val ≤ 200) (hf : off.val+len.val = dst.val.length) :
@@ -162,11 +160,11 @@ private theorem lastOut (r n : Nat) (s₀ : Models.Gaudi.State) (q : Nat) (rate 
 
 theorem finish_eq (rate : Usize) (d : UInt8) (xs : List UInt8) (dst : Buf)
     (hr : 0 < rate.val) (le : rate.val ≤ 200) :
-    ∃ out, finish rate dst (encode (keccakF (absorb rate.val d xs))) = ok (.done out) ∧
+    ∃ out, finish rate dst (encode (keccakF (absorb rate.val d xs))) = ok out ∧
       out.val = (sponge rate.val d xs dst.val.length).toList.map byte := by
   let s := absorb rate.val d xs
   obtain ⟨q,hq,eq⟩ := UScalar.div_spec dst.len (y := rate) (by omega)
-  obtain ⟨rem,hm,em⟩ := WP.spec_imp_exists (UScalar.rem_spec dst.len (y := rate) (by omega))
+  obtain ⟨rem,hm,em⟩ := spec_imp_exists (UScalar.rem_spec dst.len (y := rate) (by omega))
   change q.val = dst.val.length / rate.val at eq
   change rem.val = dst.val.length % rate.val at em
   have lt : rem.val < rate.val := em.trans_lt (Nat.mod_lt _ hr)
@@ -202,7 +200,7 @@ theorem finish_eq (rate : Usize) (d : UInt8) (xs : List UInt8) (dst : Buf)
       intro i
       simp only [Nat.one_mul, Nat.add_comm 1 i, stream_step]
       simpa using congrArg (fun l => l ++ stream rate.val i (keccakF s)) bv.symm
-    obtain ⟨⟨b',t⟩,ht,hp⟩ := WP.spec_imp_exists (squeezeLoop s rate q b _ _ le pos (by omega) h)
+    obtain ⟨⟨b',t⟩,ht,hp⟩ := spec_imp_exists (squeezeLoop s rate q b _ _ le pos (by omega) h)
     obtain ⟨out,st,ho,hv⟩ := lastOut rate.val dst.val.length s q.val rate dst.len rem b' t
       rfl rfl size lt le hp
     obtain ⟨_,hc⟩ := clear_state st

@@ -21,7 +21,7 @@ theorem butterfly {x y z : Coeff} (v : PV) (b : I16) (i j : Usize)
     vector.portable.ntt.inv_ntt_step v b i j ⦃ r => Pair x y z v i j r ⦄ := by
   obtain ⟨hl, hu, he⟩ := hz
   unfold vector.portable.ntt.inv_ntt_step
-  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_tc_ok]
+  simp only [libcrux_secrets.traits.Classify.Blanket.classify, bind_ok]
   step as ⟨a, ha⟩
   step as ⟨c, hc⟩
   unfold At at hx hy

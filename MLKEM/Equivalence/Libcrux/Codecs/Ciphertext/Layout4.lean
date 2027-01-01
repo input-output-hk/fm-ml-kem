@@ -15,7 +15,7 @@ theorem write4 (s : Slice I16) (f : Nat → Nat) (hs : s.val.length = 8)
       r.2.2.2 = octet (bits 4 8 24 f) ⦄ := by
   have op0 (x : U8) : x <<< 4#i32 =
       Result.ok (⟨x.bv <<< 4⟩ : U8) := rfl
-  simp only [vector.portable.serialize.serialize_4_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.serialize_4_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),
@@ -46,7 +46,7 @@ theorem read4 (s : Slice U8) (f : Nat → Nat) (hs : s.val.length = 4)
       r.2.2.2.2.2.2.2 = lane 4 (bits 8 4 28 f) ⦄ := by
   have op0 (x : U8) : x >>> 4#i32 =
       Result.ok (⟨x.bv >>> 4⟩ : U8) := rfl
-  simp only [vector.portable.serialize.deserialize_4_int, lift, bind_tc_ok,
+  simp only [vector.portable.serialize.deserialize_4_int, lift, bind_ok,
     readAt s 0#usize (by scalar_tac) _ (hf 0 (by decide)),
     readAt s 1#usize (by scalar_tac) _ (hf 1 (by decide)),
     readAt s 2#usize (by scalar_tac) _ (hf 2 (by decide)),

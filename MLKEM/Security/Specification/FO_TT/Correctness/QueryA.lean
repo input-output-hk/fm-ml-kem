@@ -1,8 +1,8 @@
 import MLKEM.Security.Specification.FO_TT.Correctness.LazyOracle
 import MLKEM.Security.Specification.FO_TT.Correctness.QueryInvariant
-import GaudisCrypt.Logic.ECProcInv
 
-import MLKEM.Security.Specification.Gaudi.ConseqHoare
+import GaudisCrypt.Logic.ECProcInv
+import GaudisCrypt.Logic.ECConseqHoare
 
 /-! FO_TT.ec, lines 326–389. Correctness adversary against the lazy oracle. -/
 

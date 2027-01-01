@@ -1,15 +1,22 @@
 name = "mlkem"
 defaultTargets = ["MLKEM"]
+# As in Gaudí, these files import Mathlib without Lean’s module header.
+allowNonModules = true
+
+[leanOptions]
+# Match Gaudí's type transparency for rewriting under dependent lenses.
+backward.isDefEq.respectTransparency.types = false
 
 [[require]]
 name = "gaudis-crypt"
 git = "https://github.com/dominique-unruh/gaudis-crypt.git"
-rev = "98ff6bf767f76813659c80beadb215a80d6e876d"
+rev = "10a4ad1a71ca03ef63c5657dee15330f5f81738d"
 
-# Override the example-only dependency after Gaudí so Lake uses our MLKEM root.
 [[require]]
-name = "symcrust"
-path = "lake/symcrust"
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas.git"
+rev = "5a1b6eb7abc81e3ec82724c23a4b027d5b7c0a91"
+subDir = "backends/lean"
 
 [[lean_lib]]
 name = "FIPS203"

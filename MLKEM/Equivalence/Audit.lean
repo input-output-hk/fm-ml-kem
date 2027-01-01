@@ -10,9 +10,7 @@ namespace MLKEM.Equivalence
 open Models.Libcrux.libcrux_sha3.portable
 
 run_cmd do
-  let allowed := #[
-    ``propext, ``Classical.choice, ``Quot.sound,
-    ``Aeneas.Std.core.fmt.Formatter]
+  let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   for decl in #[``KeccakState, ``sha256, ``sha512, ``shake256,
     ``incremental.shake128_init, ``incremental.shake128_absorb_final,
     ``incremental.shake128_squeeze_first_three_blocks,

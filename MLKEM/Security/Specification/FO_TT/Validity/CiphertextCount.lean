@@ -1,5 +1,5 @@
 import MLKEM.Security.Specification.FO_TT.Validity.CiphertextValidity
-import MLKEM.Security.Specification.Gaudi.HoareAnd
+import GaudisCrypt.Logic.ECConseqHoare
 import GaudisCrypt.Logic.ECHoareCallOracles
 
 set_option ec.strict true

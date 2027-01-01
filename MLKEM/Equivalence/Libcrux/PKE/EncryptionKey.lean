@@ -22,7 +22,7 @@ theorem decode (b : PKVec) (s : Slice U8) (hs : s.val = b.toList.map byte) :
   have sp := readKey b K rankEq s (by simp [hs]) hr
   have init : core.array.from_fn K (initFn K) () = .ok emptyRings := initError
   unfold serialize.deserialize_ring_elements_reduced_out at sp
-  rw [init, bind_tc_ok] at sp
+  rw [init, bind_ok] at sp
   apply spec_mono sp
   intro a ha i
   have hi : i.val < kvec := by rw [← rankEq]; exact i.isLt
@@ -76,8 +76,7 @@ theorem unpackKey (h : Shake128Agreement) (pk : PublicKey) :
     | some m => ∃ y, unpack pk = Result.ok y ∧ PublicRep pk.1 m y := by
   let src := ((portable p).packEk pk).value.to_slice
   have layout : src.val = (pk.1.toList ++ pk.2.toList).map byte := by
-    change (pk.1 ++ pk.2).toList.map byte = _
-    rw [Vector.toList_append]
+    simp [src, Equivalence.Statements.Portable.packEk, publicBytes, pack]
   obtain ⟨s, t, first, hs, last, ht⟩ := fields pk.1 pk.2 src layout
   obtain ⟨x, eq, hx⟩ := spec_imp_exists (decode pk.1 s hs)
   obtain ⟨a, pad, ha⟩ := spec_imp_exists (Matrix.pad pk.2 t ht)
@@ -85,19 +84,18 @@ theorem unpackKey (h : Shake128Agreement) (pk : PublicKey) :
   simp only [Bool.not_false, Matrix.Matches] at matrixEq
   change serialize.deserialize_ring_elements_reduced ops s initialPub.t_as_ntt = _ at eq
   unfold unpack ind_cpa.build_unpacked_public_key
-  rw [initialPublic, bind_tc_ok]
+  rw [initialPublic, bind_ok]
   unfold ind_cpa.build_unpacked_public_key_mut
-  rw [first, bind_tc_ok, eq, bind_tc_ok, last, bind_tc_ok, pad, bind_tc_ok]
+  rw [first, bind_ok, eq, bind_ok, last, bind_ok, pad, bind_ok]
   cases e : Models.Functional.matrix pk.2 true with
   | none =>
     rw [e] at matrixEq
     dsimp only at matrixEq ⊢
-    rw [matrixEq]
-    rfl
+    rw [matrixEq, bind_div]
   | some m =>
     rw [e] at matrixEq
     obtain ⟨v, ret, rep⟩ := matrixEq
-    rw [ret, bind_tc_ok]
+    rw [ret, bind_ok]
     exact ⟨_, rfl, hx, rep⟩
 
 end MLKEM.Equivalence.Libcrux.Encryption

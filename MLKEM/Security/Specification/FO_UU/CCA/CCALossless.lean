@@ -20,7 +20,7 @@ variable [Countable ciphertext]
 declare module H <: T.Hash {-A,-Z}
 declare module V <: T.PKEROM.VA_ORC {-A,-Z}
 
-set_option maxHeartbeats 450000
+set_option maxHeartbeats 900000
 
 -- EC: by move => *;proc;inline *; call(:true);islossless.
 -- The encapsulation calls the first hash through two aliases.
@@ -30,7 +30,7 @@ theorem BUUC_ll (h : islossless H.get)
   islossless
   all_goals try assumption
   apply A_ll((_), (_))
-  all_goals first | assumption | (islossless <;> assumption)
+  all_goals first | (islossless <;> assumption) | assumption
 
 theorem BUUCI_ll (h : islossless H.get)
     (A_ll : CCAx2Lossless(A, Z)) :
@@ -38,14 +38,14 @@ theorem BUUCI_ll (h : islossless H.get)
   islossless
   all_goals try assumption
   apply A_ll((_), (_))
-  all_goals first | assumption | (islossless <;> assumption)
+  all_goals first | (islossless <;> assumption) | assumption
 
 theorem BUUOWMod_ll (h : islossless H.get)
     (A_ll : CCAx2Lossless(A, Z)) :
     islossless BUUOWMod(H,V).find := by
   islossless
   apply A_ll((_), (_))
-  all_goals first | assumption | (islossless <;> assumption)
+  all_goals first | (islossless <;> assumption) | assumption
 
 end
 end MLKEM.Security.Specification.FO_UU

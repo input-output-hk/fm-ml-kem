@@ -15,10 +15,10 @@ abbrev item := U64.Insts.Libcrux_sha3TraitsKeccakItem1
 abbrev word (v : Word) : U64 := ⟨v⟩
 
 def encode (s : Models.Gaudi.State) : State64 :=
-  ⟨⟨List.ofFn (fun i : Fin 25 => word s[i.val].toBitVec), by simp⟩⟩
+  ⟨.from (List.ofFn (fun i : Fin 25 => word s[i.val].toBitVec)) (by simp)⟩
 
 def deltas (s : Models.Gaudi.State) : Aeneas.Std.Array U64 5#usize :=
-  ⟨List.ofFn (fun i : Fin 5 => word (delta s i)), by simp⟩
+  .from (List.ofFn (fun i : Fin 5 => word (delta s i))) (by simp)
 
 private def small (x : Nat) : Usize :=
   if h : x < 128 then UScalar.ofNatCore x (by scalar_tac) else 0#usize
@@ -50,7 +50,9 @@ private theorem wadd (i j : Usize) (h : i.val + j.val < 128) :
 
 private theorem indexE (s : State64) (i j : Usize) :
     KeccakState.Insts.CoreOpsIndexIndexPairUsizeUsizeT.index item s (i,j) =
-      Aeneas.Std.Array.index_usize s.st (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j) := rfl
+      Aeneas.Std.Array.index_usize s.st (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j) := by
+  simp only [KeccakState.Insts.CoreOpsIndexIndexPairUsizeUsizeT.index,
+    traits.get_ij, uncurry_apply_pair, lift, bind_ok]
 
 set_option maxRecDepth 8192
 
@@ -58,7 +60,7 @@ theorem state_ext (a b : State64) (h : ∀ i : Fin 25, Matrix.atIdx a.st i = Mat
   cases a
   cases b
   congr 1
-  apply Subtype.ext
+  apply Aeneas.Std.Array.ext
   apply List.ext_getElem
   · simp
   · intro i hi _
@@ -75,19 +77,18 @@ private theorem indexAt (a : State64) (i j : Usize) (hi : i.val < 5) (hj : j.val
       ok (Matrix.atIdx a.st (idx ⟨j.val, hj⟩ ⟨i.val, hi⟩)) := by
   rw [indexE, Matrix.readAt _ _ (by rw [coord i j hi hj]; change _ < 25; omega)]
   simp only [coord i j hi hj, idx]
-  rfl
 
 /-- A functional view for the unrolled in-place writes in pi and rho. -/
 private abbrev Lanes := Fin 25 → U64
 
-private def repr (a : Lanes) : State64 := ⟨⟨List.ofFn a, by simp⟩⟩
+private def repr (a : Lanes) : State64 := ⟨.from (List.ofFn a) (by simp)⟩
 
 private def cells (s : Models.Gaudi.State) : Lanes := fun i => word s[i.val].toBitVec
 
 private theorem toRepr (s : Models.Gaudi.State) : encode s = repr (cells s) := rfl
 
 private theorem atRepr (a : Lanes) (i : Fin 25) : Matrix.atIdx (repr a).st i = a i := by
-  simp only [Matrix.atIdx, repr, List.getElem_ofFn]
+  simp only [Matrix.atIdx, repr, Array.from_val, List.getElem_ofFn]
 
 private def put (a : Lanes) (k : Nat) (v : U64) : Lanes :=
   fun i => if i.val = k then v else a i
@@ -96,7 +97,7 @@ private theorem setRepr (a : Lanes) (i j : Usize) (v : U64)
     (hi : i.val < 5) (hj : j.val < 5) :
     KeccakState.set item (repr a) i j v = ok (repr (put a (j.val + 5 * i.val) v)) := by
   have hc := coord i j hi hj
-  simp only [KeccakState.set, traits.set_ij, lift, bind_tc_ok,
+  simp only [KeccakState.set, traits.set_ij, lift, bind_ok,
     Matrix.updateAt (repr a).st (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j)
       (show (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j).val < 25 by omega)]
   apply congrArg ok
@@ -110,12 +111,41 @@ private theorem put_skip (a : Lanes) (k : Nat) (v : U64) (i : Fin 25) (h : i.val
 
 private theorem xorE (a b : U64) : U64.Insts.Libcrux_sha3TraitsKeccakItem1.xor a b = ok (word (a.bv ^^^ b.bv)) := rfl
 private theorem rotE (a b : U64) (n m : I32) :
-    U64.Insts.Libcrux_sha3TraitsKeccakItem1.xor_and_rotate n m a b = ok (word ((a.bv ^^^ b.bv).rotateLeft (IScalar.hcast UScalarTy.U32 n).val)) := by rfl
+    U64.Insts.Libcrux_sha3TraitsKeccakItem1.xor_and_rotate n m a b = ok (word ((a.bv ^^^ b.bv).rotateLeft (IScalar.hcast UScalarTy.U32 n).val)) := by
+  simp only [U64.Insts.Libcrux_sha3TraitsKeccakItem1.xor_and_rotate, simd.portable._vxarq_u64,
+    simd.portable.rotate_left, lift, bind_ok]
+  rfl
 
+private theorem atDelta (s : Models.Gaudi.State) (i : Fin 5) :
+    Matrix.atIdx (deltas s) i = word (delta s i) := by
+  simp only [Matrix.atIdx, deltas, Array.from_val, List.getElem_ofFn]
+
+private theorem xor5E (a b c d e : U64) :
+    U64.Insts.Libcrux_sha3TraitsKeccakItem1.xor5 a b c d e = ok (a ^^^ b ^^^ c ^^^ d ^^^ e) := by
+  change simd.portable._veor5q_u64 a b c d e = _
+  simp only [simd.portable._veor5q_u64, lift, bind_ok]
+
+private theorem rot1E (a b : U64) :
+    U64.Insts.Libcrux_sha3TraitsKeccakItem1.rotate_left1_and_xor a b = ok (word (a.bv ^^^ b.bv.rotateLeft 1)) := by
+  change simd.portable._vrax1q_u64 a b = _
+  simp only [simd.portable._vrax1q_u64, simd.portable.rotate_left, lift, bind_ok]
+  rfl
+
+private theorem mod5 (i : Usize) :
+    i % 5#usize = ok (small (i.val % 5)) := by
+  obtain ⟨j, h, hj⟩ := spec_imp_exists (UScalar.rem_spec i (y := 5#usize) (by decide))
+  rw [h]
+  congr 1
+  apply UScalar.eq_of_val_eq
+  rw [small_val (by omega), hj]
+  rfl
+
+set_option maxHeartbeats 800000 in
 theorem theta_eq (s : Models.Gaudi.State) :
     KeccakState.theta item (encode s) = ok (deltas s, encode s) := by
-  simp (disch := decide +kernel) only [KeccakState.theta, indexE,
-    lift, bind_tc_ok, wmul, wadd]
+  simp (config := { maxSteps := 100000 }) (disch := decide +kernel) only
+    [KeccakState.theta, indexE, lift, bind_ok, wmul, wadd, Matrix.readAt, xor5E, mod5, rot1E]
+  simp only [Matrix.atIdx, Array.make_val, encode, Array.from_val, List.getElem_ofFn]
   rfl
 
 private theorem cells_assemble (f : Fin 5 → Fin 5 → Word) :
@@ -127,7 +157,7 @@ theorem pi_eq (s : Models.Gaudi.State) :
     KeccakState.pi item (encode s) = ok (encode (pi s)) := by
   simp (disch := decide +kernel) only [KeccakState.pi, KeccakState.pi_0, KeccakState.pi_1,
     KeccakState.pi_2, KeccakState.pi_3, KeccakState.pi_4, toRepr, indexAt, atRepr,
-    setRepr, bind_tc_ok]
+    setRepr, bind_ok]
   apply congrArg ok
   apply congrArg repr
   funext k
@@ -138,7 +168,7 @@ theorem rho_eq (s : Models.Gaudi.State) :
     KeccakState.rho item (encode s) (deltas s) = ok (encode (rho (theta s))) := by
   simp (disch := decide +kernel) only [KeccakState.rho, KeccakState.rho_0, KeccakState.rho_1,
     KeccakState.rho_2, KeccakState.rho_3, KeccakState.rho_4, toRepr, indexAt, atRepr,
-    setRepr, bind_tc_ok, Matrix.readAt, xorE, rotE, put_skip]
+    setRepr, bind_ok, Matrix.readAt, atDelta, xorE, rotE, put_skip]
   apply congrArg ok
   apply congrArg repr
   funext k
@@ -163,11 +193,11 @@ private def progressAt (s : Models.Gaudi.State) (n : Nat) (a : State64) : Prop :
 
 private theorem atEncode (s : Models.Gaudi.State) (x y : Fin 5) :
     Matrix.atIdx (encode s).st (idx x y) = word (lane s x y) := by
-  simp only [Matrix.atIdx, encode, List.getElem_ofFn, lane]
+  simp only [Matrix.atIdx, encode, Array.from_val, List.getElem_ofFn, lane]
 
 private theorem neighbour (j d : Usize) (hj : j.val < 5) (hd : d.val < 5) :
     ∃ r : Usize, (Usize.wrapping_add j d) % 5#usize = ok r ∧ r.val = (j.val + d.val) % 5 := by
-  obtain ⟨r, hr, hp⟩ := WP.spec_imp_exists
+  obtain ⟨r, hr, hp⟩ := spec_imp_exists
     (UScalar.rem_spec (Usize.wrapping_add j d) (y := 5#usize) (by decide))
   exact ⟨r, hr, by rw [hp, wadd _ _ (by omega), small_val (by omega)]; rfl⟩
 
@@ -177,7 +207,7 @@ private theorem chiStep (s : Models.Gaudi.State) (i j : Usize) (hi : i.val < 5) 
       (word (lane (chi s) ⟨j.val, hj⟩ ⟨i.val, hi⟩)) = ok a' ∧
         progressAt s (j.val + 5*i.val + 1) a' := by
   have hc := coord i j hi hj
-  simp only [KeccakState.set, traits.set_ij, lift, bind_tc_ok,
+  simp only [KeccakState.set, traits.set_ij, lift, bind_ok,
     Matrix.updateAt a.st (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j) (show (Usize.wrapping_add (Usize.wrapping_mul 5#usize i) j).val < 25 by omega)]
   refine ⟨_, rfl, ?_⟩
   intro k
@@ -192,18 +222,19 @@ private theorem chiStep (s : Models.Gaudi.State) (i j : Usize) (hi : i.val < 5) 
 private theorem andE (a b c : U64) : U64.Insts.Libcrux_sha3TraitsKeccakItem1.and_not_xor a b c =
     ok (word (a.bv ^^^ (~~~ c.bv &&& b.bv))) := by
   rw [BitVec.and_comm]
+  simp only [U64.Insts.Libcrux_sha3TraitsKeccakItem1.and_not_xor, simd.portable._vbcaxq_u64, lift, bind_ok]
   rfl
 
 private theorem chiRow (s : Models.Gaudi.State) (i : Usize) (hi : i.val < 5)
     (a : State64) (ha : progressAt s (5*i.val) a) :
     ∃ b, KeccakState.chi_loop0_loop0 item ⟨0#usize,5#usize⟩ a (encode s) i = ok b ∧
         progressAt s (5*(i.val+1)) b := by
-  apply WP.spec_imp_exists
+  apply spec_imp_exists
   unfold KeccakState.chi_loop0_loop0
   apply Matrix.forRange 5#usize _ (fun j => progressAt s (j + 5*i.val)) _ _ (by simpa)
   · intro r b _ _ hn hb
     unfold Matrix.Next at hn
-    simp only [KeccakState.chi_loop0_loop0.body, hn, bind_tc_ok]
+    simp only [KeccakState.chi_loop0_loop0.body, hn, bind_ok]
     have eq : (5#usize).val + 5*i.val = 5*(i.val+1) := by scalar_tac
     rw [eq] at hb
     simp [hb]
@@ -232,7 +263,7 @@ private theorem chiRow (s : Models.Gaudi.State) (i : Usize) (hi : i.val < 5)
 
 theorem chi_eq (s : Models.Gaudi.State) : KeccakState.chi item (encode s) = ok (encode (chi s)) := by
   suffices hh : KeccakState.chi item (encode s) ⦃ r => r = encode (chi s) ⦄ by
-    obtain ⟨_, h, rfl⟩ := WP.spec_imp_exists hh
+    obtain ⟨_, h, rfl⟩ := spec_imp_exists hh
     exact h
   unfold KeccakState.chi KeccakState.chi_loop0
   apply Matrix.forRange 5#usize _ (fun i => progressAt s (5*i)) _ _ (by simp [progressAt])
@@ -262,7 +293,7 @@ private theorem xorConst (a b : U64) :
 theorem iota_eq (s : Models.Gaudi.State) (i : Usize) (hi : i.val < roundConstants.length) :
     KeccakState.iota item (encode s) i = ok (encode (iota s roundConstants[i.val])) := by
   simp (disch := decide +kernel) only [KeccakState.iota, toRepr, indexAt, atRepr,
-    rc_eq i hi, bind_tc_ok, xorConst, setRepr]
+    rc_eq i hi, bind_ok, xorConst, setRepr]
   apply congrArg ok
   apply congrArg repr
   rw [iota, cells_assemble]
@@ -292,7 +323,7 @@ private theorem oneRound (s : Models.Gaudi.State) (r r' : Portable.Range) (le : 
 theorem keccakF_eq (s : Models.Gaudi.State) :
     KeccakState.keccakf1600 item (encode s) = ok (encode (keccakF s)) := by
   suffices hh : KeccakState.keccakf1600 item (encode s) ⦃ r => r = encode (keccakF s) ⦄ by
-    obtain ⟨_, h, rfl⟩ := WP.spec_imp_exists hh
+    obtain ⟨_, h, rfl⟩ := spec_imp_exists hh
     exact h
   unfold KeccakState.keccakf1600 KeccakState.keccakf1600_loop
   apply Matrix.forRange 24#usize _

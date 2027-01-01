@@ -25,14 +25,13 @@ theorem inputs (sigma : Seed) (start : Nat) (le : start+k.val < 256) :
   unfold utils.prf_input_inc utils.prf_input_inc_loop
   apply forRange k _ inv _ _ (by simp [inv, Across, atRepeat])
   · rintro r ⟨y, b⟩ _ _ hn ⟨hb, h⟩
-    simp only [utils.prf_input_inc_loop.body, hn, bind_tc_ok]
+    simp only [utils.prf_input_inc_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, hb, fun j => by simpa [j.isLt] using h j⟩
   · rintro r r' ⟨y, b⟩ lt _ hn ⟨hb, h⟩
-    simp only [utils.prf_input_inc_loop.body, hn, bind_tc_ok]
+    simp only [utils.prf_input_inc_loop.body, hn, bind_ok, uncurry_apply_pair]
     have val : b.val = start+r.start.val := by
       change b = _ at hb
       rw [hb, byteVal _ (by omega)]
-    step
     step as ⟨u, back, hu, hb'⟩
     step as ⟨x, hx⟩
     step as ⟨c, hc⟩
@@ -64,34 +63,35 @@ theorem batchPrf (h : HashAgreement) (hk : Valid k) (eta : Nat) (len : size.val 
   let inv := fun n (v : Batch k size) =>
     ∀ j : Fin k.val, j.val < n → BytesFor eta sigma (start+j.val) (atIdx v j)
   unfold PRFxN PRFxN_loop
-  rw [checkRank _ hk, bind_tc_ok]
+  rw [checkRank _ hk, bind_ok]
   apply forRange k _ inv _ _ (by intro j hj; omega)
   · rintro r y _ _ hn hy
-    simp only [PRFxN_loop.body, hn, bind_tc_ok]
+    simp only [PRFxN_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun j => hy j j.isLt⟩
   · intro r r' y lt _ hn hy
-    simp only [PRFxN_loop.body, hn, bind_tc_ok]
+    simp only [PRFxN_loop.body, hn, bind_ok, uncurry_apply_pair]
     step as ⟨a, back, _, hb⟩
     step as ⟨s, next, hs', hn'⟩
     step as ⟨b, he⟩
     let j : Fin k.val := ⟨r.start.val, lt⟩
     have read : readBytes b.to_slice = sigma.toList ++ [(start+j.val).toUInt8] := by
       change b = atIdx src j at he
-      change b.val.map _ = _
+      unfold readBytes
+      rw [Array.val_to_slice]
       rw [he, hs j, List.map_map]
       exact List.map_id _
     obtain ⟨out, eq, bytes⟩ := h.shake s b.to_slice
     have dst : s.val.length = 64*eta := by rw [hs', a.property, len]
     rw [read, dst] at bytes
     have sizeEq : out.val.length = size.val := by rw [bytes, List.length_map, Vector.length_toList, len]
-    simp only [lift, bind_tc_ok, eq, spec_ok, hb, hn']
+    simp only [lift, bind_ok, eq, spec_ok, hb, hn']
     refine ⟨_, rfl, ?_⟩
     intro i hi
     rw [atSet]
     split
     · have e : i = j := Fin.ext (by assumption)
       subst i
-      simpa only [BytesFor, Array.from_slice, dif_pos sizeEq, prf] using bytes
+      simpa only [BytesFor, Array.from_slice, dite_eq_left sizeEq, Array.from_val, prf] using bytes
     · exact hy i (by omega)
 
 theorem prepare (h : HashAgreement) (hk : Valid k) (eta : Nat) (len : size.val = 64*eta)

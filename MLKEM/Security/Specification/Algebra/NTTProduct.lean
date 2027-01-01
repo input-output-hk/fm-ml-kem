@@ -99,7 +99,7 @@ theorem eval_ntt (p : Poly) (i : ℕ) (hi : i < 128) :
     show 2*i/2 = i by omega, show (2*i+1)/2 = i by omega]
   simp only [sum128_eq, pow_mul, point, Nat.add_zero]
   have mk (x y : Coeff) : C x + C y * ω = (⟨x, y⟩ : Factor i) := by
-    ext <;> simp [C, Factor, QuadraticAlgebra.algebraMap_eq]
+    rw [QuadraticAlgebra.mk_eq_add_smul_omega, Algebra.smul_def]
   exact mk _ _
 
 theorem pair_mul (a b : Poly) (i : ℕ) (hi : i < 128) :

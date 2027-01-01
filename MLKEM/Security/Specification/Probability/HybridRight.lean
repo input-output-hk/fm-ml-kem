@@ -1,6 +1,7 @@
 import MLKEM.Security.Specification.Probability.HybridShift
 import GaudisCrypt.Logic.ECModuleTactics
 import GaudisCrypt.Logic.ECCallFrame
+import GaudisCrypt.Logic.ECConseqHoare
 import GaudisCrypt.Logic.PHoareRnd
 import GaudisCrypt.Logic.PHoareConseqProc
 
@@ -28,6 +29,7 @@ declare module Ob <: Orclb {-Count.c, -HybOrcl.l, -HybOrcl.l0}
 variable (A : AdvOrclb) [Module.Declared A (hybridVars Ob)]
 variable (Z : Module.Varset) [Module.Declared Z (hybridVars Ob)]
 
+set_option maxHeartbeats 450000 in
 /-- Hybrid.ec, lines 301–341. For Hybrid_restr it suffices to retain the
 agreement when the right run uses at most q calls. Once its counter exceeds
 q it never decreases. There is no need to reason about the left counter
@@ -47,7 +49,6 @@ theorem WRq_GRA_equiv
     ={glob Ob} ∧ §HybOrcl.l0{1} = q - 1 ∧ §HybOrcl.l{1} = §Count.c{2} ∧ 0 ≤ §HybOrcl.l{1},
     True) (lossless := A_ll)
   case pre => have := q_ge0; equiv_auto; ec_progress
-  all_goals try assumption
   case oracle =>
     -- EC: proc; inline {2} Count.incr; wp. if{1}.
     equiv_proc; stmt_inline*; stmt_wp; stmt_if{1}
@@ -79,6 +80,7 @@ theorem WRq_GRA_equiv
   case right =>
     phoare_conseq right_ll (by
       hoare_proc_to_stmt; hoare_call (: True ==> True) / Count.c; hoare_auto)
+  all_goals assumption
 
 /-- Apply the right-game call bound here, moving this consequence step
 from Hybrid_restr (lines 594–614) to the endpoint comparison. -/

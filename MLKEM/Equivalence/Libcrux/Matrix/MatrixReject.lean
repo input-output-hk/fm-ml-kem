@@ -58,17 +58,17 @@ theorem reject (b : List UInt8) (a : Slice U8) (ha : a.val = b.map byte) (hl : b
   apply forRange endIdx _ (fun i (p : Slice I16 × Usize) => Stores (scan b i) p.1 p.2)
     _ _ (by simp [Stores, hs, scan, values])
   · rintro r ⟨t, n⟩ _ _ hn h
-    simp only [rej_sample_loop.body, hn, bind_tc_ok]
+    simp only [rej_sample_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, by rw [len] at h; exact h⟩
   · rintro r r' ⟨t, n⟩ lt _ hn h
-    simp only [rej_sample_loop.body, hn, bind_tc_ok]
+    simp only [rej_sample_loop.body, hn, bind_ok, uncurry_apply_pair]
     step*
     have get (i : Nat) (hi : i < a.val.length) : a.val[i] = byte b[i]! := by
       rw [← getElem!_pos a.val i hi, ha, getElem!_pos _ i (by simp; omega),
         List.getElem_map, getElem!_pos b i (by omega)]
     have bits : d1.val = ↑(lo b[3*r.start.val]! b[3*r.start.val+1]!) ∧
         d2.val = ↑(hi b[3*r.start.val+1]! b[3*r.start.val+2]!) := by
-      simp only [IScalar.val, d1_post2, d2_post2, i9_post2, i8_post2, i10_post2, i11_post2,
+      simp only [IScalar.val, d1_post1, d2_post1, i9_post1, i8_post1, i10_post1, i11_post1,
         b1_post, b2_post, b3_post, i3_post, i5_post, i7_post, get, i2_post, i4_post, i6_post,
         i1_post, Nat.mul_comm r.start.val 3, Nat.add_zero]
       exact decodeBits _ _ _
@@ -79,7 +79,7 @@ theorem reject (b : List UInt8) (a : Slice U8) (ha : a.val = b.map byte) (hl : b
     obtain ⟨⟨u, m, w⟩, eq, hw, hu, hm⟩ := spec_imp_exists (first _ t n r' h lt' d1 _ bits.1)
     change w = r' at hw
     subst w
-    rw [eq, bind_tc_ok]
+    rw [eq, bind_ok]
     have cmp : d2 < vector.traits.FIELD_MODULUS ↔
         hi b[3*r.start.val+1]! b[3*r.start.val+2]! < q := by
       have := bits.2

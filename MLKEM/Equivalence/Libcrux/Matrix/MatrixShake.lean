@@ -17,13 +17,8 @@ def Valid (k : Usize) := k = 2#usize ∨ k = 3#usize ∨ k = 4#usize
 
 theorem checkRank (k : Usize) (h : Valid k) :
     (if k = 2#usize then Result.ok () else
-      if k = 3#usize then Result.ok () else massert (k = 4#usize)) = .ok () := by
-  split
-  · rfl
-  split
-  · rfl
-  have e : k = 4#usize := by unfold Valid at h; tauto
-  simp [massert, e]
+      massert ((decide (k = 3#usize) || decide (k = 4#usize)) = true)) = .ok () := by
+  rcases h with rfl | rfl | rfl <;> rfl
 
 variable {k size : Usize}
 
@@ -45,7 +40,7 @@ theorem absorb (seeds : Batch k 34#usize) (hk : Valid k) (initial : KS)
       ⦃ r => ∀ i, P i (atIdx r.shake128_state i) ⦄ := by
   change shake128_init_absorb_final seeds ⦃ r => ∀ i, P i (atIdx r.shake128_state i) ⦄
   unfold shake128_init_absorb_final
-  rw [checkRank k hk, bind_tc_ok, init, bind_tc_ok]
+  rw [checkRank k hk, bind_ok, init, bind_ok]
   let inv := fun j (a : Arr KS k) =>
     Across j (fun i => atIdx a i = initial) (fun i => P i (atIdx a i))
   have sp : shake128_init_absorb_final_loop ⟨0#usize, k⟩ seeds (Array.repeat k initial)
@@ -53,19 +48,19 @@ theorem absorb (seeds : Batch k 34#usize) (hk : Valid k) (initial : KS)
     unfold shake128_init_absorb_final_loop
     apply forRange k _ inv _ _ (by intro i; simp [atRepeat])
     · intro r a _ _ hn h
-      simp only [shake128_init_absorb_final_loop.body, hn, bind_tc_ok]
+      simp only [shake128_init_absorb_final_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
       exact ⟨_, rfl, fun i => by simpa [i.isLt] using h i⟩
     · intro r r' a lt _ hn h
       let i : Fin k.val := ⟨r.start.val, lt⟩
       have eq : atIdx a i = initial := by simpa [i] using h i
       obtain ⟨y, ret, hy⟩ := ok i
-      simp only [shake128_init_absorb_final_loop.body, hn, bind_tc_ok]
+      simp only [shake128_init_absorb_final_loop.body, hn, bind_ok, uncurry_apply_pair]
       step as ⟨x, back, hx, hb⟩
       step as ⟨seed, hs⟩
       step as ⟨src, ht⟩
       change x = atIdx a i at hx
       change seed = atIdx seeds i at hs
-      rw [hx, eq, ht, hs, ret, bind_tc_ok, spec_ok, hb]
+      rw [hx, eq, ht, hs, ret, bind_ok, spec_ok, hb]
       refine ⟨_, rfl, ?_⟩
       apply acrossNext (i := r.start) lt h
       · simpa only [atSet, if_true] using hy
@@ -97,22 +92,22 @@ theorem pullAll (pull : Pull) (rel : KS → State → Prop) (s : States k)
       (fun i => rel (atIdx a.1.shake128_state i) (s i) ∧ (atIdx a.2 i).val = (b i).map byte)
   apply forRange k _ inv _ _ (by intro i; simpa using start i)
   · rintro r ⟨u, w⟩ _ _ hn h
-    simp only [pullBody, hn, bind_tc_ok]
+    simp only [pullBody, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun i => by simpa [i.isLt] using h i⟩
   · rintro r r' ⟨u, w⟩ lt _ hn h
     let i : Fin k.val := ⟨r.start.val, lt⟩
     have cur : Squeeze pull size rel (s i) (b i) (atIdx u.shake128_state i) := by
       simpa [i] using h i
-    simp only [pullBody, hn, bind_tc_ok]
+    simp only [pullBody, hn, bind_ok, uncurry_apply_pair]
     step as ⟨x, back, hx, hb⟩
     step as ⟨a, back', ha, hb'⟩
     step as ⟨src, put, hs, hput⟩
     obtain ⟨y, t, ret, bytes, len, hy⟩ := cur src (hs ▸ a.property)
     change x = atIdx u.shake128_state i at hx
-    rw [hx, ret, bind_tc_ok, hb, hb', hput]
+    rw [hx, ret, bind_ok, hb, hb', hput, uncurry_apply_pair, spec_ok]
     refine ⟨_, rfl, ?_⟩
     apply acrossNext (i := r.start) lt h
-    · simp only [atSet, if_true, Array.from_slice, dif_pos len]
+    · simp only [atSet, if_true, Array.from_slice_val _ _ len]
       exact ⟨hy, bytes⟩
     · intro j ne
       simp only [atSet, if_neg ne, and_self]
@@ -124,7 +119,7 @@ theorem three (hk : Valid k) (rel : KS → State → Prop) (s : States k)
     (hasher k).shake128_squeeze_first_three_blocks state ⦃ r => Produced rel s b r ⦄ := by
   change shake128_squeeze_first_three_blocks state ⦃ r => Produced rel s b r ⦄
   unfold shake128_squeeze_first_three_blocks
-  rw [checkRank k hk, bind_tc_ok]
+  rw [checkRank k hk, bind_ok]
   exact pullAll incremental.shake128_squeeze_first_three_blocks rel s b state
     (Array.repeat k (Array.repeat 504#usize 0#u8)) start
 
@@ -135,7 +130,7 @@ theorem single (hk : Valid k) (rel : KS → State → Prop) (s : States k)
     (hasher k).shake128_squeeze_next_block state ⦃ r => Produced rel s b r ⦄ := by
   change shake128_squeeze_next_block state ⦃ r => Produced rel s b r ⦄
   unfold shake128_squeeze_next_block
-  rw [checkRank k hk, bind_tc_ok]
+  rw [checkRank k hk, bind_ok]
   exact pullAll incremental.shake128_squeeze_next_block rel s b state
     (Array.repeat k (Array.repeat 168#usize 0#u8)) start
 
@@ -179,6 +174,7 @@ theorem initialBatch (hashes : Shake128Agreement) (hk : Valid k)
     intro dst len
     obtain ⟨z, u, t, hz, ret, bytes, hr⟩ := first _ dst le (by simpa using len)
     rw [hy] at hz
+    replace hz := Result.ok_injective hz
     cases hz
     rw [hs]
     exact ⟨u, t, ret, bytes, by rw [bytes, List.length_map, Vector.length_toList]; scalar_tac, hr⟩

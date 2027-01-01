@@ -5,6 +5,10 @@ open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
 set_option linter.unusedVariables false
+set_option linter.style.whitespace false
+set_option linter.style.setOption false
+set_option linter.style.longLine false
+set_option linter.internalConstructors false
 
 /- You can set the `maxHeartbeats` value with the `-max-heartbeats` CLI option -/
 set_option maxHeartbeats 1000000
@@ -17,76 +21,16 @@ noncomputable section
 
 namespace MLKEM.Models.Libcrux.SHA3
 
-/-- [core::iter::range::{impl core::iter::range::Step for usize}::backward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 357:16-357:78
-    Name pattern: [core::iter::range::{core::iter::range::Step<usize>}::backward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<usize>}::backward_overflowing"]
-axiom Usize.Insts.CoreIterRangeStep.backward_overflowing
-  : Std.Usize → Std.Usize → Result (Std.Usize × Bool)
-
-/-- [core::iter::range::{impl core::iter::range::Step for usize}::forward_overflowing]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 348:16-348:77
-    Name pattern: [core::iter::range::{core::iter::range::Step<usize>}::forward_overflowing]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::range::Step<usize>}::forward_overflowing"]
-axiom Usize.Insts.CoreIterRangeStep.forward_overflowing
-  : Std.Usize → Std.Usize → Result (Std.Usize × Bool)
-
-/-- [core::iter::traits::iterator::Iterator::all]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 2827:4-2830:37
-    Name pattern: [core::iter::traits::iterator::Iterator::all]
-    Visibility: public -/
-@[trait_default, rust_fun "core::iter::traits::iterator::Iterator::all"]
-axiom core.iter.traits.iterator.Iterator.all.default
-  {Self : Type} {F : Type} {Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutFTupleClause0_ItemBoolInst : core.ops.function.FnMut F
-  Clause0_Item Bool) :
-  Self → F → Result (Bool × Self)
-
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::all]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 304:12-307:45
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::all]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::all"]
-axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all
-  {T : Type} {F : Type} (opsfunctionFnMutFTupleSharedATBoolInst :
-  core.ops.function.FnMut F T Bool) :
-  core.slice.iter.Iter T → F → Result (Bool × (core.slice.iter.Iter T))
-
 /-- Trait declaration: [libcrux_secrets::zeroization::Zeroize]
     Source: 'crates/utils/secrets/src/zeroization.rs', lines 46:0-46:17
     Name pattern: [libcrux_secrets::zeroization::Zeroize]
     Visibility: public -/
 @[rust_trait "libcrux_secrets::zeroization::Zeroize"]
-structure libcrux_secrets.zeroization.Zeroize (Self : Type) where
+structure libcrux_secrets.zeroization.Zeroize (Self : Type _) where
   zeroize : Self → Result Self
 
-/-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u64}::zeroize]:
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33
-    Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u64>}::zeroize]
-    Visibility: public -/
-@[rust_fun
-  "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u64>}::zeroize"]
-def U64.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  : Std.U64 → Result Std.U64 :=
-  fun _ => ok 0#u64
-
-/-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u64}]
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27
-    Name pattern: [libcrux_secrets::zeroization::Zeroize<u64>] -/
-@[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<u64>"]
-def U64.Insts.Libcrux_secretsZeroizationZeroize :
-  libcrux_secrets.zeroization.Zeroize Std.U64 := {
-  zeroize := U64.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-}
-
 /-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}::zeroize]:
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
     Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u8>}::zeroize]
     Visibility: public -/
 @[rust_fun
@@ -96,12 +40,31 @@ def U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
   fun _ => ok 0#u8
 
 /-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u8}]
-    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
     Name pattern: [libcrux_secrets::zeroization::Zeroize<u8>] -/
 @[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<u8>"]
 def U8.Insts.Libcrux_secretsZeroizationZeroize :
   libcrux_secrets.zeroization.Zeroize Std.U8 := {
   zeroize := U8.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+}
+
+/-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u64}::zeroize]:
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 153:12-153:33; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
+    Name pattern: [libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u64>}::zeroize]
+    Visibility: public -/
+@[rust_fun
+  "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<u64>}::zeroize"]
+def U64.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+  : Std.U64 → Result Std.U64 :=
+  fun _ => ok 0#u64
+
+/-- Trait implementation: [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for u64}]
+    Source: 'crates/utils/secrets/src/zeroization.rs', lines 151:8-151:27; this code is generated from a macro invocation at: 'crates/utils/secrets/src/zeroization.rs', lines 170:0-173:1
+    Name pattern: [libcrux_secrets::zeroization::Zeroize<u64>] -/
+@[reducible, rust_trait_impl "libcrux_secrets::zeroization::Zeroize<u64>"]
+def U64.Insts.Libcrux_secretsZeroizationZeroize :
+  libcrux_secrets.zeroization.Zeroize Std.U64 := {
+  zeroize := U64.Insts.Libcrux_secretsZeroizationZeroize.zeroize
 }
 
 /-- [libcrux_secrets::zeroization::{impl libcrux_secrets::zeroization::Zeroize for [T; N]}::zeroize]:
@@ -111,8 +74,8 @@ def U8.Insts.Libcrux_secretsZeroizationZeroize :
 @[rust_fun
   "libcrux_secrets::zeroization::{libcrux_secrets::zeroization::Zeroize<[@T; @N]>}::zeroize"]
 def Array.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  {T : Type} {N : Std.Usize} (ZeroizeInst : libcrux_secrets.zeroization.Zeroize
-  T) :
+  {T : Type _} {N : Std.Usize} (ZeroizeInst :
+  libcrux_secrets.zeroization.Zeroize T) :
   Array T N → Result (Array T N) :=
   MLKEM.Models.Libcrux.Externals.clear ZeroizeInst.zeroize
 
@@ -132,7 +95,7 @@ def generic_keccak.constants.ROUNDCONSTANTS : Array Std.U64 24#usize :=
 
 /-- Trait declaration: [libcrux_sha3::traits::KeccakItem]
     Source: 'crates/algorithms/sha3/src/traits.rs', lines 37:0-69:1 -/
-structure traits.KeccakItem (Self : Type) (N : Std.Usize) where
+structure traits.KeccakItem (Self : Type _) (N : Std.Usize) where
   corecloneCloneInst : core.clone.Clone Self
   coremarkerCopyInst : core.marker.Copy Self
   libcrux_secretszeroizationZeroizeInst : libcrux_secrets.zeroization.Zeroize
@@ -149,7 +112,7 @@ structure traits.KeccakItem (Self : Type) (N : Std.Usize) where
 /-- [libcrux_sha3::traits::get_ij]:
     Source: 'crates/algorithms/sha3/src/traits.rs', lines 11:0-13:1 -/
 def traits.get_ij
-  {T : Type} {N : Std.Usize} (KeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (KeccakItemInst : traits.KeccakItem T N)
   (arr : Array T 25#usize) (i : Std.Usize) (j : Std.Usize) :
   Result T
   := do
@@ -348,7 +311,7 @@ def simd.portable.store_block
 
 /-- [libcrux_sha3::generic_keccak::KeccakState]
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 36:0-38:1 -/
-structure generic_keccak.KeccakState (T : Type) (N : Std.Usize) where
+structure generic_keccak.KeccakState (T : Type _) (N : Std.Usize) where
   st : Array T 25#usize
 
 /-- [libcrux_sha3::simd::portable::{impl libcrux_sha3::traits::Squeeze<u64> for libcrux_sha3::generic_keccak::KeccakState<u64, 1usize>}::squeeze]:
@@ -364,7 +327,7 @@ def generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 315:4-317:5
     Visibility: public -/
 def generic_keccak.KeccakState.Insts.CoreOpsIndexIndexPairUsizeUsizeT.index
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (index : (Std.Usize × Std.Usize)) :
   Result T
   := do
@@ -374,7 +337,7 @@ def generic_keccak.KeccakState.Insts.CoreOpsIndexIndexPairUsizeUsizeT.index
 /-- [libcrux_sha3::traits::set_ij]:
     Source: 'crates/algorithms/sha3/src/traits.rs', lines 17:0-24:1 -/
 def traits.set_ij
-  {T : Type} {N : Std.Usize} (KeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (KeccakItemInst : traits.KeccakItem T N)
   (arr : Array T 25#usize) (i : Std.Usize) (j : Std.Usize) (value : T) :
   Result (Array T 25#usize)
   := do
@@ -385,7 +348,7 @@ def traits.set_ij
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::set]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 60:4-62:5 -/
 def generic_keccak.KeccakState.set
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (i : Std.Usize) (j : Std.Usize)
   (v : T) :
   Result (generic_keccak.KeccakState T N)
@@ -396,7 +359,7 @@ def generic_keccak.KeccakState.set
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::iota]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 243:4-245:5 -/
 def generic_keccak.KeccakState.iota
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (i : Std.Usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -411,7 +374,7 @@ def generic_keccak.KeccakState.iota
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 231:12-237:13 -/
 @[rust_loop_body]
 def generic_keccak.KeccakState.chi_loop0_loop0.body
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (old : generic_keccak.KeccakState T N) (i : Std.Usize)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N) :
@@ -445,7 +408,7 @@ def generic_keccak.KeccakState.chi_loop0_loop0.body
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 231:12-237:13 -/
 @[rust_loop]
 def generic_keccak.KeccakState.chi_loop0_loop0
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) (i : Std.Usize) :
@@ -460,7 +423,7 @@ def generic_keccak.KeccakState.chi_loop0_loop0
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 230:8-238:9 -/
 @[rust_loop_body]
 def generic_keccak.KeccakState.chi_loop0.body
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (old : generic_keccak.KeccakState T N)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N) :
@@ -481,7 +444,7 @@ def generic_keccak.KeccakState.chi_loop0.body
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 230:8-238:9 -/
 @[rust_loop]
 def generic_keccak.KeccakState.chi_loop0
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
@@ -496,7 +459,7 @@ def generic_keccak.KeccakState.chi_loop0
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 226:4-239:5 -/
 @[reducible]
 def generic_keccak.KeccakState.chi
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -506,7 +469,7 @@ def generic_keccak.KeccakState.chi
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi_4]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 206:4-212:5 -/
 def generic_keccak.KeccakState.pi_4
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -542,7 +505,7 @@ def generic_keccak.KeccakState.pi_4
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi_3]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 197:4-203:5 -/
 def generic_keccak.KeccakState.pi_3
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -578,7 +541,7 @@ def generic_keccak.KeccakState.pi_3
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi_2]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 188:4-194:5 -/
 def generic_keccak.KeccakState.pi_2
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -614,7 +577,7 @@ def generic_keccak.KeccakState.pi_2
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi_1]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 179:4-185:5 -/
 def generic_keccak.KeccakState.pi_1
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -650,7 +613,7 @@ def generic_keccak.KeccakState.pi_1
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi_0]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 171:4-176:5 -/
 def generic_keccak.KeccakState.pi_0
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N)
   (old : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -680,7 +643,7 @@ def generic_keccak.KeccakState.pi_0
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::pi]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 215:4-223:5 -/
 def generic_keccak.KeccakState.pi
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -693,7 +656,7 @@ def generic_keccak.KeccakState.pi
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho_4]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 153:4-159:5 -/
 def generic_keccak.KeccakState.rho_4
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -734,7 +697,7 @@ def generic_keccak.KeccakState.rho_4
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho_3]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 144:4-150:5 -/
 def generic_keccak.KeccakState.rho_3
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -775,7 +738,7 @@ def generic_keccak.KeccakState.rho_3
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho_2]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 135:4-141:5 -/
 def generic_keccak.KeccakState.rho_2
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -816,7 +779,7 @@ def generic_keccak.KeccakState.rho_2
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho_1]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 126:4-132:5 -/
 def generic_keccak.KeccakState.rho_1
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -857,7 +820,7 @@ def generic_keccak.KeccakState.rho_1
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho_0]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 117:4-123:5 -/
 def generic_keccak.KeccakState.rho_0
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -898,7 +861,7 @@ def generic_keccak.KeccakState.rho_0
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::rho]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 162:4-168:5 -/
 def generic_keccak.KeccakState.rho
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) (t : Array T 5#usize) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -911,7 +874,7 @@ def generic_keccak.KeccakState.rho
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::theta]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 65:4-111:5 -/
 def generic_keccak.KeccakState.theta
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) :
   Result ((Array T 5#usize) × (generic_keccak.KeccakState T N))
   := do
@@ -1046,7 +1009,7 @@ def generic_keccak.KeccakState.theta
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 249:8-255:9 -/
 @[rust_loop_body]
 def generic_keccak.KeccakState.keccakf1600_loop.body
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
@@ -1069,7 +1032,7 @@ def generic_keccak.KeccakState.keccakf1600_loop.body
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 249:8-255:9 -/
 @[rust_loop]
 def generic_keccak.KeccakState.keccakf1600_loop
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (iter : core.ops.range.Range Std.Usize)
   (self : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
@@ -1083,7 +1046,7 @@ def generic_keccak.KeccakState.keccakf1600_loop
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 248:4-256:5 -/
 @[reducible]
 def generic_keccak.KeccakState.keccakf1600
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -1132,16 +1095,57 @@ def generic_keccak.portable.KeccakStateU641.squeeze_first_three_blocks
 
 /-- Trait declaration: [libcrux_sha3::traits::Absorb]
     Source: 'crates/algorithms/sha3/src/traits.rs', lines 73:0-103:1 -/
-structure traits.Absorb (Self : Type) (N : Std.Usize) where
+structure traits.Absorb (Self : Type _) (N : Std.Usize) where
   load_block : forall {RATE : Std.Usize}, Self → Array (Slice Std.U8) N →
     Std.Usize → Result Self
   load_last : forall {RATE : Std.Usize} (DELIMITER : Std.U8), Self → Array
     (Slice Std.U8) N → Std.Usize → Std.Usize → Result Self
 
+/-- [libcrux_sha3::simd::portable::load_block]: loop body 0:
+    Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 69:4-72:5 -/
+@[rust_loop_body]
+def simd.portable.load_block_loop0.body
+  (blocks : Slice Std.U8) (start : Std.Usize)
+  (iter : core.ops.range.Range Std.Usize) (state_flat : Array Std.U64 25#usize)
+  :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Array Std.U64
+    25#usize)) (Array Std.U64 25#usize))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done state_flat)
+  | some i =>
+    let i1 ← lift (Std.Usize.wrapping_mul 8#usize i)
+    let offset ← lift (Std.Usize.wrapping_add start i1)
+    let i2 ← lift (Std.Usize.wrapping_add offset 8#usize)
+    let s ←
+      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
+        Std.U8) blocks { start := offset, «end» := i2 }
+    let r ←
+      core.array.TryFromArrayCopySlice.try_from 8#usize core.marker.CopyU8 s
+    let a ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
+    let i3 ← lift (core.num.U64.from_le_bytes a)
+    let a1 ← Array.update state_flat i i3
+    ok (cont (iter1, a1))
+
+/-- [libcrux_sha3::simd::portable::load_block]: loop 0:
+    Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 69:4-72:5 -/
+@[rust_loop]
+def simd.portable.load_block_loop0
+  (iter : core.ops.range.Range Std.Usize) (blocks : Slice Std.U8)
+  (start : Std.Usize) (state_flat : Array Std.U64 25#usize) :
+  Result (Array Std.U64 25#usize)
+  := do
+  loop
+    (fun (iter1, state_flat1) => simd.portable.load_block_loop0.body blocks
+      start iter1 state_flat1)
+    (iter, state_flat)
+
 /-- [libcrux_sha3::simd::portable::load_block]: loop body 1:
     Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 75:4-82:5 -/
 @[rust_loop_body]
-def simd.portable.load_block_loop0_loop0.body
+def simd.portable.load_block_loop1.body
   (state_flat : Array Std.U64 25#usize) (iter : core.ops.range.Range Std.Usize)
   (state : Array Std.U64 25#usize) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Array Std.U64
@@ -1165,61 +1169,15 @@ def simd.portable.load_block_loop0_loop0.body
 /-- [libcrux_sha3::simd::portable::load_block]: loop 1:
     Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 75:4-82:5 -/
 @[rust_loop]
-def simd.portable.load_block_loop0_loop0
+def simd.portable.load_block_loop1
   (iter : core.ops.range.Range Std.Usize) (state : Array Std.U64 25#usize)
   (state_flat : Array Std.U64 25#usize) :
   Result (Array Std.U64 25#usize)
   := do
   loop
-    (fun (iter1, state1) => simd.portable.load_block_loop0_loop0.body
-      state_flat iter1 state1)
+    (fun (iter1, state1) => simd.portable.load_block_loop1.body state_flat
+      iter1 state1)
     (iter, state)
-
-/-- [libcrux_sha3::simd::portable::load_block]: loop body 0:
-    Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 69:4-85:1 -/
-@[rust_loop_body]
-def simd.portable.load_block_loop0.body
-  (i : Std.Usize) (state : Array Std.U64 25#usize) (blocks : Slice Std.U8)
-  (start : Std.Usize) (iter : core.ops.range.Range Std.Usize)
-  (state_flat : Array Std.U64 25#usize) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Array Std.U64
-    25#usize)) (Array Std.U64 25#usize))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none =>
-    let state1 ←
-      simd.portable.load_block_loop0_loop0 { start := 0#usize, «end» := i }
-        state state_flat
-    ok (done state1)
-  | some i1 =>
-    let i2 ← lift (Std.Usize.wrapping_mul 8#usize i1)
-    let offset ← lift (Std.Usize.wrapping_add start i2)
-    let i3 ← lift (Std.Usize.wrapping_add offset 8#usize)
-    let s ←
-      core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice
-        Std.U8) blocks { start := offset, «end» := i3 }
-    let r ←
-      core.array.TryFromArrayCopySlice.try_from 8#usize core.marker.CopyU8 s
-    let a ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-    let i4 ← lift (core.num.U64.from_le_bytes a)
-    let a1 ← Array.update state_flat i1 i4
-    ok (cont (iter1, a1))
-
-/-- [libcrux_sha3::simd::portable::load_block]: loop 0:
-    Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 69:4-85:1 -/
-@[rust_loop]
-def simd.portable.load_block_loop0
-  (i : Std.Usize) (iter : core.ops.range.Range Std.Usize)
-  (state : Array Std.U64 25#usize) (blocks : Slice Std.U8) (start : Std.Usize)
-  (state_flat : Array Std.U64 25#usize) :
-  Result (Array Std.U64 25#usize)
-  := do
-  loop
-    (fun (iter1, state_flat1) => simd.portable.load_block_loop0.body i state
-      blocks start iter1 state_flat1)
-    (iter, state_flat)
 
 /-- [libcrux_sha3::simd::portable::load_block]:
     Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 56:0-85:1 -/
@@ -1230,8 +1188,11 @@ def simd.portable.load_block
   := do
   let state_flat := Array.repeat 25#usize 0#u64
   let i ← RATE / 8#usize
-  simd.portable.load_block_loop0 i { start := 0#usize, «end» := i } state
-    blocks start state_flat
+  let state_flat1 ←
+    simd.portable.load_block_loop0 { start := 0#usize, «end» := i } blocks
+      start state_flat
+  simd.portable.load_block_loop1 { start := 0#usize, «end» := i } state
+    state_flat1
 
 /-- [libcrux_sha3::simd::portable::load_last]:
     Source: 'crates/algorithms/sha3/src/simd/portable.rs', lines 93:0-109:1 -/
@@ -1303,7 +1264,7 @@ def generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1 :
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::absorb_final]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 290:4-306:5 -/
 def generic_keccak.KeccakState.absorb_final
-  {T : Type} {N : Std.Usize} (RATE : Std.Usize) (DELIM : Std.U8)
+  {T : Type _} {N : Std.Usize} (RATE : Std.Usize) (DELIM : Std.U8)
   (traitsKeccakItemInst : traits.KeccakItem T N) (traitsAbsorbKeccakStateNInst
   : traits.Absorb (generic_keccak.KeccakState T N) N)
   (self : generic_keccak.KeccakState T N) (input : Array (Slice Std.U8) N)
@@ -1317,7 +1278,7 @@ def generic_keccak.KeccakState.absorb_final
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::absorb_block]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 268:4-277:5 -/
 def generic_keccak.KeccakState.absorb_block
-  {T : Type} {N : Std.Usize} (RATE : Std.Usize) (traitsKeccakItemInst :
+  {T : Type _} {N : Std.Usize} (RATE : Std.Usize) (traitsKeccakItemInst :
   traits.KeccakItem T N) (traitsAbsorbKeccakStateNInst : traits.Absorb
   (generic_keccak.KeccakState T N) N) (self : generic_keccak.KeccakState T N)
   (input : Array (Slice Std.U8) N) (start : Std.Usize) :
@@ -1329,7 +1290,7 @@ def generic_keccak.KeccakState.absorb_block
 /-- [libcrux_sha3::generic_keccak::{libcrux_sha3::generic_keccak::KeccakState<T, N>}::new]:
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 52:4-56:5 -/
 def generic_keccak.KeccakState.new
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N) :
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N) :
   Result (generic_keccak.KeccakState T N)
   := do
   let t ← traitsKeccakItemInst.zero
@@ -1340,7 +1301,7 @@ def generic_keccak.KeccakState.new
     Source: 'crates/algorithms/sha3/src/generic_keccak.rs', lines 42:4-45:5
     Visibility: public -/
 def generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-  {T : Type} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
+  {T : Type _} {N : Std.Usize} (traitsKeccakItemInst : traits.KeccakItem T N)
   (self : generic_keccak.KeccakState T N) :
   Result (generic_keccak.KeccakState T N)
   := do
@@ -1349,10 +1310,47 @@ def generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
       traitsKeccakItemInst.libcrux_secretszeroizationZeroizeInst self.st
   ok { st := a }
 
+/-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop body 0:
+    Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 79:4-84:5 -/
+@[rust_loop_body]
+def generic_keccak.portable.keccak1_loop0.body
+  (RATE : Std.Usize) (input : Slice Std.U8)
+  (iter : core.ops.range.Range Std.Usize)
+  (s : generic_keccak.KeccakState Std.U64 1#usize) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
+    (generic_keccak.KeccakState Std.U64 1#usize)) (generic_keccak.KeccakState
+    Std.U64 1#usize))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done s)
+  | some i =>
+    let i1 ← lift (Std.Usize.wrapping_mul i RATE)
+    let s1 ←
+      generic_keccak.KeccakState.absorb_block RATE
+        U64.Insts.Libcrux_sha3TraitsKeccakItem1
+        generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1 s
+        (Array.make 1#usize [ input ]) i1
+    ok (cont (iter1, s1))
+
+/-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop 0:
+    Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 79:4-84:5 -/
+@[rust_loop]
+def generic_keccak.portable.keccak1_loop0
+  (RATE : Std.Usize) (iter : core.ops.range.Range Std.Usize)
+  (input : Slice Std.U8) (s : generic_keccak.KeccakState Std.U64 1#usize) :
+  Result (generic_keccak.KeccakState Std.U64 1#usize)
+  := do
+  loop
+    (fun (iter1, s1) => generic_keccak.portable.keccak1_loop0.body RATE input
+      iter1 s1)
+    (iter, s)
+
 /-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop body 1:
     Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 95:8-103:9 -/
 @[rust_loop_body]
-def generic_keccak.portable.keccak1_loop0_loop0.body
+def generic_keccak.portable.keccak1_loop1.body
   (RATE : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (output : Slice Std.U8) (s : generic_keccak.KeccakState Std.U64 1#usize) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (Slice Std.U8) ×
@@ -1376,96 +1374,15 @@ def generic_keccak.portable.keccak1_loop0_loop0.body
 /-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop 1:
     Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 95:8-103:9 -/
 @[rust_loop]
-def generic_keccak.portable.keccak1_loop0_loop0
+def generic_keccak.portable.keccak1_loop1
   (RATE : Std.Usize) (iter : core.ops.range.Range Std.Usize)
   (output : Slice Std.U8) (s : generic_keccak.KeccakState Std.U64 1#usize) :
   Result ((Slice Std.U8) × (generic_keccak.KeccakState Std.U64 1#usize))
   := do
   loop
-    (fun (iter1, output1, s1) =>
-      generic_keccak.portable.keccak1_loop0_loop0.body RATE iter1 output1 s1)
+    (fun (iter1, output1, s1) => generic_keccak.portable.keccak1_loop1.body
+      RATE iter1 output1 s1)
     (iter, output, s)
-
-/-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop body 0:
-    Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 71:91-110:1 -/
-@[rust_loop_body]
-def generic_keccak.portable.keccak1_loop0.body
-  (RATE : Std.Usize) (DELIM : Std.U8) (input : Slice Std.U8)
-  (output : Slice Std.U8) (input_len : Std.Usize) (input_rem : Std.Usize)
-  (iter : core.ops.range.Range Std.Usize)
-  (s : generic_keccak.KeccakState Std.U64 1#usize) :
-  Result (ControlFlow ((core.ops.range.Range Std.Usize) ×
-    (generic_keccak.KeccakState Std.U64 1#usize)) (Slice Std.U8))
-  := do
-  let (o, iter1) ←
-    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
-  match o with
-  | none =>
-    let i ← lift (Std.Usize.wrapping_sub input_len input_rem)
-    let s1 ←
-      generic_keccak.KeccakState.absorb_final RATE DELIM
-        U64.Insts.Libcrux_sha3TraitsKeccakItem1
-        generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1 s
-        (Array.make 1#usize [ input ]) i input_rem
-    let output_len := Slice.len output
-    let output_blocks ← output_len / RATE
-    let output_rem ← output_len % RATE
-    if output_blocks = 0#usize
-    then
-      let output1 ←
-        generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
-          RATE s1 output 0#usize output_len
-      let _ ←
-        generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-          U64.Insts.Libcrux_sha3TraitsKeccakItem1 s1
-      ok (done output1)
-    else
-      let output1 ←
-        generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
-          RATE s1 output 0#usize RATE
-      let (output2, s2) ←
-        generic_keccak.portable.keccak1_loop0_loop0 RATE
-          { start := 1#usize, «end» := output_blocks } output1 s1
-      let (output3, s3) ←
-        if output_rem != 0#usize
-        then
-          do
-          let s4 ←
-            generic_keccak.KeccakState.keccakf1600
-              U64.Insts.Libcrux_sha3TraitsKeccakItem1 s2
-          let i1 ← lift (Std.Usize.wrapping_sub output_len output_rem)
-          let output4 ←
-            generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
-              RATE s4 output2 i1 output_rem
-          ok (output4, s4)
-        else ok (output2, s2)
-      let _ ←
-        generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
-          U64.Insts.Libcrux_sha3TraitsKeccakItem1 s3
-      ok (done output3)
-  | some i =>
-    let i1 ← lift (Std.Usize.wrapping_mul i RATE)
-    let s1 ←
-      generic_keccak.KeccakState.absorb_block RATE
-        U64.Insts.Libcrux_sha3TraitsKeccakItem1
-        generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1 s
-        (Array.make 1#usize [ input ]) i1
-    ok (cont (iter1, s1))
-
-/-- [libcrux_sha3::generic_keccak::portable::keccak1]: loop 0:
-    Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 71:91-110:1 -/
-@[rust_loop]
-def generic_keccak.portable.keccak1_loop0
-  (RATE : Std.Usize) (DELIM : Std.U8) (iter : core.ops.range.Range Std.Usize)
-  (input : Slice Std.U8) (output : Slice Std.U8)
-  (s : generic_keccak.KeccakState Std.U64 1#usize) (input_len : Std.Usize)
-  (input_rem : Std.Usize) :
-  Result (Slice Std.U8)
-  := do
-  loop
-    (fun (iter1, s1) => generic_keccak.portable.keccak1_loop0.body RATE DELIM
-      input output input_len input_rem iter1 s1)
-    (iter, s)
 
 /-- [libcrux_sha3::generic_keccak::portable::keccak1]:
     Source: 'crates/algorithms/sha3/src/generic_keccak/portable.rs', lines 71:0-110:1 -/
@@ -1479,9 +1396,51 @@ def generic_keccak.portable.keccak1
   let input_len := Slice.len input
   let input_blocks ← input_len / RATE
   let input_rem ← input_len % RATE
-  generic_keccak.portable.keccak1_loop0 RATE DELIM
-    { start := 0#usize, «end» := input_blocks } input output s input_len
-    input_rem
+  let s1 ←
+    generic_keccak.portable.keccak1_loop0 RATE
+      { start := 0#usize, «end» := input_blocks } input s
+  let i ← lift (Std.Usize.wrapping_sub input_len input_rem)
+  let s2 ←
+    generic_keccak.KeccakState.absorb_final RATE DELIM
+      U64.Insts.Libcrux_sha3TraitsKeccakItem1
+      generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsAbsorb1 s1
+      (Array.make 1#usize [ input ]) i input_rem
+  let output_len := Slice.len output
+  let output_blocks ← output_len / RATE
+  let output_rem ← output_len % RATE
+  if output_blocks = 0#usize
+  then
+    let output1 ←
+      generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
+        RATE s2 output 0#usize output_len
+    let _ ←
+      generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+        U64.Insts.Libcrux_sha3TraitsKeccakItem1 s2
+    ok output1
+  else
+    let output1 ←
+      generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
+        RATE s2 output 0#usize RATE
+    let (output2, s3) ←
+      generic_keccak.portable.keccak1_loop1 RATE
+        { start := 1#usize, «end» := output_blocks } output1 s2
+    let (output3, s4) ←
+      if output_rem != 0#usize
+      then
+        do
+        let s5 ←
+          generic_keccak.KeccakState.keccakf1600
+            U64.Insts.Libcrux_sha3TraitsKeccakItem1 s3
+        let i1 ← lift (Std.Usize.wrapping_sub output_len output_rem)
+        let output4 ←
+          generic_keccak.KeccakStateU641.Insts.Libcrux_sha3TraitsSqueezeU64.squeeze
+            RATE s5 output2 i1 output_rem
+        ok (output4, s5)
+      else ok (output2, s3)
+    let _ ←
+      generic_keccak.KeccakState.Insts.Libcrux_secretsZeroizationZeroize.zeroize
+        U64.Insts.Libcrux_sha3TraitsKeccakItem1 s4
+    ok output3
 
 /-- [libcrux_sha3::portable::KeccakState]
     Source: 'crates/algorithms/sha3/src/portable.rs', lines 10:0-12:1

@@ -34,10 +34,10 @@ theorem direct (staged : Bool) (d : I32) (a : RE) (i : Usize) (hi : i.val < 16)
   cases staged
   · rfl
   have same (t : PV) : (a.coefficients.set i v).set i t = a.coefficients.set i t := by
-    apply Subtype.ext
+    apply Aeneas.Std.Array.ext
     simp [Array.set_val_eq]
   simp only [store, if_true, Bool.false_eq_true, if_false, Matrix.updateAt (k := 16#usize) (α := PV) _ i hi,
-    Matrix.readAt (k := 16#usize) (α := PV) _ i hi, Matrix.atSet, bind_tc_ok, same]
+    Matrix.readAt (k := 16#usize) (α := PV) _ i hi, Matrix.atSet, bind_ok, same]
 
 def consume (staged : Bool) (d : I32) (fn : Slice U8 → Result PV) (i : Usize) (s : Slice U8)
     (r : Enum Chunks) (a : RE) : Result (EnumFlow Chunks RE) := do
@@ -99,8 +99,10 @@ theorem readPoly (staged : Bool) {w : Nat} {fn : Slice U8 → Result PV} (read :
     (pos : 0 < a.val) : ReadPoly w (runRead staged a d fn) := by
   intro s f hs hr
   unfold runRead
-  rw [Portable.zero, bind_tc_ok]
+  rw [Portable.zero, bind_ok]
   step with makeChunks s a pos as ⟨u,hu⟩
+  simp only [core.iter.traits.iterator.Iterator.enumerate.trait_default,
+    core.iter.traits.iterator.Iterator.enumerate.default, bind_ok]
   exact consumeLoop staged read hw d hd a ha pos s f hs hr u hu
 
 theorem decode4 : ReadPoly 4 (serialize.deserialize_then_decompress_4 ops) := by

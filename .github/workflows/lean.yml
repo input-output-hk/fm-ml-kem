@@ -53,6 +53,14 @@ jobs:
           sparse-checkout: |
             proofs/mlkem/security
             proofs/mlkem/spec/properties
+      - name: Check out the SHA-3 fidelity analyzer
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          repository: dfirsov/fm-sha3
+          ref: e8f24ef9e5a7354bc1ad883f65a06f4f797fa42e
+          path: .work/fm-sha3
+          persist-credentials: false
+          sparse-checkout: scripts
       - name: Check proof fidelity and EasyCrypt links
         run: python3 scripts/check_fidelity.py --formosa .work/formosa-libjade
       - name: Check adversary admissibility and oracle restrictions

@@ -22,11 +22,11 @@ theorem addError (hx : Binomial.Centered 1664 (pending f) x)
     (polyAdd f g) k a.coefficients
   refine Matrix.forRange 16#usize _ inv _ _ (Product.initial hx) ?_ ?_
   · intro r a _ _ hn H
-    simp only [polynomial.add_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_error_reduce_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, Product.finish H⟩
   · intro r r' a lt _ hn H
     change r.start.val < 16 at lt
-    simp only [polynomial.add_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_error_reduce_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
     have cur := H r.start.val lt
     rw [if_neg (by omega)] at cur
@@ -56,11 +56,11 @@ theorem messageError (hx : Binomial.Centered 1664 (pending f) x)
     (polyAdd (polyAdd f g) h) k a.coefficients
   refine Matrix.forRange 16#usize _ inv _ _ (Product.initial hx) ?_ ?_
   · intro r a _ _ hn H
-    simp only [polynomial.add_message_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_message_error_reduce_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, Product.finish H⟩
   · intro r r' a lt _ hn H
     change r.start.val < 16 at lt
-    simp only [polynomial.add_message_error_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.add_message_error_reduce_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
     have cur := H r.start.val lt
     rw [if_neg (by omega)] at cur
@@ -93,11 +93,11 @@ theorem subtract (hx : Binomial.Centered 1664 (pending f) x)
     (polyAdd g (polyNeg f)) k a.coefficients
   refine Matrix.forRange 16#usize _ inv _ _ (Product.initial hx) ?_ ?_
   · intro r a _ _ hn H
-    simp only [polynomial.subtract_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.subtract_reduce_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, Product.finish H⟩
   · intro r r' a lt _ hn H
     change r.start.val < 16 at lt
-    simp only [polynomial.subtract_reduce_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.subtract_reduce_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
     have cur := H r.start.val lt
     rw [if_neg (by omega)] at cur

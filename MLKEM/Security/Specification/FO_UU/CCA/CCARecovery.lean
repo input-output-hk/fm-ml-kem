@@ -104,7 +104,7 @@ theorem correctness_buuc (mem : VariableAssignment)
     Pr[ T.PKEROM.Correctness_Adv(T.RO.RO.asRO,T.TT,BUUC).main () @ &mem : §res ] ≤
     ((qHC : ℝ) + 1) * Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUC,T.RO.RO.asRO)).main () @ &mem : §res ] := by
   haveI : Module.Declared BUUC T.correctnessVars := declared_of_region (globalsOfModule A ∪ corrGlobals)
-  refine T.correctness(BUUC, (Module.varset ((by ec_region A, Z) ∪ corrGlobals))) mem small ?_ ?_
+  refine T.correctness(BUUC, (Module.varset (by ec_region A, Z, corrGlobals))) mem small ?_ ?_
   · -- EC: by move => O;apply (count_buuc A O); [ smt() | apply A_count].
     intro O0 _
     exact count_buuc(O0) qbounds A_count
@@ -121,7 +121,7 @@ theorem correctness_buuci (mem : VariableAssignment)
     Pr[ T.PKEROM.Correctness_Adv(T.RO.RO.asRO,T.TT,BUUCI).main () @ &mem : §res ] ≤
     ((qHC : ℝ) + 1) * Pr[ T.Base.Correctness_Adv(T.BasePKE,T.B(BUUCI,T.RO.RO.asRO)).main () @ &mem : §res ] := by
   haveI : Module.Declared BUUCI T.correctnessVars := declared_of_region (globalsOfModule A ∪ corrGlobals)
-  refine T.correctness(BUUCI, (Module.varset ((by ec_region A, Z) ∪ corrGlobals))) mem small ?_ ?_
+  refine T.correctness(BUUCI, (Module.varset (by ec_region A, Z, corrGlobals))) mem small ?_ ?_
   · -- EC: by move => O;apply (count_buuci A O); [ smt() | apply A_count].
     intro O0 _
     exact count_buuci(O0) qbounds A_count
@@ -214,7 +214,7 @@ theorem recovery_buuowmod (mem : VariableAssignment)
       2 * ((qHT + qHU + 2 : ℤ) : ℝ) * T.Base.eps_msg) := by
   haveI : Module.Declared Z countState := by fp_disjoint
   haveI : Module.Declared A countState := by fp_disjoint
-  refine recovery_to_base(BUUOWMod, (Module.varset ((by ec_region A, Z) ∪ owGlobals))) mem qh v0 p0 hc small ?_ ?_
+  refine recovery_to_base(BUUOWMod, (Module.varset (by ec_region A, Z, owGlobals))) mem qh v0 p0 hc small ?_ ?_
   · -- EC: move => OA OB;apply(count_buuowmod A OA OB).
     intro H0 _ V0 _
     exact count_buuowmod(H0, V0) p0 v0 qh.ge A_count

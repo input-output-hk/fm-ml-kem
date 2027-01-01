@@ -50,7 +50,7 @@ theorem Portable.validateEkSpec {k n : Usize} (hk : k.val = kvec) (hn : n.val = 
   rw [hk] at hlen
   step as ⟨s,hs,ls⟩
   have endIdx : len.val = b.toList.length := by simpa using hlen
-  change s.val = key.val.slice 0 len.val at hs
+  rw [Array.val_to_slice] at hs
   simp only [List.slice, List.drop_zero, Nat.sub_zero] at hs
   have h : s.val = b.toList.map byte := by
     rw [hs, layout, endIdx, ← List.map_take, List.take_left]
@@ -64,7 +64,7 @@ theorem Portable.validateEkSpec {k n : Usize} (hk : k.val = kvec) (hn : n.val = 
   step with readKey b k hk s (by simp [h]) hr as ⟨v,hv⟩
   step as ⟨z,hz,lz⟩
   have hz' : z.val = seed.toList.map byte := by
-    change z.val = key.val.drop len.val at hz
+    rw [Array.val_to_slice] at hz
     rw [hz, layout, endIdx, ← List.map_drop, List.drop_left]
   step with writeKey b k n hk hn v hv z (by simp [hz']) as ⟨a,ha⟩
   rw [hz', ← List.map_append] at ha
@@ -89,7 +89,7 @@ theorem validatePublicKey (pk : PublicKey) :
   rw [callEq]
   obtain ⟨out, eq, ret⟩ := spec_imp_exists (validateEkSpec hk (portable p).ekLength.symm
     ((portable p).packEk pk).value pk.1 pk.2
-    (by simp only [Equivalence.Statements.Portable.packEk, pack, publicBytes, Vector.toList_append]))
+    (by simp only [Equivalence.Statements.Portable.packEk, pack, Array.from_val, publicBytes, Vector.toList_append]))
   rw [eq, ret]
 
 end MLKEM.Equivalence.Libcrux

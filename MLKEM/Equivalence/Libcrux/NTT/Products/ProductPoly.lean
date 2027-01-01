@@ -13,19 +13,19 @@ def Written (f : Poly) (k : Nat) (x : RE) : Prop :=
 theorem product (hx : Binomial.Centered m f x) (hy : Binomial.Centered n g y) (bound : m ≤ 4095 ∧ n ≤ 4095) :
     polynomial.PolynomialRingElement.ntt_multiply ops x y
       ⦃ r => Binomial.Centered 2200 (scalePoly (basemul f g)) r ⦄ := by
-  have zero : polynomial.ZERO ops = .ok zeroRE := rfl
+  have zero : polynomial.ZERO ops = .ok zeroRE := Portable.zero
   unfold polynomial.PolynomialRingElement.ntt_multiply polynomial.ntt_multiply
     polynomial.ntt_multiply_loop polynomial.VECTORS_IN_RING_ELEMENT
-  rw [zero, bind_tc_ok]
+  rw [zero, bind_ok]
   refine Matrix.forRange 16#usize _ (Written (scalePoly (basemul f g))) _ _ ?_ ?_ ?_
   · intro j _ hj
     omega
   · intro r a _ _ hn h
-    simp only [polynomial.ntt_multiply_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.ntt_multiply_loop.body, hn, bind_ok, uncurry_apply_pair, spec_ok]
     exact ⟨_, rfl, fun j hj _ => h j hj hj⟩
   · intro r r' a lt _ hn h
     change r.start.val < 16 at lt
-    simp only [polynomial.ntt_multiply_loop.body, hn, bind_tc_ok]
+    simp only [polynomial.ntt_multiply_loop.body, hn, bind_ok]
     step as ⟨u, hu⟩
     step as ⟨v, hv⟩
     have hu' : Block m (values f r.start.val) u := by rw [hu]; exact hx _ lt _

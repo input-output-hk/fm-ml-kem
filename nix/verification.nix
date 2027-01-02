@@ -21,7 +21,8 @@ let
   });
 
   env = {
-    nativeBuildInputs = [ lean pkgs.python3 ];
+    nativeBuildInputs = [ lean pkgs.python3 pkgs.cadical ];
+    CI = "true";
     LEAN_NUM_THREADS = "2";
   };
   setup = ''
